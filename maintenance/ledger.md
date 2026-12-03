@@ -11,9 +11,10 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 
 | Id | Opened | Recommendation | Status |
 | --- | --- | --- | --- |
-| T1 | 2026-12-03 | Run a live smoke test: Codex implementer reviewed by Claude, an approval given in another thread, one handoff. The port was reviewed (Claude review; Codex reviews and two re-checks) but never run. | open |
+| T1 | 2026-12-03 | Run a live smoke test: Codex implementer reviewed by Claude, an approval given in another thread, one handoff. The port was reviewed (Claude review; Codex reviews and two re-checks) but never run. | done 2026-12-03: 1.1.0 smoke test in `dw3-smoke` (Planner-dw3smoke-g2, thread 9123a650), plan complete at `cc80d3a`; its four findings fixed in 1.2.0 |
 | T2 | 2026-12-03 | Fixes from the third Codex re-check (commit be26836) were not re-reviewed. | open |
 | T3 | 2026-12-03 | Codex review notes live under `~/Documents`, which macOS privacy may block for T3 threads; grant access or have the Codex review also write a copy elsewhere. | open |
+| T4 | 2026-12-03 | 1.2.0 changes (H6 review label, typed approvals, stop recovery) untested live; check them in the next real delivery. | open |
 
 ## Trend
 

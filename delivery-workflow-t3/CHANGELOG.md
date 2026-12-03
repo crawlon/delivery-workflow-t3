@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.0 — 2026-12-03
+
+From the 1.1.0 smoke test (`dw3-smoke`, plan complete at `cc80d3a`).
+
+- **Two providers are enough (DESIGN.md H6).** `degraded-independent-verification`
+  now applies only when one provider both wrote and reviewed the work, or the
+  author is unconfirmed. Mixed Claude and Codex work, and chunk reviews of
+  ranges built and reviewed across both, are `cross-provider`; a mixed
+  candidate or range takes the reviewer row of the author with the larger
+  share of the changed lines. No third provider is needed.
+- **Approvals need a typed reply.** T3 stores question-tool answers without
+  human provenance, so they never counted and cost an extra round. Approvals
+  and grants are now asked as a plain question; question tools stay for
+  choices that grant nothing, such as models.
+- **Re-establishment after a human stop.** A new planner thread confirms the
+  stopped roles, asks for the grants again, reuses the role profile and has
+  the new orchestrator adopt staged work with one fresh review
+  (retained-planning.md).
+- **`python3 -B`** in implementer and verifier prompts and the orchestrator's
+  test runs.
+- Scenarios for each change; migration note.
+
+Claude sibling: not consulted; the findings came from this edition's smoke
+test (sync log unchanged at `7c81677`).
+Codex sibling: not consulted; same reason (sync log unchanged at `d315af5`).
+
 ## 1.1.0 — 2026-12-03
 
 - **Renamed role skills.** `t3-roadmap-planner`, `t3-delivery-owner` and

@@ -503,7 +503,7 @@ override these defaults when capability permits.
 | Implementation worker | by assessed tier | Opus 5.5 / Sonnet 5.5 / Haiku 5.5 | high / default / default | `default` when Codex | `pl-implementer` route |
 | Bounded technical consultant | Claude; Codex for an outside view | Opus 5.5; Fable 5.2 for deep questions; `gpt-6.2-astra` for an outside view | high | `default` | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
 | UI/UX reviewer | Claude | Sonnet 5.5 | default | — | `pl-ui-reviewer` route with T3 `preview_*` tools |
-| Independent verifier | outside every material author | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high | `default` | `pl-verifier` route, usually a delegated child |
+| Independent verifier | a provider other than the author (mixed: by the larger share) | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high | `default` | `pl-verifier` route, usually a delegated child |
 | Chunk reviewer | outside the range's material authors | Codex `gpt-6.2-astra` for a range written by Claude, another provider or a human; Fable 5.2 for a Codex-written range (`verifier.chunk_review.<author>`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | high | `default` when Codex | `pl-verifier` route |
 
 "Default" effort means the route passes none. Codex rows pass
@@ -753,10 +753,10 @@ coordinator to check.
    (`anthropic`, `openai`, `other`, `human`, `mixed`, `unconfirmed`): the
    provider of the model that actually ran (`executedModel`), not the T3
    provider instance, and every provider whose edits remain after a fallback.
-   Pick a reviewer from a provider outside every material author. Claude-written work
+   Pick a reviewer from a provider other than the author. Claude-written work
    goes to Codex; Codex-written work goes to Claude; other or human work goes
-   to Codex. `mixed` or `unconfirmed` work resolves an approved route outside
-   every author first, and only then the degraded rules
+   to Codex. `mixed` work takes the row of the author with the larger share
+   and is `cross-provider`; `unconfirmed` work is confirmed first
    ([verification chain](delegated-jobs.md#verification-chain) step 2).
 2. **Strength from impact.** Ordinary phases get the ordinary-strength reviewer
    of that provider (Sol, or Opus). High-impact work (the classes listed under
@@ -778,10 +778,11 @@ at every phase tier (`verifier.provider_domain.<provider>`): this is the one
 place the strongest reviewer sees routine work, so do not generalise it. When
 that provider is not an author, its review is the phase review. When that
 provider is also an author, its review is input only: the clearing verdict
-still comes from the outside reviewer chosen above, given the first review's
-findings, whenever an approved outside route exists. That is the one case
-reviewed twice, in sequence. Only when no outside route exists does the
-first review's `PASS` stand, labelled `degraded-independent-verification`,
+still comes from a reviewer on another provider (for mixed work, the other
+author's provider), given the first review's findings, whenever such a route
+exists. That is the one case reviewed twice, in sequence. Only when no route
+on another provider exists (a one-provider profile) does the first review's
+`PASS` stand, labelled `degraded-independent-verification`,
 which never clears high-impact work. A consequential design review of
 provider-domain work follows the same rule. It needs the
 `provider_domain` route in the profile; without one the normal choice
@@ -804,8 +805,8 @@ configuration to get one.
 is absent means that route does not exist. A missing required review route —
 `verifier.by_author.<author>.ordinary` or `.high_impact` for the candidate's
 author, or `verifier.chunk_review.<author>` for a range's author — is a stop
-when no approved route can be resolved for it (for `mixed` or `unconfirmed`
-authors, first any approved route outside every author:
+when no approved route can be resolved for it (for `mixed` work, the row of
+the author with the larger share:
 [verification chain](delegated-jobs.md#verification-chain) step 2):
 say so in the startup gate (or at once when found later) and ask the human,
 never fall back silently to the ordinary reviewer or to the author's provider.
@@ -825,14 +826,15 @@ each with its own diff) may be reviewed in parallel, one reviewer each.
 the conformance check in `retained-planning.md` → Architecture reference and
 conformance also reviews the range's combined diff for defects that only show
 across phases. It runs at milestones (before acceptance or merge) and every 10
-phase commits, on a reviewer outside the range's material authors
+phase commits, on a reviewer from a provider other than the range's author
 (`verifier.chunk_review.<author>`): Astra / high for a range written by
 Claude, another provider or a human; Fable / high for a Codex-written range.
 There is no ordinary-strength exception for a small change; a human-approved
-override is recorded by name. A mixed or unconfirmed range resolves an
-approved `chunk_review` route outside every author first, then the degraded
-rules, as for a candidate
-([verification chain](delegated-jobs.md#verification-chain) step 2). Its blockers become
+override is recorded by name. A mixed range uses
+`chunk_review.<author with the larger share of the range's changed lines>`
+and is `cross-provider`: every phase in it was already reviewed by another
+provider (DESIGN.md H6). An unconfirmed range is confirmed first, as for a
+candidate ([verification chain](delegated-jobs.md#verification-chain) step 2). Its blockers become
 repair phases verified by the normal choice (high-impact strength when the
 repair touches high-impact work). Before a milestone is accepted or merged, the
 chunk review must cover its HEAD with no open blocker.
@@ -854,9 +856,9 @@ that it is unreachable and breaks no stated contract):
    model and the material authors:** the route is
    `verifier.adjudicator.<raising model id>` (defaults: Sol → Astra,
    Astra → Sol, Opus → Fable, Fable → Opus, so a Fable finding on Codex-written
-   work goes to Claude Opus 5.5 / high). It is never the raising model and
-   never on a material author's provider. When the row would be (for example
-   on mixed work), use another approved route in the profile that is neither.
+   work goes to Claude Opus 5.5 / high). It is never the raising model and,
+   for single-author work, never on the author's provider. On mixed work the
+   row applies as it is.
    When no provider outside the authors exists (for example `claude-only`),
    the row's ruling is degraded like a same-provider verdict: it may settle
    ordinary work; on high-impact work the human decides. It is not a

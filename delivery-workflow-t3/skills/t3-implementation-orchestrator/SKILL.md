@@ -93,12 +93,16 @@ mechanism, where the names read `mcp__t3_code__<name>`.
 - **Task list:** track phases with your provider's own todo tool when it has one
   (Claude `TodoWrite`); otherwise the current brief is the only list.
 - **Questions and approvals:** ask one question at a time, recommended option
-  first. In a Claude thread use `AskUserQuestion`; on another provider use its
-  own question tool, or end the turn with the question as the first line. In
-  gated mode the per-phase commit approval names a single recommended option
+  first. Ask for an approval or grant (commit gates, launch, consent,
+  envelopes) as a plain question on the turn's first line and wait for a
+  typed reply: T3 records question-tool answers without human provenance, so
+  they never count as approvals. Use `AskUserQuestion` or your provider's
+  question tool only for choices that grant nothing. In gated mode the per-phase commit approval names a single recommended option
   ("Commit P<N> and continue to P<N+1>?"). A bare "yes" or "approved" means the
   recommended option; "commit only" means stop after the commit. Which answers
   count is set by [human approvals across threads](references/execution-modes.md#human-approvals-across-threads).
+- **Test runs:** run Python with `python3 -B` so no `__pycache__` lands in the
+  workspace or a reviewer's diff.
 - **Branch:** create the plan branch with plain git (`git switch -c`), or work
   in the worktree your launcher gave you ([standalone startup](references/standalone-startup.md) step 6).
 - **Long jobs:** workers and reviewers run as delegated threads or native

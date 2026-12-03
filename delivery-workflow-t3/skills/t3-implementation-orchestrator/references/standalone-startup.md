@@ -36,9 +36,9 @@ checkpoint rather than repeating Phase 1 startup.
    ([quota guard](shared-protocol.md#quota-guard); active only for a provider
    with a quota reading, otherwise `quota=?`), and, without a planner, the
    [tracker mirror](shared-protocol.md#tracker-mirror) line.
-   Present missing permissions together in one question (`AskUserQuestion` in
-   a Claude thread; otherwise your provider's question tool, or the turn's
-   first line). Reuse any grant the human already gave in another workflow
+   Present missing permissions together in one plain question on the turn's
+   first line and act on the typed reply (question-tool answers never count
+   as grants). Reuse any grant the human already gave in another workflow
    thread once verified at its source
    ([approvals](execution-modes.md#human-approvals-across-threads)).
 5. Name the durable-state location (the canonical plan's status section when it
@@ -67,7 +67,7 @@ Execution profile (profile: default)  coordination: standalone  execution: gated
 - Implementation by tier (any provider the profile names): strong Opus 5.5 / high, routine Sonnet 5.5, basic Haiku 5.5; fallback <route> | none
 - UI/UX review: UI reviewer thread on Sonnet 5.5 with the T3 preview tools (assisted collection if its thread lacks them)
 - Role profile: snapshot <planning-dir>/role-profile.json (H5 receipt threadId <id> itemId <id>, <date>) | asked here: <missing rows>
-- Verification, one review per phase, from a provider other than the code's author (the provider of the model that actually ran): Claude-written -> Codex gpt-6.2-sol / high, gpt-6.2-astra / high for high-impact phases, their repairs and design reviews; Codex-written -> Claude Opus 5.5 / high, Fable / high for high-impact; other or human -> as Claude-written; mixed or unconfirmed -> an approved route outside every author, else degraded-independent-verification; provider-domain work -> that provider's strongest reviewer first; a missing route stops; Codex service tier default (Standard)
+- Verification, one review per phase, from a provider other than the code's author (the provider of the model that actually ran): Claude-written -> Codex gpt-6.2-sol / high, gpt-6.2-astra / high for high-impact phases, their repairs and design reviews; Codex-written -> Claude Opus 5.5 / high, Fable / high for high-impact; other or human -> as Claude-written; mixed -> the row of the author with the larger share (cross-provider); unconfirmed -> confirm first, else the other row labelled degraded-independent-verification; provider-domain work -> that provider's strongest reviewer first; a missing route stops; Codex service tier default (Standard)
 - Consultation: Opus 5.5 / high; Fable / high for deep questions; Astra for an outside view; follow-ups in the same consultant thread
 - Disputed findings: the raising verifier clarifies first; then one ruling from verifier.adjudicator.<raising model> (Sol -> Astra, Astra -> Sol, Opus -> Fable, Fable -> Opus; never the raising model or an author's provider), also for high-impact work; still disputed -> you
 - Provider consent: each reviewer provider receives diffs and briefs (or excerpts) for verification and consultation; no secrets

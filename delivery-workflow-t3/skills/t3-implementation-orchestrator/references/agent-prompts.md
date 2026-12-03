@@ -170,7 +170,8 @@ over new dependencies, and choose one line over fifty. Then follow repository
 instructions and minimal-diff: smallest working change using existing patterns, no
 speculative abstractions or unrelated cleanup. Preserve required auth, validation,
 security, accessibility, and verification. Do not commit, push, deploy, access
-secrets or credentials, or perform destructive or live actions.
+secrets or credentials, or perform destructive or live actions. Leave no
+build artefacts in the workspace: run Python with `python3 -B`.
 
 Edit the workspace, then return only:
 - changed files and why
@@ -223,7 +224,8 @@ inputs no caller produces, or only by tampering with a fixture or harness, is
 nonblocking: mark it `unreachable: <why>`. You may run in a read-only sandbox: tests that write files
 can fail there. The orchestrator's full test run above is the evidence for them;
 review those tests and list what you could not run instead of returning BLOCKED
-or INCONCLUSIVE for that alone. Ignore dirty paths only when the brief names them as
+or INCONCLUSIVE for that alone. Run Python with `python3 -B`; a stray
+`__pycache__` alone is not a finding. Ignore dirty paths only when the brief names them as
 owned by another role; report any other change outside the diff scope. Reuse valid accepted evidence; verify affected boundaries.
 Classify findings as blocker, nonblocking improvement, or factual/wording
 correction under `delegated-jobs.md`. Substantive Markdown changes require
@@ -312,12 +314,12 @@ EVIDENCE:
 Commissioned by the planner (or, without one, the coordinator) under
 [architecture reference and conformance](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
 Use a fresh reviewer thread on the profile's
-`verifier.chunk_review.<author>` route, outside every material author of the
-range: Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /
+`verifier.chunk_review.<author>` route, on a provider other than the range's
+author: Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /
 high for a Codex-written one. There is no cheaper route for a small change; a
-human-approved override is recorded by name. A mixed range takes a route
-outside every author, else is labelled `degraded-independent-verification`; a
-missing route is a stop. The check is also the chunk review: step 5 reviews the
+human-approved override is recorded by name. A mixed range takes the row of
+the author with the larger share of its changed lines and is
+`cross-provider`; a missing route is a stop. The check is also the chunk review: step 5 reviews the
 range's combined diff.
 
 ```text

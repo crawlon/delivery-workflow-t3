@@ -87,13 +87,12 @@ selection):
    The author is the provider of the model that actually ran (Cursor serving a
    Claude model is `anthropic`). A missing row for the needed strength is a
    stop, never a fall back to the `ordinary` row.
-3. **Mixed or unconfirmed** authorship has no row of its own. First resolve,
-   from the approved rows, a route whose provider is outside every material
-   author: any `by_author.*.ordinary` or `.high_impact` route of the needed
-   strength qualifies. Only when no approved route qualifies, use the closest
-   route and label the result `degraded-independent-verification`; a degraded
-   PASS never clears high-impact work. The missing-row stop in step 2 applies
-   only when no approved route can be resolved at all.
+3. **Mixed** authorship has no row of its own: it uses the row of the author
+   with the larger share of the changed lines, so the other provider reviews,
+   and counts as `cross-provider` (DESIGN.md H6: two providers took part).
+   **Unconfirmed** authorship is confirmed first; otherwise it uses the
+   `other` row, labelled `degraded-independent-verification`; a degraded PASS
+   never clears high-impact work.
 4. Work about a provider's own tooling goes to `provider_domain.<provider>`
    first.
 5. A disputed finding: ask the same reviewer to clarify in its thread; if still
@@ -108,8 +107,9 @@ selection):
    to Astra. In `claude-only` every route shares the Claude author's provider,
    so the ruling is degraded like its verdicts. `tests/check-profiles.py`
    enforces both checks.
-6. Chunk and conformance reviews use `chunk_review.<author>`: outside the
-   range's authors, with no cheaper route for small changes.
+6. Chunk and conformance reviews use `chunk_review.<author>`: on a provider
+   other than the range's author (a mixed range by the larger share), with no
+   cheaper route for small changes.
 7. `confirm` re-checks named fixes only, and only with the human's approval; it
    never alone clears a high-impact phase.
 

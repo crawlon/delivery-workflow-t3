@@ -215,8 +215,8 @@ in parallel.
    `executedModel`), not the T3 provider instance: Cursor serving
    `claude-opus-5-5` is an Anthropic author. When a fallback worker takes over,
    every provider whose edits remain in the candidate stays an author.
-2. **Pick the first reviewer** from a provider outside every material author,
-   at the phase's strength. High-impact strength covers high-impact work (the
+2. **Pick the first reviewer** from a provider other than the material
+   author, at the phase's strength. High-impact strength covers high-impact work (the
    list below), every repair of it, and consequential design reviews:
 
    | Author | Ordinary phase | High-impact phase, its repairs, design reviews |
@@ -224,16 +224,21 @@ in parallel.
    | Anthropic (Claude) | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
    | OpenAI (Codex) | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
    | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-   | Mixed or unconfirmed | an approved route outside every author (below); otherwise `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
+   | Mixed | the row of the author with the larger share (below); `cross-provider` | same |
+   | Unconfirmed | confirm the author; otherwise the `other` row, labelled `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
    The profile rows are `verifier.by_author.<author>.ordinary` and
-   `.high_impact` (`other` covers human authors). **Mixed or unconfirmed**
-   authorship has no row of its own: first resolve, from the approved rows,
-   any `verifier.by_author.<a>` route at the phase's strength whose provider is
-   outside every author. Only when none exists apply the degraded rule (step 4).
-   A missing required route is a stop only when no approved route can be
-   resolved this way (for example no `high_impact` row for a single author);
-   never a silent fallback to the ordinary reviewer. Provider-domain work gets that provider's
+   `.high_impact` (`other` covers human authors). **Mixed** authorship (edits
+   from two or more providers remain) has no row of its own: use the
+   `verifier.by_author.<a>` row of the author with the larger share of the
+   changed lines (from the job records; on a tie, `anthropic`), so the other
+   provider reviews. Two providers then built and reviewed the work, which is
+   `cross-provider` ([DESIGN.md H6](../../../../DESIGN.md)); no third provider
+   is needed. **Unconfirmed** authorship: confirm `executedModel` first; if it
+   stays unknown, use the `other` row and label the result
+   `degraded-independent-verification`. A missing required route (for example
+   no `high_impact` row for the author) is a stop, never a silent fallback to
+   the ordinary reviewer. Provider-domain work gets that provider's
    strongest reviewer as a first review (see `shared-protocol.md` → Choosing a
    reviewer or consultant). The profile's `verifier` keys may change these rows
    only with the human's approval.
@@ -243,11 +248,13 @@ in parallel.
 4. **Fallback** only after the failure's cause is classified under
    [refusals and failures](execution-modes.md#refusals-and-failures) as an
    availability or execution failure; a denial or a human cancellation stops
-   that action. The fallback is the next reviewer outside every author at the same strength
-   (for Anthropic-authored work, Astra for Sol; for OpenAI-authored work, Fable
-   for Opus). When no reviewer outside every author remains, a fresh reviewer
-   from an author's provider (a model and context that did not write the
-   candidate) may still review; its result is labelled
+   that action. The fallback is the next reviewer on the same provider at the
+   same strength (for Anthropic-authored work, Astra for Sol; for
+   OpenAI-authored work, Fable for Opus). For mixed work, a reviewer from
+   either author's provider stays `cross-provider`. When no reviewer on
+   another provider remains for single-author work, a fresh reviewer from the
+   author's provider (a model and context that did not write the candidate)
+   may still review; its result is labelled
    `degraded-independent-verification`.
 
 A disputed finding goes first to the same verifier for clarification, then to
@@ -269,10 +276,10 @@ Repair Scope rather than launching this chain.
 **Independence rule:** the verifier must be a different agent and context from
 the implementer and never the orchestrator — a fresh subagent or delegated
 child, never a fork. Record the review's label in the phase report:
-`cross-provider` (reviewer outside every material author),
-`degraded-independent-verification` (reviewer shares a provider with an author,
-including every review of `mixed` or `unconfirmed` work with no outside
-provider left).
+`cross-provider` (reviewer on a provider other than the author, or `mixed`
+work, where two providers took part: DESIGN.md H6),
+`degraded-independent-verification` (one provider both wrote and reviewed
+the work, or the author is unconfirmed).
 
 A `degraded-independent-verification` `PASS` may green ordinary work when the
 report says so. It cannot by itself green auth/security, credentials,

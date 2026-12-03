@@ -20,6 +20,7 @@ document disagree, this document wins until the rule file is fixed.
 | H3 | Verifier choice merges both editions: the reviewer comes from a provider other than the material author; strength follows the ordinary / high-impact split. | human |
 | H4 | A trusted human approval counts wherever the human gave it, once the acting role has verified it at its source. | human |
 | H5 | When the planner skill is read in (establish, before any plan work), the planner asks the human which models the other roles use: owner, orchestrator, implementers and reviewers. It offers only models `orchestrator_capabilities` lists, with the A9 defaults and the H3 reviewer table as the recommended options, and records the answers as the complete resolved role profile in a snapshot file in its planning state, passed by path to every role. The launch agreement reuses them and does not ask again; a later change is a new human answer. | human |
+| H6 | The `degraded-independent-verification` label applies only when one provider both built and reviewed the work (or the author is unconfirmed). Once two providers took part, as with mixed Claude and Codex authorship or a range whose phases were built and reviewed across providers, a reviewer from either one counts as `cross-provider`; no third provider is needed. The label is inherited from the one-provider editions. (2026-12-03, after the 1.1.0 smoke test) | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -73,14 +74,15 @@ checkpoint reads).
 
 1. Record the material author of the candidate: the provider that wrote the
    code (`anthropic`, `openai`, `other`, `human`, `mixed`, `unconfirmed`).
-2. Pick the reviewer's provider outside every material author:
+2. Pick the reviewer's provider other than the material author:
 
    | Author | Ordinary phase | High-impact phase, its repairs, design reviews |
    | --- | --- | --- |
    | Anthropic (Claude) | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
    | OpenAI (Codex) | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
    | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-   | Mixed or unconfirmed | a provider outside every author if one exists; otherwise label `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
+   | Mixed | the reviewer row of the author with the larger share of the changed lines, so the other provider reviews; `cross-provider` (H6) | same |
+   | Unconfirmed | confirm the author first; otherwise the `other` row, labelled `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
 3. The author is the provider of the **model that actually ran** (T3's
    `executedModel`), not the T3 provider instance: Cursor serving
@@ -88,8 +90,8 @@ checkpoint reads).
    over, every provider whose edits remain in the candidate stays an author.
 4. Provider-domain work (A4): that provider's strongest reviewer gives a first
    review as input; when that provider also wrote the code, the clearing
-   verdict still comes from the outside reviewer whenever an approved route
-   exists.
+   verdict still comes from a reviewer on another provider whenever an
+   approved route exists.
 5. A disputed finding: first ask the same verifier to clarify, in its own
    thread. If still disputed, one bounded adjudication (also for high-impact
    work and for Fable-raised findings) by `verifier.adjudicator[<raising
@@ -101,18 +103,18 @@ checkpoint reads).
    existing reviewer thread.
 7. Cross-phase chunk and conformance reviews follow the same author rule: a
    Claude-written range goes to Codex Astra, a Codex-written range to Claude
-   Fable. No "ordinary strength for small changes" exception; a human-approved
+   Fable, a mixed range by the larger share (H6). No "ordinary strength for small changes" exception; a human-approved
    override is recorded by name.
 8. A human-approved cheaper confirmation (`Confirms: sol`) re-checks named
    fixes only; it never alone clears a high-impact phase.
 9. Separate candidates may be reviewed in parallel; one candidate has one
    reviewer at a time. No dual review.
-10. Mixed or unconfirmed authorship: first resolve an approved route whose
-    provider is outside every author; only when none exists apply the degraded
-    rules. A missing required route that cannot be resolved this way is a
-    stop, never a silent fallback to the ordinary reviewer.
-11. The adjudicator is resolved against both the raising model and the
-    material authors.
+10. Mixed authorship takes the row of the author with the larger share of
+    the changed lines and is `cross-provider` (H6); unconfirmed authorship is
+    confirmed first. A missing required route is a stop, never a silent
+    fallback to the ordinary reviewer.
+11. The adjudicator is never the raising model and, for single-author work,
+    never on the author's provider.
 
 ## Approvals (H4)
 
@@ -123,10 +125,11 @@ it at its source with `t3_thread_read`:
   `createdBy: "user"` and a human-input `creationSource` (for example `web`),
   `visibility: local`, in a workflow thread. `createdBy: "agent"`, `system`,
   missing values, `creationSource: "mcp"`/`provider`/scheduled, and context
-  transfers never count. The same test applies in the asking thread: a
-  question-tool answer counts only when its item shows that human provenance
-  (a peer could answer through `t3_pending_request`); otherwise ask the human
-  to confirm with a typed message.
+  transfers never count. Question-tool answers never count either, in the
+  asking thread too: T3 stores them without human provenance (seen in the
+  1.1.0 smoke test), and a peer could answer through `t3_pending_request`.
+  Approvals and grants are asked as plain questions and need a typed reply;
+  question tools stay for choices that grant nothing.
 - **Covers what it is used for.** A commit approval covers the exact candidate
   (base commit plus diff id) and "commit only" or "commit and continue". Other
   grants (provider consent, messaging purpose, launch, an autopilot envelope)

@@ -120,7 +120,8 @@ high-impact work:
 | Claude | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
 | Codex | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
 | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-| Mixed or unconfirmed | an approved route outside every author, else `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
+| Mixed | the row of the author with the larger share, so the other provider reviews | same |
+| Unconfirmed | confirm the author; otherwise the `other` row, labelled `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
 Work about a provider's own tooling goes to that provider's strongest reviewer
 first. A disputed finding goes back to the same reviewer to clarify, then to

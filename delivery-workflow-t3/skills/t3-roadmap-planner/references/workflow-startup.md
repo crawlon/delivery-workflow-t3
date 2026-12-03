@@ -79,15 +79,12 @@ Without approved autopilot, select gated execution.
 
 ## Bounded coordination agreement
 
-Ask once in this thread (your question tool, such as Claude's
-`AskUserQuestion`, or one concrete message). Every grant in it is one other
+Ask once in this thread as one concrete message, the question on its first
+line, and act on the human's typed reply. Every grant in it is one other
 roles will rely on (launch, provider consent, messaging, the autopilot
-envelope, planner writes and their commits), so each counts only when
-confirmed by a typed human message, or by a question answer that passes the
-provenance test of
-[approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads);
-if you cannot verify an answer's provenance, ask the human to confirm it with
-a typed message. Record each grant's receipt (thread id, item id, and the
+envelope, planner writes and their commits), so each counts only from a typed
+human message; question-tool answers never count
+([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)). Record each grant's receipt (thread id, item id, and the
 question's item id for a bare "yes") for the child prompt. The question names: the plan or roadmap; the
 T3 project and isolation of each role; the roles to launch and the launcher of
 each, on the routes of the recorded role profile (do not ask about models

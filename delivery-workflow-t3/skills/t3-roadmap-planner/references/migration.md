@@ -13,6 +13,18 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.2.0
+
+- **Review labels (DESIGN.md H6).** Mixed work is `cross-provider` and takes
+  the row of the author with the larger share; nothing in a profile changes.
+  An existing `degraded-independent-verification` result on mixed work may be
+  relabelled at the next checkpoint; a high-impact gate it held back is then
+  decided by the normal rules. Nothing to re-confirm: the human made this
+  decision.
+- **Typed approvals.** From the next question on, ask for approvals and
+  grants as a plain question. Recorded approvals stay valid.
+- **Stop recovery** is now documented in retained-planning.md.
+
 ## 1.1.0
 
 - **Skill names.** The role skills are now `t3-roadmap-planner`,

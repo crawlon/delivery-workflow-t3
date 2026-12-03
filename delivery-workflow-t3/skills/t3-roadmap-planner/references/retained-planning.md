@@ -263,12 +263,12 @@ Coalesce triggers that fall together, and skip the check when the last one
 already covers HEAD. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
-a provider outside every material author of the range, at high-impact strength,
+a provider other than the range's author, at high-impact strength,
 whatever the size of the change; a cheaper route counts only as a
-human-approved override recorded by name. For a mixed or unconfirmed range,
-first resolve an approved route outside every author; only when none exists
-apply the degraded rules, and only when no approved route can be resolved is
-it a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-the-reviewer)). Use the
+human-approved override recorded by name. A mixed range takes the row of the
+author with the larger share of its changed lines and is `cross-provider`
+(DESIGN.md H6); an unconfirmed range is confirmed first; a missing route is
+a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-the-reviewer)). Use the
 [conformance prompt](../../t3-implementation-orchestrator/references/agent-prompts.md#conformance-check).
 Don't do the review yourself; open only the lines it cites to spot-check. The
 check has three parts:
@@ -335,3 +335,30 @@ next step. Installing
 or renaming a skill neither migrates a running assignment nor adds permissions.
 A role adopting a newer plugin version reads the [migration notes](migration.md)
 for the versions it skips.
+
+## Re-establishment after a human stop
+
+When the human stopped the planner (often with its lanes) and asks a new
+thread to carry on with the same plan, there is no planned successor and no
+rollover packet. The new thread takes over this way:
+
+1. **New generation, one planner.** Find the stopped generation and every
+   role it launched (`t3_thread_list`, `t3_thread_search` for the plan key,
+   `task_status`). Confirm each is stopped or idle; a role still running is
+   not abandoned: ask the human whether it keeps running. Then take the
+   planning claim as `Planner-<key>-g<N+1>`.
+2. **Grants again.** A stop withdraws the stopped generation's grants
+   (launch, messaging, provider consent, planner writes, an autopilot
+   envelope) and every unused commit approval. Ask for them again in one
+   plain question and act on the typed reply
+   ([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+   The role-profile snapshot (the models) is reused without asking.
+3. **State from durable sources.** Rebuild from the plan, the notes, the
+   briefs and evidence folders and git: HEAD, staged and dirty paths and who
+   owned them. Staged or dirty work from a stopped lane is a candidate, not
+   lost: the new orchestrator generation adopts it
+   ([adoption](#adoption-of-existing-work)) and runs one fresh review on the
+   normal route before any commit. A verdict that finished before the stop
+   counts only when its base commit and diff id still match.
+4. **Record** in the notes: `Re-established after human stop: g<N> -> g<N+1>,
+   <date>; grants re-asked; adopted candidate <base+diff id or none>`.

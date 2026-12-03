@@ -54,7 +54,10 @@ to planning and direction review.
    name with `t3_thread_update` — [names](../t3-implementation-orchestrator/references/sessions.md#names)).
    Record the absolute path and release of the plugin you run; every launch
    passes that pin ([adopted release](../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
-   Never create a second planner. On a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
+   Never create a second planner. When the human stopped the previous
+   planner and asked this thread to carry on, follow
+   [re-establishment after a human stop](references/retained-planning.md#re-establishment-after-a-human-stop).
+   On a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
    Load the T3 tools before their first call: in Claude with ToolSearch
    (`select:mcp__t3-code__<name>`); in Codex through its own deferred-tool
    mechanism, where the names read `mcp__t3_code__<name>`. Before your first
