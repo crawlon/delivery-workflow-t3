@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.0 — 2026-12-03
+
+From the round-2 smoke test (`dw3-smoke`, roadmap complete at `2b39eb1`).
+
+- **Launcher lines are sent, not only left for notices.** T3 sends a child's
+  completion notice only for a turn a message started; a turn started by the
+  child's own worker's notice ends silently. In round 2 that hid both commit
+  questions (`HUMAN NEEDED`) from the owner and the planner, and stalled the
+  owner's after-A1 planner checkpoint. Every line a launcher acts on
+  (`HUMAN NEEDED`, `DECISION NEEDED`, `BLOCKED`, `PHASE GREEN`,
+  `WAITING_OWNER`, `HANDOFF_DUE`, `CONFORMANCE DUE`, `PLAN COMPLETE`, planner
+  checkpoints) now also goes to the launcher with `t3_thread_send`
+  (sessions.md, DESIGN.md H7 and mechanics table).
+- **Commit trailers name the real author.** `Implemented-by:` and
+  `Reviewed-by:` trailers; a harness `Co-Authored-By` trailer names only the
+  committing thread (A1 `00edf1d`, Codex-written, carried only a Claude
+  trailer).
+- Scenarios; migration note.
+
+Claude sibling: not consulted; T3 notice behaviour only (sync log unchanged).
+Codex sibling: not consulted; same reason (sync log unchanged).
+
 ## 1.3.1 — 2026-12-03
 
 - **Worker threads named for their job.** Workers started by any role

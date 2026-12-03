@@ -14,8 +14,9 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T1 | 2026-12-03 | Run a live smoke test: Codex implementer reviewed by Claude, an approval given in another thread, one handoff. The port was reviewed (Claude review; Codex reviews and two re-checks) but never run. | done 2026-12-03: 1.1.0 smoke test in `dw3-smoke` (Planner-dw3smoke-g2, thread 9123a650), plan complete at `cc80d3a`; its four findings fixed in 1.2.0 |
 | T2 | 2026-12-03 | Fixes from the third Codex re-check (commit be26836) were not re-reviewed. | open |
 | T3 | 2026-12-03 | Codex review notes live under `~/Documents`, which macOS privacy may block for T3 threads; grant access or have the Codex review also write a copy elsewhere. | open |
-| T4 | 2026-12-03 | 1.2.0 changes (H6 review label, typed approvals, stop recovery) untested live; check them in the next real delivery. | open |
-| T5 | 2026-12-03 | 1.3.0 `HUMAN NEEDED` pointer (H7) untested live: in the next managed delivery, check that a worker's question shows at the top of the planner's reply, once, with a working link. | open |
+| T4 | 2026-12-03 | 1.2.0 changes (H6 review label, typed approvals, stop recovery) untested live; check them in the next real delivery. | partly done 2026-12-03 (round 2 in `dw3-smoke`, roadmap `2b39eb1`): typed approvals and the H6 label passed live; recovery after a stop not run |
+| T5 | 2026-12-03 | 1.3.0 `HUMAN NEEDED` pointer (H7) untested live: in the next managed delivery, check that a worker's question shows at the top of the planner's reply, once, with a working link. | failed in round 2: completion notices do not chain, so the lines never reached the owner or planner; fixed in 1.4.0 (send launcher lines with `t3_thread_send`); retest open |
+| T6 | 2026-12-03 | Round 3: retest the `HUMAN NEEDED` chain (1.4.0), an approval typed in the planner thread, and recovery after a stop; check the new job names (1.3.1) and commit trailers. | open |
 
 ## Trend
 

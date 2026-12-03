@@ -36,12 +36,16 @@ other; route a cycle to a decision once.
 
 ## Events
 
-Your orchestrators' completion notices continue you automatically. On each
-notice: read its first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
+Your orchestrators' completion notices and messages continue you (an
+orchestrator also sends each line you act on, because notices do not chain:
+[events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)).
+A notice and a message with the same line are one event. On each: read its
+first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
 update the plan row only if the index needs it and end your turn quietly. Act on
 `ACK`, `HUMAN NEEDED`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
-`HANDOFF_DUE`, `CONFORMANCE DUE` and completion. For anything you need from a
-thread you did not launch (the planner), use `t3_thread_send`. Never poll.
+`HANDOFF_DUE`, `CONFORMANCE DUE` and completion. Send what the planner acts on
+(`HUMAN NEEDED` lines, checkpoints, completion) to it with `t3_thread_send`;
+never rely on your own completion notice reaching it. Never poll.
 
 When a notice reports an orchestrator blocked on a question to the human, the
 question is the human's: read it if you need to know what is pending, record

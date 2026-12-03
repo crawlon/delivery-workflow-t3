@@ -99,8 +99,8 @@ message, a due outcome inspection). Routine GREEN phases stay with their orchest
    for a hard technical question. Route reserved choices or missing permissions to
    the thread that will execute the action. When a notice reports an
    orchestrator blocked on a question to the human, leave it for the human:
-   never answer it with `t3_pending_request` or a message. Pass its
-   `HUMAN NEEDED` line up once
+   never answer it with `t3_pending_request` or a message. Send its
+   `HUMAN NEEDED` line up once with `t3_thread_send`
    ([human questions out of view](../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
 4. **Move the responsible actor forward.** Adopt supported revisions, reconcile
    affected dependencies, and get acknowledgement of changed assignments. Send one

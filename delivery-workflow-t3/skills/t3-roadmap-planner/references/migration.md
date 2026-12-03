@@ -13,6 +13,14 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.4.0
+
+- **Send launcher lines.** From the next turn, a role sends every line its
+  launcher acts on with `t3_thread_send` as well as ending its turn with it.
+  Nothing to re-confirm: messaging between a role and its launcher is already
+  granted.
+- **Commit trailers.** New commits add `Implemented-by:` and `Reviewed-by:`.
+
 ## 1.3.1
 
 - **Worker names.** New worker and reviewer threads take job names

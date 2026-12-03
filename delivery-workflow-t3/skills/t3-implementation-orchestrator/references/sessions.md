@@ -118,7 +118,7 @@ as a standing item. An assignment adopted without the line uses its profile's
 `rollover` value.
 
 - **`automatic`:** the overseer launches a successor as soon as a child's
-  notice carries `HANDOFF_DUE`, without asking, under the same launch rules.
+  notice or message carries `HANDOFF_DUE`, without asking, under the same launch rules.
 - **`manual`:** the overseer asks the human in its own thread before each
   launch, with the successor's name, model and reason, and records
   `LAUNCH_PENDING <name> (awaiting human)`.
@@ -170,11 +170,26 @@ launcher ([without session tools](#without-session-tools)) the human's typed
 
 ## Events instead of polling
 
-- **Your own children:** their completion notices reach you automatically. Write
+- **Notices do not chain.** T3 sends a child's completion notice only for a
+  turn that a message started: the launch task, a `t3_thread_send`, or the
+  human. A turn started by a notice from the child's own worker ends without
+  one (round-2 smoke test, 2026-12-03: an orchestrator's turns after its
+  reviewer finished never reached the owner). Those are the turns that
+  matter most: a review lands and the commit question follows, or an
+  autopilot commit lands.
+- **Send what your launcher acts on.** When your turn ends with a line your
+  launcher must act on — `HUMAN NEEDED`, `DECISION NEEDED`, `BLOCKED`,
+  `PHASE <n> GREEN`, `WAITING_OWNER`, `HANDOFF_DUE`, `CONFORMANCE DUE`,
+  `PLAN COMPLETE`, a planner checkpoint — also send those lines to your
+  current launcher (from your brief) with one `t3_thread_send`
+  (`mode: "auto"`) before the turn ends, whatever started the turn. Never for
+  `NO ACTION` or routine progress. A launcher that gets both a notice and a
+  message with the same line treats them as one event.
+- **Your own children:** their completion notices reach you when the rule
+  above lets them; their messages always do. Write
   the first line of each turn's final message as the actionable summary —
   `DECISION NEEDED: …`, `BLOCKED: …`, `PHASE 3 GREEN, P4 running`,
-  `HANDOFF_DUE`, `CONFORMANCE DUE` — so the notice carries what the launcher
-  needs. When several apply, `HANDOFF_DUE` leads and the others follow on the
+  `HANDOFF_DUE`, `CONFORMANCE DUE` — the same lines you send. When several apply, `HANDOFF_DUE` leads and the others follow on the
   same line. `HUMAN NEEDED` lines go above that line, one per question
   ([human questions out of view](#human-questions-out-of-view)). Details live
   in the brief file; the message points to it. A turn that changes nothing for
@@ -209,16 +224,16 @@ HUMAN NEEDED: <asking thread's canonical name>: <the question in one line> → <
 Use the `link` field that `t3_thread_list` or `t3_thread_read` returns for the
 asking thread.
 
-- **The asking role.** A role with a launcher that asks the human as a plain
-  question writes it as this line, about itself, at the top of the turn. The
-  line is the plain question, so an approval asked this way still needs the
-  human's typed reply in this thread. A question asked with a question tool
-  leaves the line to the launcher, which gets T3's notice.
-- **Each launcher on the way up.** Copy the line unchanged (keep the asking
-  thread's name and link) to the top of your own turn, so your completion
-  notice carries it on. If your brief records a different current launcher
-  (the owner or planner was replaced), also send the line to it with
-  `t3_thread_send`, because your notices still go to the retired thread.
+- **The asking role.** A role with a launcher writes the line about itself at
+  the top of the turn, whether it asks as a plain question or with a question
+  tool, and sends it to its launcher
+  ([send what your launcher acts on](#events-instead-of-polling)). For a
+  plain question the line is the question, so an approval asked this way
+  still needs the human's typed reply in this thread.
+- **Each launcher on the way up.** Put the line unchanged (keep the asking
+  thread's name and link) at the top of your own turn and send it to your own
+  current launcher the same way. Completion notices alone do not carry it:
+  they do not chain.
 - **The thread the human works in** (the planner, or a role the human started
   directly) starts its reply with each new line, unchanged. That is where the
   chain ends.

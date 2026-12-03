@@ -107,12 +107,19 @@ mechanism, where the names read `mcp__t3_code__<name>`.
   count is set by [human approvals across threads](references/execution-modes.md#human-approvals-across-threads).
 - **Test runs:** run Python with `python3 -B` so no `__pycache__` lands in the
   workspace or a reviewer's diff.
+- **Commit message:** name the phase, the implementer's executed model and
+  the reviewer with its verdict, and end with the trailers
+  `Implemented-by: <provider>/<model>` and `Reviewed-by: <provider>/<model>`.
+  A harness attribution trailer (Claude Code adds `Co-Authored-By: Claude`)
+  names only the committing thread, never the code's author.
 - **Branch:** create the plan branch with plain git (`git switch -c`), or work
   in the worktree your launcher gave you ([standalone startup](references/standalone-startup.md) step 6).
 - **Long jobs:** workers and reviewers run as delegated threads or native
   subagents ([delegated jobs](references/delegated-jobs.md), [backends](references/backends.md)).
   For a `delegate_task` child, end the turn while it runs; T3's completion
-  notice wakes you. A native Codex worker (`spawn_agent` with `fork_turns:
+  notice wakes you. Lines your launcher acts on also go to it with
+  `t3_thread_send`, because notices do not chain
+  ([events](references/sessions.md#events-instead-of-polling)). A native Codex worker (`spawn_agent` with `fork_turns:
   "none"`) is waited for in the same turn with Codex's own wait tool. Never
   poll.
 

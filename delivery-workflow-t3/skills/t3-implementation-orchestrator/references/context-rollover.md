@@ -80,8 +80,9 @@ Step 4's relinquishment is recorded by the source in its own brief before it
 asks; the overseer never writes it on the source's behalf. After asking, the
 source makes no further role writes.
 
-The source ends its turn with `HANDOFF_DUE` as the first line, so the
-overseer's completion notice carries it. With `handoffs: automatic` the
+The source ends its turn with `HANDOFF_DUE` as the first line and also sends
+that line to the overseer with `t3_thread_send`
+([notices do not chain](sessions.md#events-instead-of-polling)). With `handoffs: automatic` the
 overseer launches the successor with `delegate_task` without asking the human;
 with `manual` it asks the human first. A role that launches its own successor
 (the last two rows) does so with `delegate_task` the same way; the successor is
