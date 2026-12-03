@@ -92,7 +92,9 @@ you ── planning thread (t3-roadmap-planner)
   `t3_thread_send` carries decisions, changed assignments, stops and handoffs
   between threads, never routine progress.
 - A child's question to you appears in that child's thread; its launcher never
-  answers it. An approval counts, in any workflow thread, only after the
+  answers it. Each launcher passes a one-line `HUMAN NEEDED: … → <link>`
+  pointer up the chain, so the question also shows at the top of the planner's
+  reply, even when it comes from several levels down. An approval counts, in any workflow thread, only after the
   acting role reads it at its source and confirms it is your own input
   (`createdBy: "user"`, a human-input source), covers that exact action and
   was not withdrawn later; a question answer it cannot verify that way is

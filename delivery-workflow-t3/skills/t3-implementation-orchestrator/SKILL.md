@@ -97,7 +97,11 @@ mechanism, where the names read `mcp__t3_code__<name>`.
   envelopes) as a plain question on the turn's first line and wait for a
   typed reply: T3 records question-tool answers without human provenance, so
   they never count as approvals. Use `AskUserQuestion` or your provider's
-  question tool only for choices that grant nothing. In gated mode the per-phase commit approval names a single recommended option
+  question tool only for choices that grant nothing. When you have a launcher,
+  write the plain question as a `HUMAN NEEDED` line, and pass up each child's
+  question the same way, so the human sees it from the thread they watch
+  ([human questions out of view](references/sessions.md#human-questions-out-of-view)).
+  In gated mode the per-phase commit approval names a single recommended option
   ("Commit P<N> and continue to P<N+1>?"). A bare "yes" or "approved" means the
   recommended option; "commit only" means stop after the commit. Which answers
   count is set by [human approvals across threads](references/execution-modes.md#human-approvals-across-threads).

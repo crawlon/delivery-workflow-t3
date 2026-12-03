@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.0 — 2026-12-03
+
+- **Questions reach the human's thread (DESIGN.md H7).** T3's Agents panel
+  shows one level of subagents, and T3 marks a parent thread only for a
+  subagent's approval, so a question asked two levels down was easy to miss.
+  Each question for the human now also travels up the launch chain as one line,
+  `HUMAN NEEDED: <name>: <question> → <link>`. The asking role (or, for a
+  question-tool question, its launcher) writes the line. Each launcher copies
+  it to the top of its turn so completion notices carry it up, or sends it with
+  `t3_thread_send` when its launcher was replaced. The planner shows it first
+  in its reply. It is passed once per question and carries no authority: the
+  human still answers in the asking thread (sessions.md, "Human questions out
+  of view").
+- Five scenarios added and one updated; migration note.
+
+Claude sibling: `16017f8` (1.8.6) read; it changes approval quoting, Sol
+confirmations and the Upgrade clause, none of which touch how questions reach
+the human. Not applicable.
+Codex sibling: no commits since `d315af5`; no rule about surfacing a deep
+question. Not applicable.
+
 ## 1.2.0 — 2026-12-03
 
 From the 1.1.0 smoke test (`dw3-smoke`, plan complete at `cc80d3a`).

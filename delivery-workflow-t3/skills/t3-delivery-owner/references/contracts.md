@@ -132,7 +132,7 @@ human intervention, a handoff or completion.
 | --- | --- |
 | RUNNING | Orchestrator executes the next authorized action; no reply needed. |
 | WAITING_OWNER | Owner resolves the named question or performs a due outcome inspection, then sends a concrete continuation. |
-| WAITING_HUMAN | The executing thread asks the human directly; the human's answer within scope releases it, with no owner receipt gate. The owner never answers it for the human. |
+| WAITING_HUMAN | The executing thread asks the human directly; the human's answer within scope releases it, with no owner receipt gate. The owner never answers it for the human; it passes the `HUMAN NEEDED` line up once. |
 | WAITING_DEPENDENCY | The named producer delivers the revision/evidence to the recipient, which validates it and resumes. |
 | BLOCKED | The named recovery actor resolves a tool, ownership, authority or evidence failure. |
 

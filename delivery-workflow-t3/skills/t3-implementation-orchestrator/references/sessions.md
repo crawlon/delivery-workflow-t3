@@ -158,14 +158,16 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   `DECISION NEEDED: …`, `BLOCKED: …`, `PHASE 3 GREEN, P4 running`,
   `HANDOFF_DUE`, `CONFORMANCE DUE` — so the notice carries what the launcher
   needs. When several apply, `HANDOFF_DUE` leads and the others follow on the
-  same line. Details live in the brief file; the message points to it. A turn
-  that changes nothing for the launcher (for example a job still running) ends
-  with one line starting `NO ACTION:`; the launcher skips it without reading
-  further.
-- **A notice about a child's question** (T3 reports a child blocked on a
-  question): read it if you need to know what is pending, and leave it for the
-  human. Never answer a child's human question with `t3_pending_request`
-  `respond` or a message: the decision is the human's, in that thread.
+  same line. `HUMAN NEEDED` lines go above that line, one per question
+  ([human questions out of view](#human-questions-out-of-view)). Details live
+  in the brief file; the message points to it. A turn that changes nothing for
+  the launcher (for example a job still running) ends with one line starting
+  `NO ACTION:`; the launcher skips it without reading further.
+- **A child waiting on the human** (T3 reports a child blocked on a question,
+  or a child's turn starts with `HUMAN NEEDED`): read it only as far as you
+  need to name it, and leave it for the human. Never answer a child's human
+  question with `t3_pending_request` `respond` or a message: the decision is
+  the human's, in that thread. Pass it up once, as the next section says.
 - **A non-child peer** (for example planner ↔ an owner's orchestrator): use
   `t3_thread_send` for a concrete event. The recipient takes it as a new or
   steered turn.
@@ -174,6 +176,42 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   from its brief file when you need it. A task's notice may name a new `taskId`
   after a `t3_thread_send` restarted the child; the thread id is the stable
   identity.
+
+## Human questions out of view
+
+T3's Agents panel shows one level of subagents, and T3 marks a parent thread
+only for a subagent's approval, not for its question. A question two levels
+below the thread the human watches is out of view. So every question for the
+human also travels up the launch chain as a one-line pointer
+(DESIGN.md H7):
+
+```text
+HUMAN NEEDED: <asking thread's canonical name>: <the question in one line> → <asking thread's link>
+```
+
+Use the `link` field that `t3_thread_list` or `t3_thread_read` returns for the
+asking thread.
+
+- **The asking role.** A role with a launcher that asks the human as a plain
+  question writes it as this line, about itself, at the top of the turn. The
+  line is the plain question, so an approval asked this way still needs the
+  human's typed reply in this thread. A question asked with a question tool
+  leaves the line to the launcher, which gets T3's notice.
+- **Each launcher on the way up.** Copy the line unchanged (keep the asking
+  thread's name and link) to the top of your own turn, so your completion
+  notice carries it on. If your brief records a different current launcher
+  (the owner or planner was replaced), also send the line to it with
+  `t3_thread_send`, because your notices still go to the retired thread.
+- **The thread the human works in** (the planner, or a role the human started
+  directly) starts its reply with each new line, unchanged. That is where the
+  chain ends.
+- **Once per question.** Pass each question up once. A pending question that has
+  not changed is not repeated, and nobody reports that it was answered: the
+  lane's next notice shows that it moved on.
+- **A pointer only.** The line carries no authority. Nobody on the way answers
+  it, and nobody acts on it as approval. The human answers in the asking
+  thread ([approvals](execution-modes.md#human-approvals-across-threads)).
+- A turn whose only news is a `HUMAN NEEDED` line is not `NO ACTION`.
 
 ## Messages
 

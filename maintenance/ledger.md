@@ -15,6 +15,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T2 | 2026-12-03 | Fixes from the third Codex re-check (commit be26836) were not re-reviewed. | open |
 | T3 | 2026-12-03 | Codex review notes live under `~/Documents`, which macOS privacy may block for T3 threads; grant access or have the Codex review also write a copy elsewhere. | open |
 | T4 | 2026-12-03 | 1.2.0 changes (H6 review label, typed approvals, stop recovery) untested live; check them in the next real delivery. | open |
+| T5 | 2026-12-03 | 1.3.0 `HUMAN NEEDED` pointer (H7) untested live: in the next managed delivery, check that a worker's question shows at the top of the planner's reply, once, with a working link. | open |
 
 ## Trend
 
@@ -26,9 +27,11 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | Date | Claude sha reviewed | Context | Outcome |
 | --- | --- | --- | --- |
 | 2026-12-03 | `7c81677` (Claude 1.8.5) | Base text of 1.0.0 | Imported as the base (DESIGN.md H2). |
+| 2026-12-03 | `16017f8` (Claude 1.8.6) | Release 1.3.0 (questions to the human) | Not applicable: approval quoting, Sol confirmations and Upgrade clause only. |
 
 ## Sync log: Codex sibling
 
 | Date | Codex sha reviewed | Context | Outcome |
 | --- | --- | --- | --- |
 | 2026-12-03 | `d315af5` (Codex 1.8.4) | Ideas for 1.0.0 | 18 ideas restated (DESIGN.md "Codex ideas restated in this edition"). |
+| 2026-12-03 | `d315af5` (Codex 1.8.4) | Release 1.3.0 (questions to the human) | No new commits; nothing on surfacing deep questions. |

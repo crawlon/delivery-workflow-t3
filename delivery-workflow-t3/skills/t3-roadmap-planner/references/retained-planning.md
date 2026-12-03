@@ -316,7 +316,9 @@ check). If the assignment waits
 on the same human decision, no relevant evidence changed and no review is due,
 keep the last assessment and end the turn quietly — no rereading, no rewriting.
 A new risk, failed route, changed dependency or material delay requires
-assessment even if the headline status is unchanged.
+assessment even if the headline status is unchanged. A new `HUMAN NEEDED` line
+is shown to the human at the top of your reply and needs nothing else from you
+([human questions out of view](../../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
 
 Message once for a recommendation, a planning delivery, a material risk, a
 required decision or an authorized binding change. Write a ruling's reasoning

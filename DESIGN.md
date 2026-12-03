@@ -21,6 +21,7 @@ document disagree, this document wins until the rule file is fixed.
 | H4 | A trusted human approval counts wherever the human gave it, once the acting role has verified it at its source. | human |
 | H5 | When the planner skill is read in (establish, before any plan work), the planner asks the human which models the other roles use: owner, orchestrator, implementers and reviewers. It offers only models `orchestrator_capabilities` lists, with the A9 defaults and the H3 reviewer table as the recommended options, and records the answers as the complete resolved role profile in a snapshot file in its planning state, passed by path to every role. The launch agreement reuses them and does not ask again; a later change is a new human answer. | human |
 | H6 | The `degraded-independent-verification` label applies only when one provider both built and reviewed the work (or the author is unconfirmed). Once two providers took part, as with mixed Claude and Codex authorship or a range whose phases were built and reviewed across providers, a reviewer from either one counts as `cross-provider`; no third provider is needed. The label is inherited from the one-provider editions. (2026-12-03, after the 1.1.0 smoke test) | human |
+| H7 | A question for the human also reaches the thread the human watches. The asking role (or, for a question-tool question, its launcher) writes a one-line `HUMAN NEEDED: <name>: <question> → <link>` pointer. Each launcher copies it to the top of its own turn, so completion notices carry it up, and the planner (or the role the human started) shows it first in its reply. It is passed once per question, carries no authority, and the human still answers in the asking thread. (2026-12-03: T3's Agents panel shows one level, and T3 marks a parent only for a subagent's approval, so deeper questions were missed) | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -52,7 +53,7 @@ reversible by one edit and listed so a review can challenge it):
 | Interaction mode | `delegate_task` `interactionMode: "default"` for every role, implementer and other writing worker; `"plan"` only for read-only workers | A thread in plan mode cannot write: a role checks its own mode before its first write or launch and asks the human to switch if needed. |
 | Find threads | `t3_thread_list`, `t3_thread_read` | |
 | Stop a job | `task_cancel` (delegate), `t3_thread_interrupt` (top-level) | |
-| Ask the human | The asking thread's own question tool (Claude `AskUserQuestion`), or end the turn with a first-line question | Proven: a delegated child's question reaches the human in that child's thread. A parent sees it (notice, `t3_pending_request`) and never answers it. |
+| Ask the human | The asking thread's own question tool (Claude `AskUserQuestion`), or end the turn with a first-line question | Proven: a delegated child's question reaches the human in that child's thread. A parent sees it (notice, `t3_pending_request`) and never answers it; it passes the H7 `HUMAN NEEDED` pointer up. |
 | Backstop | `schedule_task` | Only per A2. |
 | Provider catalog | `orchestrator_capabilities` | Replaces `pl-doctor` and every CLI bridge. |
 | UI review | `preview_*` tools | Availability inside child threads must be checked at startup. |
@@ -68,7 +69,9 @@ Known gaps: no context or quota reading (A1, A6); no tool allow-list for a
 read-only worker (use `interactionMode: plan` where the provider honours it,
 the prompt prohibition, and the orchestrator's before/after `git status`
 check); tracker watch hooks exist only for Claude threads (others use
-checkpoint reads).
+checkpoint reads); T3 marks ancestor threads only for a subagent's approval,
+not its question (`pendingSubagentRequestsByThread` in t3code, v0.1.9 and
+`main` at `9a08ffb`), and its Agents panel shows one level, hence H7.
 
 ## Verifier selection (H3)
 

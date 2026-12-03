@@ -37,16 +37,20 @@ other; route a cycle to a decision once.
 ## Events
 
 Your orchestrators' completion notices continue you automatically. On each
-notice: read its first line; if it is routine (`PHASE n GREEN`, `NO ACTION:`),
+notice: read its first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
 update the plan row only if the index needs it and end your turn quietly. Act on
-`ACK`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
+`ACK`, `HUMAN NEEDED`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
 `HANDOFF_DUE`, `CONFORMANCE DUE` and completion. For anything you need from a
 thread you did not launch (the planner), use `t3_thread_send`. Never poll.
 
 When a notice reports an orchestrator blocked on a question to the human, the
 question is the human's: read it if you need to know what is pending, record
 the lane as WAITING_HUMAN, and never answer it with `t3_pending_request` or a
-message. An approval you see there counts for your own actions only after you
+message. Pass its `HUMAN NEEDED` line up once: at the top of your turn when the
+planner launched you; also by `t3_thread_send` when your brief records a
+different current planner; at the top of your reply when the human started you
+([human questions out of view](../../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
+An approval you see there counts for your own actions only after you
 verify it at its source
 ([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 

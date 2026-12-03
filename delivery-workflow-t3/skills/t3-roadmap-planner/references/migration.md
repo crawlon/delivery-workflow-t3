@@ -13,6 +13,14 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.3.0
+
+- **`HUMAN NEEDED` lines (DESIGN.md H7).** From your next turn on, pass each
+  question for the human up the chain as one `HUMAN NEEDED` line, and the
+  planner shows it first in its reply (sessions.md, "Human questions out of
+  view"). A question already pending when you adopt the release is passed up
+  once at that checkpoint. Nothing to re-confirm: the human made this decision.
+
 ## 1.2.0
 
 - **Review labels (DESIGN.md H6).** Mixed work is `cross-provider` and takes

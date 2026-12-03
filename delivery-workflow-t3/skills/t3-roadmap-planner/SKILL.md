@@ -120,6 +120,12 @@ progress from the last meaningful capability milestone without waiting to be
 asked. Keep healthy execution running; an unchanged pending human gate needs no
 repeated assessment.
 
+A notice or message that starts with `HUMAN NEEDED` lines is a question for the
+human from a thread below you. Start your reply with each new line, unchanged,
+before anything else. Never answer it yourself, by message or
+`t3_pending_request`; the human answers in the linked thread
+([human questions out of view](../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
+
 For a coordinator request, apply the
 [request scope check](references/retained-planning.md#request-scope-and-routing)
 before substantive analysis. Answer strategic planning and direction questions;

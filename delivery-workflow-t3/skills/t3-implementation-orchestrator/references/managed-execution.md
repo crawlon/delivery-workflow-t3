@@ -108,7 +108,9 @@ Keep routine progress out of both: a GREEN phase is a
 one-line status, not a request. Send a message (or end the turn with a
 `DECISION NEEDED` / `BLOCKED` / `WAITING_DEPENDENCY` first line) only for an
 agreed outcome checkpoint, an owner decision, a dependency delivery that unblocks
-others, a stop, a material human intervention, a handoff or completion. Keep
+others, a stop, a material human intervention, a handoff or completion. A
+question for the human, yours or a worker's, goes up as a `HUMAN NEEDED` line
+([human questions out of view](sessions.md#human-questions-out-of-view)). Keep
 detailed evidence in your state so compact notes stay auditable.
 
 ## Assisted UI evidence collection
