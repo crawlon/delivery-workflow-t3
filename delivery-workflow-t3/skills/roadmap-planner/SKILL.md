@@ -65,7 +65,10 @@ to planning and direction review.
    (Standard). Other roles rely on this answer, so it counts only under
    [approvals](../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads):
    a question answer whose item you cannot verify there is confirmed by a
-   typed human message. Write the answers as the **complete resolved profile**
+   typed human message. Record the answers in your notes now; after you claim
+   planning custody (step 4) and the planner-writes grant is verified
+   ([bounded agreement](references/workflow-startup.md#bounded-coordination-agreement)),
+   write them as the **complete resolved profile**
    — every key `profiles/default.json` uses, in the
    [profile shape](../../profiles/README.md#profile-shape) (`roles`,
    `planning_worker`, `implementer`, `ui_reviewer`, `consultants`,

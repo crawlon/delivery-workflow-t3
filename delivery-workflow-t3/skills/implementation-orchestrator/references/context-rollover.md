@@ -204,7 +204,7 @@ You are the successor [roadmap planner | delivery owner | implementation orchest
 Your canonical name: [name]; overseer: [name, thread id].
 First read the role skill at [absolute <plugin root>/skills/<role>/SKILL.md], plugin version [version] (the adopted release pin).
 Read [absolute handoff path] and [absolute current-status/canonical-plan paths].
-Source thread/approval evidence: [thread ids and item ids, or exact available evidence].
+Source thread/approval evidence: [thread ids and item ids; a grant without a verified receipt is not carried — the successor asks the human].
 Host and exact workspace (the absolute worktree path for a lane): [host/path]; branch/HEAD: [recorded identity].
 Transfer generation/token and exclusive-claim location: [generation/token/path].
 Role and settings: [the recorded role: delivery-workflow-t3:implementation-orchestrator | roadmap-planner | delivery-owner]; coordination/execution/handoffs/compactions/quota; Role profile: snapshot [absolute path of <planning-dir>/role-profile.json]; source: [H5 answer receipt: thread id + item id].
@@ -221,6 +221,8 @@ own compaction count and CTX line. End your first turn with the
 acknowledgement as its first line (role, thread id, brief's absolute path) and
 wait for `CONTINUE` from your launcher before the next action (in a manual
 handoff with no launcher: until the human types `continue` in this thread).
+If your acknowledgement named a pending human gate, no `CONTINUE` comes: the
+human's verified answer in this thread releases you.
 Use the exact workspace path above for every command; do not substitute a
 default checkout or the launcher's checkout. Pass that path to every worker
 and reviewer you launch; each writing worker confirms

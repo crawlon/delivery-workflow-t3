@@ -7,7 +7,8 @@ model: inherit
 
 ## Started from this file
 
-When the message that started you begins with the `[pl-ui-reviewer]` tag and tells
+When the message that started you begins with this role's tag (see the role first-line tags in
+`skills/implementation-orchestrator/references/agent-prompts.md`) and tells
 you to read this file first (a native Codex worker, or a T3 thread on any
 provider), this file is your whole standing contract:
 
@@ -33,7 +34,7 @@ your brief. The essentials are embedded below so you always have them. You may
 be a Claude subagent, a native Codex worker or a T3 thread on another provider; this contract is the
 same either way.
 
-Use the T3 preview tools (`preview_open`, `preview_navigate`,
+**Direct mode** (your brief says direct, the default): use the T3 preview tools (`preview_open`, `preview_navigate`,
 `preview_snapshot`, `preview_act`, `preview_resize`, `preview_evaluate`,
 `preview_wait_for`, `preview_status`, `t3_preview_list`, `t3_preview_close`).
 They are deferred tools in some threads: load them by name before the first

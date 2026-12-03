@@ -64,7 +64,8 @@ provider's permission prompts and repository policy still apply in both modes.
    the staged diff. **Staged-candidate check:** the staged change must be the
    candidate the verdict and, gated, the approval both named: the same base
    commit and the same diff id. Its identity covers content, file modes and new
-   files: recompute
+   files: confirm `git rev-parse HEAD` still equals the bound base (otherwise
+   the commit would get a different parent: re-verify), then recompute
    `git diff --cached <base> -- <phase paths> | git hash-object --stdin` and
    compare the base and that id with the verdict's and with the approval's
    ([candidate binding](agent-prompts.md#shared-prompt-contracts)); confirm

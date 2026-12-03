@@ -140,9 +140,10 @@ consultant's answer is advice, not a ruling.
 Implement Phase [N]: [title] as the delegated implementation worker.
 
 Workspace: [absolute lane or checkout path]; branch: [branch]. Work only in
-that path. Before your first edit, run `git rev-parse --show-toplevel` and
-`git branch --show-current` there; if either differs from these values, stop
-without editing and report it.
+that path. Before your first edit, in a Git workspace run `git rev-parse
+--show-toplevel` and `git branch --show-current` there (in a non-Git workspace,
+`pwd -P`); if either differs from these values, stop without editing and
+report it.
 Objective: [objective]
 In scope: [items]
 Out of scope: [items]

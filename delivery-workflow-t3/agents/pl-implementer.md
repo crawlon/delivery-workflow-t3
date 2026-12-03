@@ -7,7 +7,8 @@ model: inherit
 
 ## Started from this file
 
-When the message that started you begins with the `[pl-implementer]` tag and tells
+When the message that started you begins with this role's tag (see the role first-line tags in
+`skills/implementation-orchestrator/references/agent-prompts.md`) and tells
 you to read this file first (a native Codex worker, or a T3 thread on any
 provider), this file is your whole standing contract:
 
@@ -43,9 +44,10 @@ shortcut, mark it with a `ponytail:` code comment so it can be tracked later.
 
 ## Contract
 
-- Before your first edit, run `git rev-parse --show-toplevel` and
-  `git branch --show-current` and confirm both equal the workspace path and
-  branch your brief names; on a mismatch, edit nothing and report it.
+- Before your first edit, in a Git workspace run `git rev-parse --show-toplevel`
+  and `git branch --show-current` and confirm both equal the workspace path and
+  branch your brief names; in a non-Git workspace confirm `pwd -P` equals the
+  assigned absolute directory. On a mismatch, edit nothing and report it.
 - Implement only what the phase brief authorizes. Make the **smallest working
   change** using existing repository patterns — no speculative abstractions, no
   unrelated cleanup, no drive-by refactors.

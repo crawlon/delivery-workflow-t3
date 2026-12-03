@@ -856,8 +856,10 @@ that it is unreachable and breaks no stated contract):
    Astra → Sol, Opus → Fable, Fable → Opus, so a Fable finding on Codex-written
    work goes to Claude Opus 5.5 / high). It is never the raising model and
    never on a material author's provider. When the row would be (for example
-   on mixed work), use another approved route in the profile that is neither;
-   when none exists, the human decides. It is not a
+   on mixed work), use another approved route in the profile that is neither.
+   When no provider outside the authors exists (for example `claude-only`),
+   the row's ruling is degraded like a same-provider verdict: it may settle
+   ordinary work; on high-impact work the human decides. It is not a
    phase verdict and changes no other finding. If the adjudicator is
    unavailable, fails or returns no `ADJUDICATION` block, or no route exists,
    go to the human.

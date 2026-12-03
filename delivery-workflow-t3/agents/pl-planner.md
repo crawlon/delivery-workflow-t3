@@ -7,7 +7,8 @@ model: inherit
 
 ## Started from this file
 
-When the message that started you begins with the `[pl-planner]` tag and tells
+When the message that started you begins with this role's tag (see the role first-line tags in
+`skills/implementation-orchestrator/references/agent-prompts.md`) and tells
 you to read this file first (a native Codex worker, or a T3 thread on any
 provider), this file is your whole standing contract:
 
