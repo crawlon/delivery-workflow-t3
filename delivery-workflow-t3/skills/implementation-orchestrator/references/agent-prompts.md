@@ -153,7 +153,9 @@ Approved action envelope: [targets, actions, incidental effects, repair bounds,
 and exclusions]
 Applicable design/boundary gates and dependent work: [checks, evidence, or N/A]
 Design amendments to apply first: [ids + design-review verdict path, or "no design review for this phase"]
-Report file: [path outside the repository]; write your final report there as your last action, then end your turn with it.
+Report: return your final report in your last message; the orchestrator saves it to
+[evidence path]. Also write it to [report path] only if that path is inside your
+writable roots.
 
 Apply ponytail (lazy senior-dev mode) as you implement. If the `ponytail` skill
 is installed where you run, read and apply it; otherwise follow its principles:
@@ -238,10 +240,13 @@ For one disputed blocking finding (`shared-protocol.md` → Choosing a reviewer
 or consultant). First ask the verifier that raised it to clarify, in its own
 thread (`t3_thread_send`), with your counter-evidence; it may withdraw or
 sharpen the finding. If it still stands disputed, send one adjudication to a
-fresh reviewer thread on the profile's adjudicator route
-(`verifier.standard_adjudicator` for a Sol finding, else `verifier.adjudicator`):
-never the model that raised it, preferably another provider, and never the
-provider that wrote the code when another is available.
+fresh reviewer thread on the profile's route
+`verifier.adjudicator.<raising model id>` (for example
+`verifier.adjudicator.gpt-6.2-sol` for a Sol finding): never the model that
+raised it, preferably another provider, and never the provider that wrote the
+code when another is available. This also holds for high-impact work and for
+findings Fable raised. A missing row is a stop for the human, not a fallback.
+Still disputed after the ruling: the human decides.
 
 ```text
 Adjudicate finding [id] for Phase [N] as a read-only verifier. You did not
@@ -307,10 +312,14 @@ EVIDENCE:
 
 Commissioned by the planner (or, without one, the coordinator) under
 [architecture reference and conformance](../../roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
-Use a fresh reviewer thread on the profile's `verifier.chunk_review` route
-(Fable / high; Opus under `cost-tiered` or for a small change), chosen outside
-the range's material authors when the profile offers such a route. The check is
-also the chunk review: step 5 reviews the range's combined diff.
+Use a fresh reviewer thread on the profile's
+`verifier.chunk_review.<author>` route, outside every material author of the
+range: Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /
+high for a Codex-written one. There is no cheaper route for a small change; a
+human-approved override is recorded by name. A mixed range takes a route
+outside every author, else is labelled `degraded-independent-verification`; a
+missing route is a stop. The check is also the chunk review: step 5 reviews the
+range's combined diff.
 
 ```text
 Conformance check: does the code still follow the architecture reference?
@@ -371,6 +380,7 @@ UI target and phase diff: [route, paths, or flow]
 Expected user sequence and relevant states: [items]
 Accepted UI coverage and relevant changes: [evidence scope and conditions]
 Selected model/reasoning: [selection and rationale]
+Mode: direct | assisted (collector [thread name, id], evidence folder [path])
 
 Start or reuse an app proven to serve the current worktree and phase diff. Reuse
 valid accepted coverage and review the affected routes and states, preserving any
@@ -380,7 +390,9 @@ phase diff, exercise the real user sequence across desktop and a narrow
 mobile viewport, apply the review lens, and check for duplicate information).
 Read that procedure at [absolute path of references/ui-ux-review.md]. Use the
 T3 `preview_*` tools; if they are not available in your thread, say so at once
-and stop, so the orchestrator can arrange assisted collection. Do not edit,
+and stop, so the orchestrator can arrange assisted collection. In assisted mode
+do not open the app: list the coverage you need and judge only the collector's
+raw captures (the procedure's assisted-collection section). Do not edit,
 stage, commit, push, deploy, access secrets, or perform destructive or live
 actions.
 

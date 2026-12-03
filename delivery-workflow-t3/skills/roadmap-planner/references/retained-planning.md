@@ -53,7 +53,8 @@ commit it before the coordinator adopts it.
 adoption against existing authority, bound to a retrievable revision (a git
 commit of the plan file), not the latest mutable text. The planning writer
 publishes that commit: the planner commits only its own planning documents under
-the human's approval of planner writes; without a planner, the coordinator
+the human's approval of planner writes and their commits, which the
+[bounded agreement](workflow-startup.md#bounded-coordination-agreement) names; without a planner, the coordinator
 commits plan changes through its normal commit gate. Before affected work
 changes, reconcile dependencies, settle affected in-flight work, acknowledge the
 changed assignment and revalidate only affected checks. Unchanged authorized work
@@ -264,8 +265,10 @@ profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider outside every material author of the range, at high-impact strength
 (Codex `gpt-6.2-astra` / high for Claude-written code, Claude Fable 5.2 / high
-for Codex-written code), or at ordinary strength when the change since the last
-check is small. Use the
+for Codex-written code), whatever the size of the change. There is no
+ordinary-strength exception; a cheaper route counts only as a human-approved
+override recorded by name. A missing `verifier.chunk_review.<author>` row is a
+stop, never a fallback to another reviewer. Use the
 [conformance prompt](../../implementation-orchestrator/references/agent-prompts.md#conformance-check).
 Don't do the review yourself; open only the lines it cites to spot-check. The
 check has three parts:

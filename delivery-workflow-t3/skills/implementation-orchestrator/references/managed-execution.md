@@ -80,7 +80,7 @@ dependent starts they name.
 3. Delegate implementation with the shared minimal-diff prompt, assignment
    boundaries and exact workspace; supervise the same handle to completion.
 4. Inspect status/diff and ownership; run required checks; complete the UI/UX
-   gate (directly or by [assisted collection](#assisted-ui-evidence-collection))
+   gate (directly or by [assisted collection](ui-ux-review.md#assisted-ui-evidence-collection))
    or record N/A.
 5. Run independent verification under `delegated-jobs.md`.
 6. At terminal job and checkpoint boundaries apply the drift triggers. After two
@@ -106,26 +106,9 @@ detailed evidence in your state so compact notes stay auditable.
 
 ## Assisted UI evidence collection
 
-Before a UI gate, check that the selected UI reviewer can reach the running app
-from its own thread (the `preview_*` tools and the target URL). When it cannot,
-and another authorized thread can (often this one), split the gate in two roles
-instead of skipping or duplicating it:
-
-- **Judge:** the independent UI reviewer. It did not implement the phase. It
-  names the interactions, states, viewports and evidence it needs, judges the
-  raw captures, and may ask for missing coverage. It returns the verdict.
-- **Collector:** one authorized thread with preview access (not the
-  implementer). It follows [UI/UX review](ui-ux-review.md) sections 1–2 on the
-  actual target: proves the app serves the current worktree and candidate, runs
-  the real sequence, and saves raw snapshots, screenshots and console output
-  with stable paths, its identity and its limits. It gives no verdict, and its
-  summary never replaces the raw captures.
-
-Agree the split once, before bulk capture: record the collector, the judge, the
-coverage list and the evidence folder in the phase brief, and in the UI prompt
-replace the "open the app yourself" step with that assignment. The verdict
-records that collection was assisted and what it could not show. Missing
-required coverage still blocks GREEN unless the human waives that scope.
+The collector/judge split for a UI reviewer that cannot reach the app is
+defined in [UI/UX review](ui-ux-review.md#assisted-ui-evidence-collection) and
+applies in both coordination modes.
 
 ## Approvals, stops and interventions
 

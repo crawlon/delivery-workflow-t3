@@ -80,6 +80,9 @@ selection):
    their repairs and design reviews, `ordinary` otherwise. In `default` that
    gives Claude-written work to Codex (`gpt-6.2-sol` / `gpt-6.2-astra`) and
    Codex-written work to Claude (Opus 5.5 / Fable 5.2), all at high effort.
+   The author is the provider of the model that actually ran (Cursor serving a
+   Claude model is `anthropic`). A missing row for the needed strength is a
+   stop, never a fall back to the `ordinary` row.
 3. **Mixed or unconfirmed** authorship has no row: pick a route whose provider
    is outside every material author. If none exists, use the closest route and
    label the result `degraded-independent-verification`; a degraded PASS never
@@ -87,8 +90,11 @@ selection):
 4. Work about a provider's own tooling goes to `provider_domain.<provider>`
    first.
 5. A disputed finding: ask the same reviewer to clarify in its thread; if still
-   disputed, one bounded ruling from `adjudicator.<reviewer model>`.
-6. `confirm` re-checks named fixes only, and only with the human's approval; it
+   disputed, one bounded ruling from `adjudicator.<raising model id>`, also for
+   high-impact work.
+6. Chunk and conformance reviews use `chunk_review.<author>`: outside the
+   range's authors, with no cheaper route for small changes.
+7. `confirm` re-checks named fixes only, and only with the human's approval; it
    never alone clears a high-impact phase.
 
 One candidate has one reviewer at a time; separate candidates may be reviewed
@@ -114,8 +120,10 @@ picks every row in the H5 question. The phase capability assessment
   work, labelled `degraded-independent-verification`, so high-impact phases
   stop for the human at the verifier gate.
 - **cost-tiered** — Sonnet 5.5 plans and implements strong-tier work, Haiku 5.5
-  does the rest and reviews UI; role threads stay on Opus 5.5. Reviewed like
-  `default`; Opus replaces Fable except as adjudicator.
+  does the rest and reviews UI; role threads stay on Opus 5.5. Reviewer rows
+  are those of `default`: savings come from workers, never from review
+  independence or strength (Fable still reviews Codex-written high-impact work
+  and chunks; Astra reviews Claude-written ones).
 
 All shipped profiles set `"rollover": "automatic"`: approving the profile also
 approves automatic successor launches when a role is due a handoff (see
@@ -125,8 +133,11 @@ approves automatic successor launches when a role is due a handoff (see
 
 Answer the H5 question, or later give a new answer, in plain language: "use
 default but implement strong-tier work on Fable", "review Claude-written work with Astra for every phase", "Codex at the
-priority tier for this job". The orchestrator restates the resolved mapping
-before Phase 1 and asks for approval.
+priority tier for this job". The launcher passes every resolved row, with its
+source (H5 answer, date, planner notes path), in the child's `Role profile:`
+startup line. The owner and orchestrator restate that mapping for visibility
+before Phase 1 and ask only for a row that is missing or a change they
+propose; they never ask the human to re-approve rows already answered.
 
 ## Creating your own
 

@@ -51,9 +51,11 @@ preparation need no planner, verifier, separate phase, or routine approval.
    restart services to make rollover convenient. Preserve the user-approved
    profile; do not silently force a new orchestrator model.
 6. The launcher observes startup under
-   [observe startup](sessions.md#observe-startup): the successor's first
-   completion notice and its brief. Confirm the successor has reconciled
-   workspace identity and claimed the recorded generation before reporting
+   [observe startup](sessions.md#observe-startup): the successor acknowledges
+   (naming its brief's absolute path) and waits. Confirm in that brief that the
+   successor has reconciled workspace identity, checked its model and claimed
+   the recorded generation, then send it `CONTINUE <name>: startup verified,
+   proceed with <next action>`, exactly as at first startup. Only then report
    successful transfer. Do not wait for the whole remaining plan or poll
    unchanged progress. Report the successor's name and thread id and the
    preserved next step.
@@ -101,10 +103,12 @@ current one. The child's next successor is launched by the new overseer with
 
 - The successor is a `delegate_task` child (`mode: "async"`, `isolation:
   "shared"`, title = the new canonical name, `clientRequestId` = that name in
-  lowercase) whose `task` is the continuation prompt. The launcher's checkout
-  must be the recorded workspace. When it is not (for example the source ran in
-  a separate worktree), ask the human to open the successor thread on that
-  worktree instead, and record `LAUNCH_PENDING <name> (awaiting human)`.
+  lowercase, `interactionMode: "default"`) whose `task` is the continuation
+  prompt. When the source ran in its own worktree (a parallel lane), the
+  overseer still launches the successor with `isolation: "shared"` (never a new
+  worktree) and puts the exact absolute worktree path in the continuation
+  prompt; the successor works only in that path. No human-opened thread is
+  needed, and the successor stays the overseer's child.
 - A created child that has not yet reported is not a confirmed claim. A launch
   with an unknown outcome is retried only with the same `clientRequestId`.
 - When `delegate_task` is unavailable, rollover is manual: complete steps 0–4,
@@ -119,13 +123,17 @@ messaging unrelated threads.
 
 ## Successor contract
 
+Follow the [startup order](sessions.md#observe-startup): read-only checks,
+then the claim, then the brief, then the acknowledgement.
 Read the packet, current status, the plan sections the next step needs, and applicable instructions.
 Read the role's SKILL.md at the pinned absolute path and check its plugin
 version matches the pin; on a mismatch, stop and ask
 ([adopted skill release](shared-protocol.md#adopted-skill-release)).
 Before any action beyond read-only reconciliation, verify recorded host,
 repository/worktree, branch/HEAD, changed-path ownership, service/evidence
-conditions, and inherited human authority. Check that the generation and transfer
+conditions, inherited human authority, your own model
+([runtime check](shared-protocol.md#role-profiles)) and your own interaction
+mode (not plan mode). Check that the generation and transfer
 token match and the source is relinquished. Claim that generation exclusively
 before other mutations with the claim file in the role's durable claims folder
 ([exclusive claims](sessions.md#exclusive-claims)). Bind the
@@ -147,8 +155,11 @@ step needs. Open plan sections, history, evidence and other references only when
 a step needs them, and don't reread what the packet says is settled. Authority
 and ownership checks are never skipped as settled. Reconcile the workspace with
 short commands (`git status --short`, `git log --oneline -3`, the claim file),
-not full diffs. A planner whose practice records `watch: hook` lists the
-comments on each mirrored issue once ([tracker mirror](shared-protocol.md#tracker-mirror)).
+not full diffs. A planner successor uses `watch: hook` only when its own thread
+runs the hook (a Claude thread with the hook loaded) and then lists the
+comments on each mirrored issue once; any other successor uses
+`watch: checkpoints`, whatever the source recorded
+([tracker mirror](shared-protocol.md#tracker-mirror)).
 Keep the first turn after the claim small; when a usage reading exists, record
 it in the CTX line's `basis=` field so the next packet can be tuned.
 
@@ -179,26 +190,34 @@ successor merely because context is large.
 
 ## Continuation prompt
 
+Fill the first line and the role line from the successor's recorded role:
+`implementation-orchestrator` continues the approved phase plan as its
+orchestrator; `delivery-owner` continues delivery ownership of the recorded
+plans; `roadmap-planner` continues retained planning of the recorded roadmap.
+
 ```text
-Continue the approved phase plan as its fresh primary orchestrator.
+You are the successor [roadmap planner | delivery owner | implementation orchestrator] for [plan or roadmap key]: continue [its approved phase plan | delivery ownership of the recorded plans | retained planning of the recorded roadmap].
 Your canonical name: [name]; overseer: [name, thread id].
 First read the role skill at [absolute <plugin root>/skills/<role>/SKILL.md], plugin version [version] (the adopted release pin).
 Read [absolute handoff path] and [absolute current-status/canonical-plan paths].
 Source thread/approval evidence: [thread ids and item ids, or exact available evidence].
-Host and exact phase workspace: [host/path]; branch/HEAD: [recorded identity].
+Host and exact workspace (the absolute worktree path for a lane): [host/path]; branch/HEAD: [recorded identity].
 Transfer generation/token and exclusive-claim location: [generation/token/path].
-Role and settings: [delivery-workflow-t3:implementation-orchestrator | roadmap-planner | delivery-owner]; coordination/execution/handoffs/compactions/quota; profile.
+Role and settings: [the recorded role: delivery-workflow-t3:implementation-orchestrator | roadmap-planner | delivery-owner]; coordination/execution/handoffs/compactions/quota; Role profile: [all resolved rows and their source].
 Architecture reference, invariant ids and last conformance check: [path, ids, verdict/commit | none recorded].
 Preserved gate and next authorized action: [gate/action].
 
 Follow the role skill and the successor contract in
 [absolute <plugin root>/skills/implementation-orchestrator/references/context-rollover.md].
-First reconcile identity, ownership, evidence conditions, and original authority
-read-only; then exclusively claim the generation using your own thread id
-before other mutations. Stop if already claimed or exclusivity cannot be
-established. Start your own compaction count and CTX line. End your first turn
-with the startup result as its first line. Use the exact phase workspace for
-every command; do not substitute a default checkout. Preserve pending approvals
+First reconcile identity, ownership, evidence conditions, original authority,
+your model and your interaction mode read-only; then exclusively claim the
+generation using your own thread id before other mutations; then write your
+brief. Stop if already claimed or exclusivity cannot be established. Start your
+own compaction count and CTX line. End your first turn with the
+acknowledgement as its first line (role, thread id, brief's absolute path) and
+wait for `CONTINUE` from your launcher before the next action. Use the exact
+workspace path above for every command; do not substitute a default checkout
+or the launcher's checkout. Preserve pending approvals
 and all exclusions, reuse still-valid evidence, and continue only authorized
 work.
 ```

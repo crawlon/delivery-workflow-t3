@@ -63,7 +63,9 @@ Run the implementation orchestrator on this plan (standalone, gated).
 When the planner skill is read in, it asks you which models the owner,
 orchestrator, implementers and reviewers use, offering only models T3 lists.
 The [profiles](profiles/README.md) are the recommended answers, not silent
-defaults; your answers, recorded in the planner's notes, win.
+defaults; your answers, recorded in the planner's notes, win. Each launch
+carries them in a `Role profile:` line; the owner and orchestrator restate the
+mapping and ask you only about a missing row or a change they propose.
 
 New work is gated unless you explicitly authorize autopilot; the word
 "autopilot", an owner request or a handoff never enables it.
@@ -88,8 +90,11 @@ you ── planning thread (roadmap-planner)
   `t3_thread_send` carries decisions, changed assignments, stops and handoffs
   between threads, never routine progress.
 - A child's question to you appears in that child's thread; its launcher never
-  answers it. An approval you gave in one thread counts in another only after
-  the acting role reads it at its source.
+  answers it. An approval you typed in one thread counts in another only after
+  the acting role reads it at its source and confirms it is your own message
+  (`createdBy: "user"`), covers that exact action and was not withdrawn later.
+  A refusal (yours, the host's or a provider's) is never worked around through
+  another thread or provider; only an outage or failure may use a fallback.
 - Exclusive claim files keep one live thread per role. Successors are launched
   by the role's launcher (automatically by default, or after your yes).
 - Workers (implementers, reviewers, consultants) are Claude subagents when the
@@ -101,8 +106,9 @@ Details: [threads](skills/implementation-orchestrator/references/sessions.md).
 
 ## Independent verification
 
-Each phase gets one review from a provider other than the one that wrote it,
-stronger for high-impact work:
+Each phase gets one review from a provider other than the one whose model
+wrote it (Cursor serving a Claude model counts as Claude), stronger for
+high-impact work:
 
 | Author | Ordinary phase | High-impact phase, its repairs, design reviews |
 | --- | --- | --- |
@@ -115,7 +121,9 @@ Work about a provider's own tooling goes to that provider's strongest reviewer
 first. A disputed finding goes back to the same reviewer to clarify, then to
 one bounded adjudication. At milestones or every 10 phase commits the planner
 commissions a conformance check and chunk review against the plan's
-architecture reference. No dual review.
+architecture reference, also from outside the range's authors (Astra for
+Claude-written code, Fable for Codex-written). A missing required route stops
+for you instead of falling back to a weaker reviewer. No dual review.
 
 ## Recommended models (default profile)
 
@@ -127,7 +135,8 @@ architecture reference. No dual review.
 | UI/UX review (`pl-ui-reviewer`) | Sonnet 5.5, with T3 preview tools |
 | Verification (`pl-verifier`) | per the table above |
 
-Codex runs at the Standard service tier unless you pick another. Profiles in
+Codex runs at the Standard service tier (`default`) unless you pick
+`priority` or `ultrafast`. Profiles in
 `profiles/`: `default`, `claude-only`, `cost-tiered`.
 
 ## Differences from the Claude and Codex editions
@@ -182,5 +191,5 @@ delivery-workflow-t3/
   agents/{pl-implementer,pl-planner,pl-ui-reviewer,pl-verifier}.md
   bin/pl-handover-check
   profiles/{default,claude-only,cost-tiered}.json
-  tests/{run.sh,check-links.py,check-profiles.py}
+  tests/{run.sh,check-links.py,check-profiles.py,check-profile-keys.py}
 ```

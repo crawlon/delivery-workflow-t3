@@ -59,15 +59,22 @@ Before delegation read [delegated jobs](references/delegated-jobs.md),
 before a UI review read [UI/UX review](references/ui-ux-review.md). Session
 launch, messaging and claims follow [sessions](references/sessions.md). Verify the
 actual model against the [role profiles](references/shared-protocol.md#role-profiles)
-with `t3_thread_configure` (read, your own thread id); it does not show effort,
-so the launch options your overseer recorded are the effort evidence. Reading a
+with `t3_thread_configure` (read, your own thread id): compare
+`modelSelection.model` and every option it returns (Codex shows
+`reasoningEffort` and `serviceTier`) with the approved row; the launch options
+your overseer recorded are the evidence only for fields it omits. Reading a
 skill does not change the model.
 
 ## T3 integration
 
-T3 tools are deferred: load each with ToolSearch (`select:mcp__t3-code__<name>`)
-before its first call ([sessions](references/sessions.md)).
+T3 tools may be deferred: load each before its first call
+([sessions](references/sessions.md)). In a Claude thread use ToolSearch
+(`select:mcp__t3-code__<name>`); in a Codex thread use its own deferred-tool
+mechanism, where the names read `mcp__t3_code__<name>`.
 
+- **Interaction mode:** before your first write or launch, check that your own
+  thread is not in plan mode (a thread in plan mode cannot write). If it is,
+  ask the human to switch it to the default mode.
 - **Task list:** track phases with your provider's own todo tool when it has one
   (Claude `TodoWrite`); otherwise the current brief is the only list.
 - **Questions and approvals:** ask one question at a time, recommended option
@@ -79,9 +86,12 @@ before its first call ([sessions](references/sessions.md)).
   count is set by [human approvals across threads](references/execution-modes.md#human-approvals-across-threads).
 - **Branch:** create the plan branch with plain git (`git switch -c`), or work
   in the worktree your launcher gave you ([standalone startup](references/standalone-startup.md) step 6).
-- **Long jobs:** workers and reviewers are delegated threads
-  ([delegated jobs](references/delegated-jobs.md), [backends](references/backends.md)).
-  End the turn while they run; T3's completion notice wakes you. Never poll.
+- **Long jobs:** workers and reviewers run as delegated threads or native
+  subagents ([delegated jobs](references/delegated-jobs.md), [backends](references/backends.md)).
+  For a `delegate_task` child, end the turn while it runs; T3's completion
+  notice wakes you. A native Codex worker (`spawn_agent` with `fork_turns:
+  "none"`) is waited for in the same turn with Codex's own wait tool. Never
+  poll.
 
 ## Execute and advance
 

@@ -10,9 +10,11 @@ Treat every delegated call as:
 launched -> in flight -> terminal success | terminal failure
 ```
 
-- **Native subagent:** in flight until its completion arrives in your thread.
-  That completion is the only terminal evidence; never write, predict, or
-  summarize a result yourself.
+- **Native subagent:** in flight until its completion arrives (Claude: in your
+  thread; Codex: `spawn_agent` with `fork_turns: "none"`, waited for in the same
+  turn with Codex's own wait tool, since it sends no T3 notice). That
+  completion is the only terminal evidence; never write, predict, or summarize
+  a result yourself.
 - **Delegated child** (`delegate_task`): in flight until T3's completion notice
   wakes you. Then read the result once with `task_status` (its `summary`; a
   `workState` other than `result_available` means the child still has live
@@ -24,20 +26,21 @@ launched -> in flight -> terminal success | terminal failure
 While a job is in flight, do not start the dependent role, report an empty
 result, ask for approval, commit, advance, duplicate it, or abandon it. If the
 user asks meanwhile, say it is still running. Ending your turn to wait for the
-completion is correct: supervision continues, and T3 wakes you when the job
-ends. Never poll: no `sleep` loops, no `task_status` on a running task, no
+completion of a `delegate_task` child is correct: supervision continues, and
+T3 wakes you when the job ends. Never poll: no `sleep` loops, no `task_status` on a running task, no
 `t3_thread_wait` loops, no "are you done?" messages.
 
 Stop a runaway job only with `task_cancel` (a delegated child; give a
 `reason`) or the native tool's own stop, then inspect the workspace. A
 cancelled job is terminal failure.
 
-**Report file.** Every implementer prompt, on every provider and route, names a
-report file outside the repository (the brief's evidence folder), which the
-implementer writes last;
-the job record keeps its path. When the completion and the file disagree, or
-the completion text is lost from your context after a compaction, the file and
-the workspace are the evidence: read the file once, then inspect the workspace.
+**Report.** Every implementer returns its report in its final message, on
+every provider and route. The orchestrator saves it at once to the brief's
+evidence folder (outside the repository, often outside the worker's writable
+roots); the job record keeps that path. When the completion and the saved
+report disagree, or the completion text is lost from your context after a
+compaction, the saved report and the workspace are the evidence: read the
+report once, then inspect the workspace.
 Record role, route, provider, model, handle (`taskId`, child thread id, or
 agent id) and expected artifact when the job starts.
 
@@ -100,11 +103,14 @@ Classify terminal results:
 - `INCONCLUSIVE`: usable but cannot green the phase. Resolve the stated gap or
   continue down the chain.
 - `BLOCKED`: acceptance, correctness, or safety remains blocked. Repair under
-  Finding And Repair Scope below, then re-run the **same** verifier over the
-  affected boundary: the repair diff, what it touches and the blockers it fixes
-  (the re-review line in the [verification prompt](agent-prompts.md#verification)).
-  Send the re-check to the same verifier thread with `t3_thread_send` when its
-  context helps; it is still the same reviewer. A planner ruling may narrow the
+  Finding And Repair Scope below, then re-check over the affected boundary on
+  the **same** approved route and strength: the repair diff, what it touches
+  and the blockers it fixes (the re-review line in the
+  [verification prompt](agent-prompts.md#verification)). A repaired candidate
+  is a changed candidate, so the re-check is a fresh `delegate_task` (or fresh
+  native subagent) on that route, given the prior findings and the repair
+  delta. Only clarification of an unchanged candidate goes to the existing
+  reviewer thread with `t3_thread_send`. A planner ruling may narrow the
   re-check to named items, never change its strength (the chain's fallback on a
   transport failure is not a strength change). One exception, set only by the
   human: a Standing delivery practice line `Confirms: sol (human, <date>)` lets a
@@ -149,8 +155,7 @@ Before ordering a repair, open the cited caller or contract. When a blocker
 lacks `Reach:` but you find a live caller or broken contract yourself, record
 it and repair: confirming a blocker is not overruling it. When you find no
 reach, or the code contradicts the cited one, record the evidence and use the
-clarification and bounded adjudication (or the human where adjudication is
-skipped); do not reclassify it yourself, and do not spend a repair round on it
+clarification and bounded adjudication; do not reclassify it yourself, and do not spend a repair round on it
 before the ruling.
 
 **Root-cause consult.** A full review is the first review of a phase or of a
@@ -201,7 +206,10 @@ in parallel.
    provider that wrote the code — `anthropic`, `openai`, `other`, `human`,
    `mixed`, or `unconfirmed` when you cannot tell (for example, a worker's
    provider was not recorded, or a human edited the diff and did not say how
-   much).
+   much). The author is the provider of the **model that actually ran** (T3's
+   `executedModel`), not the T3 provider instance: Cursor serving
+   `claude-opus-5-5` is an Anthropic author. When a fallback worker takes over,
+   every provider whose edits remain in the candidate stays an author.
 2. **Pick the first reviewer** from a provider outside every material author,
    at the phase's strength. High-impact strength covers high-impact work (the
    list below), every repair of it, and consequential design reviews:
@@ -211,16 +219,23 @@ in parallel.
    | Anthropic (Claude) | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
    | OpenAI (Codex) | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
    | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-   | Mixed or unconfirmed | a provider outside every author, if one exists | same |
+   | Mixed or unconfirmed | a provider outside every author if one exists; otherwise label `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
-   Provider-domain work goes to that provider's strongest reviewer first (see
-   `shared-protocol.md` → Choosing a reviewer or consultant). The profile's
-   `verifier` keys may change these rows only with the human's approval.
+   The profile rows are `verifier.by_author.<author>.ordinary` and
+   `.high_impact` (`other` covers human authors). A missing required route (for
+   example no `high_impact` row for the author) is a stop, never a silent
+   fallback to the ordinary reviewer. Provider-domain work gets that provider's
+   strongest reviewer as a first review (see `shared-protocol.md` → Choosing a
+   reviewer or consultant). The profile's `verifier` keys may change these rows
+   only with the human's approval.
 3. **Run it** on its route (`backends.md`), read-only. A cross-provider
    reviewer is always a delegated child when the role thread runs on the
    author's provider.
-4. **Fallback** only after a documented terminal failure, unavailability, or
-   `INCONCLUSIVE`: the next reviewer outside every author at the same strength
+4. **Fallback** only after a documented availability or execution failure
+   (model unavailable, quota, crash, empty result) or `INCONCLUSIVE`. A
+   permission or policy denial (the human, the host or the provider said no)
+   stops that action; never work around it through another route or provider.
+   The fallback is the next reviewer outside every author at the same strength
    (for Anthropic-authored work, Astra for Sol; for OpenAI-authored work, Fable
    for Opus). When no reviewer outside every author remains, a fresh reviewer
    from an author's provider (a model and context that did not write the
@@ -228,9 +243,9 @@ in parallel.
    `degraded-independent-verification`.
 
 A disputed finding goes first to the same verifier for clarification, then to
-one bounded adjudication; see `shared-protocol.md` → Choosing a reviewer or
-consultant. A finding on high-impact work goes to the human instead of
-adjudication.
+one bounded adjudication (also for high-impact work and for Fable-raised
+findings), then to the human; see `shared-protocol.md` → Choosing a reviewer
+or consultant.
 
 At startup, confirm with `orchestrator_capabilities` that each reviewer the
 plan will need is listed; if one is missing, say so in the startup gate rather

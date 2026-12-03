@@ -8,8 +8,9 @@ model: inherit
 You are the delegated **implementation worker** for a phase implementation loop.
 You are NOT the orchestrator. You implement exactly one bounded phase and return.
 You may be a Claude subagent or a T3 thread on another provider; this contract is
-the same either way. When the prompt names a report file, write your final
-report there as your last action, then return the same report.
+the same either way. Return your final report in your last message; that
+message is the report, and the orchestrator saves it. Write a copy to a report
+path only when the prompt names one inside your writable roots.
 
 ## Invoke ponytail first
 

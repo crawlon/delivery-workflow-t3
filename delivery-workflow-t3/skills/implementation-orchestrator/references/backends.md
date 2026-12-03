@@ -37,9 +37,11 @@ and, when the profile gives one, an `effort` (`low | medium | high | xhigh |
 max`). Omit `effort` when the route has none. For research, the built-in
 `Explore` agent also qualifies.
 
-**Codex thread.** Use Codex's own subagent tool with the role text: tell the
-subagent to read `<plugin root>/agents/pl-<role>.md` by absolute path first,
-then give it the prompt from `agent-prompts.md`.
+**Codex thread.** Call `spawn_agent` with `fork_turns: "none"` (a fresh agent,
+never a fork) and the prompt from `agent-prompts.md`, which tells it to read
+`<plugin root>/agents/pl-<role>.md` by absolute path. Wait for it in the same
+turn with Codex's own wait tool: a native Codex worker sends no T3 completion
+notice, so ending the turn would leave nothing to wake you.
 
 Rules for native subagents:
 
@@ -49,7 +51,8 @@ Rules for native subagents:
 - **Never give the implementer its own worktree.** Its edits must land in the
   phase workspace, where the orchestrator inspects and commits them. Read-only
   roles also work in the phase workspace.
-- The result arrives as the subagent's completion. Do not predict, summarize or
+- The result arrives as the subagent's completion (Claude: in your thread;
+  Codex: from the same-turn wait). Do not predict, summarize or
   act on a result before it arrives (see `delegated-jobs.md`). Send a repair to
   the *same* implementer when its context helps; start a fresh agent when
   independence matters.
@@ -59,10 +62,14 @@ Rules for native subagents:
 
 Call `delegate_task` with:
 
-- `mode: "async"`. The completion notice wakes you; never wait in the turn.
-- `task`: the self-contained prompt from `agent-prompts.md`. Its first line
+- `mode: "async"`. The completion notice wakes you at the end of the child's
+  turn; end your turn and never wait in it. Only `delegate_task` children send
+  these notices.
+- `task`: the self-contained prompt from `agent-prompts.md`. It starts with the
+  role's [first-line tag](agent-prompts.md#role-first-line-tags); the next line
   tells the child to read `<plugin root>/agents/pl-<role>.md` by absolute path
-  and to follow it. The child sees nothing of your thread. No secrets.
+  and to follow it. The prompt still carries its prohibition and output block
+  inline. The child sees nothing of your thread. No secrets.
 - `title`: `<role>-<phase>-<n>` under your canonical name (for example
   `Orchestrator-auth-g1 P3 verify-1`), and a stable `clientRequestId` (the same
   string, lowercase). If the outcome of the call is unknown, retry with the
@@ -72,6 +79,8 @@ Call `delegate_task` with:
   resolved profile row. Pass `effort` when the row gives one.
 - `isolation: "shared"`, so the child works in your checkout, which must be the
   phase workspace. Never `"worktree"` for an implementer.
+- `interactionMode: "default"` for the implementer and any other worker that
+  writes; `"plan"` only for a read-only worker (below).
 - `runtimeMode`: omit it. A narrower mode pauses the child for human approvals;
   it does not make the child read-only.
 
@@ -89,19 +98,28 @@ tool allow-list for a child, so use three guards together:
 1. `interactionMode: "plan"` where the provider honours it.
 2. The prompt prohibition in `agent-prompts.md`: no edits, no commits, no
    writes outside the stated scratch folder.
-3. Run `git status --short` in the phase workspace before launch and after the
-   result arrives. Any new or changed path the child made is an unexpected
-   write: record it, preserve it, and treat the review as tainted (a fresh
-   review is needed after the workspace is restored under the mode's stop
-   rules). Do not run your own edits in between, or the check proves nothing.
+3. Before launch and after the result arrives, record `git status --short` in
+   the phase workspace and a content identity of the candidate: one hash over
+   the staged diff, the unstaged diff and the untracked phase files, for
+   example
+   `{ git diff --cached; git diff; git ls-files -o --exclude-standard -z | xargs -0 shasum; } | shasum`.
+   A different status or hash means the child wrote, even when it only
+   re-edited an already changed file: record it, preserve it, and treat the
+   review as tainted (a fresh review is needed after the workspace is restored
+   under the mode's stop rules). Do not run your own edits in between, or the
+   check proves nothing.
 
 A read-only child that cannot run tests which write files may rely on the
 orchestrator's own full run as evidence (see the verification prompt).
 
 **Evidence from the run.** The model you passed is the requested model. Check
-it with `t3_thread_configure` (read, with the child's `threadId`); effort is not
-shown there, so the launch options are the evidence. Record the route as
-requested-and-checked, or as requested only when the read fails.
+it with `t3_thread_configure` (read, with the child's `threadId`): compare
+`modelSelection.model` and every option it returns (Codex shows
+`reasoningEffort` and `serviceTier`) with the resolved row; the launch options
+are the evidence only for fields it omits. Record the route as
+requested-and-checked, or as requested only when the read fails. The material
+author of the child's edits is the provider of the model that actually ran
+([verification chain](delegated-jobs.md#verification-chain)).
 
 A cross-provider child is how an Anthropic thread gets an OpenAI review and an
 OpenAI thread gets an Anthropic review. That is why delegated children carry

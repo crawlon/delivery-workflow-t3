@@ -21,6 +21,7 @@ Now: threads (name + thread id + generation), running work, blocker:
 Next observable result/actor, prerequisites, evidence that would change direction:
 Pending gates; authority, exclusions and their sources; recovery route:
 Context (CTX line) and next outcome review:
+Role profile rows and source (H5 answer thread id + item id, date):
 Planner (if bound): name + id, review checkpoint, max interval, last review, backstop task id:
 ```
 
@@ -71,7 +72,7 @@ Human authorization references (source thread id + item id) and exact boundaries
 Milestone criterion served; next observable result and required evidence:
 Canonical plan path/revision and assigned phase range:
 Skill: <plugin root>/skills/implementation-orchestrator/SKILL.md at the release pin; coordination: owner-managed;
-execution: gated | autopilot (original mode authority); handoffs: automatic | manual; compactions: 2 | 3; quota: <pct> | off:
+execution: gated | autopilot (original mode authority); handoffs: automatic | manual; compactions: 2 | 3; quota: <pct> | off | ?:
 T3 project, isolation (shared | worktree), exact worktree, branch and baseline HEAD:
 Allowed areas/resources, shared interfaces, exclusions; hard limits and their sources:
 Security/privacy/compatibility invariants; mandatory restrictions and sources:
@@ -81,7 +82,7 @@ Planner binding and rationale pointers (if any):
 Dependencies and required revisions/commits/evidence:
 Acceptance checks and integration deliverable:
 Execution profile and capability assessment (or preflight to resolve):
-Role rows: provider/model/effort (Codex service tier), fallback, selection source, successor coverage; provider consent per provider:
+Role rows (copied from the startup prompt's `Role profile:` line, all rows): provider/model/effort (Codex service tier), fallback, selection source (H5 answer thread id + item id, date), successor coverage; provider consent per provider:
 Commit/continuation, tracker (and which role writes it), messaging and handoff authority:
 Repair/resource bounds and mandatory stops:
 Review policy: design review applicability, early integration check, owner outcome boundary:
@@ -93,7 +94,9 @@ An unresolved preflight permits inspection and recommendations only. Repository
 identity and a plan path alone grant no write permission. The orchestrator
 acknowledges the revision, actual workspace/branch/HEAD, exclusive claim, its
 settings, verified model/effort, dependencies, state path and next action before
-implementation; the owner records the acknowledgement.
+implementation; the owner records the acknowledgement. The orchestrator restates
+the role rows for visibility and asks only for a missing row or a proposed
+change, never re-approval of the whole mapping.
 
 An integration assignment additionally names the incoming verified commits, the
 target worktree/branch and baseline HEAD, the exclusive target writer, explicit
@@ -175,9 +178,11 @@ working boundary, use WAITING_OWNER.
   assignment revision, evidence and risks. Notify the owner for awareness when
   messaging works, then ask the human; a failed notification never delays the
   question. Reuse applicable human authority wherever the human gave it, once the
-  acting role has read it at its source (a message the human wrote in a
-  workflow thread, read with `t3_thread_read`, covering the exact action, scope
-  and candidate) and recorded the source thread id and item id beside it. A
+  acting role has verified it at its source with `t3_thread_read` (a
+  `user_message` with `createdBy: "user"` and a human-input `creationSource`,
+  in a workflow thread, covering the exact action, scope and candidate, not
+  withdrawn by a later human message; a question-tool answer counts only in the
+  thread that asked) and recorded the source thread id and item id beside it. A
   relay or quotation from another role is a pointer, never the approval; when
   the source cannot be read or does not cover the candidate, ask again in the
   acting thread
@@ -190,7 +195,7 @@ working boundary, use WAITING_OWNER.
 
 For a hard technical or cross-plan question the owner (for delivery decisions) or
 an orchestrator (within its assignment) commissions a bounded read-only
-consultation (one consultant per question, at most one escalation): a `pl-planner` worker on Claude Opus 5.5 / high, the same on Fable 5.2 / high
+consultation (one consultant per question, at most one escalation): a `pl-planner` worker on the profile's `planning_worker` route (Claude Opus 5.5 / high by default), the same on Fable 5.2 / high
 for deep or long-lived questions, or, for an outside view, a read-only thread on
 a provider other than the asking role's (Codex `gpt-6.2-astra` / high for a
 Claude role) delegated with `delegate_task`, when provider consent covers

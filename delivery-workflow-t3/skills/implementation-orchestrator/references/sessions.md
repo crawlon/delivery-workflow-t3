@@ -17,8 +17,10 @@ human ── planning thread (roadmap-planner)
            └─ managed:    delegates one owner thread ── delegates orchestrator threads
 ```
 
-T3 tools are deferred: load each with ToolSearch (`select:mcp__t3-code__<name>`)
-before its first call. Try a tool once before calling it absent.
+T3 tools may be deferred: load each before its first call. In a Claude thread
+use ToolSearch (`select:mcp__t3-code__<name>`); in a Codex thread use Codex's
+own deferred-tool mechanism, where the names read `mcp__t3_code__<name>`. Try a
+tool once before calling it absent.
 
 ## Overseer and launcher
 
@@ -72,7 +74,12 @@ policy). Call `delegate_task` with:
 - `isolation: "shared"` for work in the project checkout. Use `"worktree"` only
   for a parallel plan that needs its own checkout and has an exclusive resource
   assignment; the child gets a new checkout from the parent's commit (uncommitted
-  edits stay behind).
+  edits stay behind). A successor for a lane that already has a worktree is
+  launched `"shared"` with the exact worktree path in its prompt
+  ([in T3 Code](context-rollover.md#in-t3-code)).
+- `interactionMode: "default"` for every role thread. A thread in plan mode
+  cannot write, so never launch a role in `"plan"`; that mode is only for
+  read-only workers ([routes](backends.md#delegated-child)).
 - `target.providerInstanceId`, `target.model` and `target.options` (effort, and
   for Codex `serviceTier`) from the approved
   [role profile](shared-protocol.md#role-profiles), using only values that
@@ -109,16 +116,28 @@ thread, and never retry the refused call unchanged.
 
 ## Observe startup
 
-The child's first completion notice wakes you. Treat it as a claim, not proof:
-confirm in the child's current brief (a file you can read) that it recorded its
-role, settings, workspace, skill path and release, next result or exact pending
-gate, and check its model with `t3_thread_configure` (read, with the child's
-`threadId`). Effort is not shown there; the options you passed at launch are the
-evidence. Only then record the launch as running. Creation success alone is not
-running execution.
+A starting role (first launch or successor) works in this order:
 
-The child ends its first turn with its acknowledgement and then waits — the
-acknowledgement wakes you, not the child. After verifying it, send the child one
+1. Verify read-only: workspace, role and settings, skill path and release, its
+   own model ([runtime check](shared-protocol.md#role-profiles)) and its own
+   interaction mode.
+2. Create its [exclusive claim](#exclusive-claims).
+3. Write its current brief.
+4. End the turn with its acknowledgement, whose first line names the role, its
+   thread id and the brief's absolute path, and wait.
+
+The child's first completion notice wakes you. Treat it as a claim, not proof:
+confirm in the brief the acknowledgement names (a file you can read) that the
+child recorded its role, settings, workspace, skill path and release, claim,
+next result or exact pending gate, and check its model with
+`t3_thread_configure` (read, with the child's `threadId`): compare
+`modelSelection.model` and every option it returns (Codex shows
+`reasoningEffort` and `serviceTier`) with the approved row; the options you
+passed at launch are the evidence only for fields it omits. Only then record
+the launch as running. Creation success alone is not running execution.
+
+The acknowledgement wakes you, not the child; a successor after a handoff
+waits the same way. After verifying it, send the child one
 `t3_thread_send` (`mode: "auto"`) whose first line is `CONTINUE <name>: startup
 verified, proceed with <next action>` and which states the child's own thread
 id. That message resumes it with its context. If the acknowledgement named a
@@ -189,7 +208,9 @@ thread.
 ## Exclusive claims
 
 Each role assignment has one live thread at a time. Claim it at startup and at
-every handoff with an atomic create-if-absent file beside the role's state:
+every handoff, after the read-only checks and before writing the brief
+([startup order](#observe-startup)), with an atomic create-if-absent file beside
+the role's state:
 
 ```bash
 mkdir -p <state-dir>/.claims && ( set -C; printf '%s\n' "<thread-id>" > <state-dir>/.claims/<role>-<key>-g<N> )
@@ -223,8 +244,10 @@ hours") — never promise a timed wakeup that nothing will deliver.
 
 ## Without session tools
 
-When `delegate_task` is unavailable (T3 tools failed to load, or the plugin runs
-outside T3), roles cannot start or watch each other. Fall back to manual
+When `delegate_task` is unavailable (loading it with your host's mechanism above
+failed, or the plugin runs outside T3), roles cannot start or watch each other.
+A Codex thread that finds no ToolSearch has not failed to load: it uses Codex's
+own deferred-tool mechanism first. Fall back to manual
 handoffs: write the child startup prompt to a file in the role's state folder,
 tell the human the exact folder and to open a new thread there with that file's
 contents, and record the launch as pending until the human confirms. The

@@ -23,12 +23,21 @@ thread mechanics in [sessions](../implementation-orchestrator/references/session
 Record whether a planner is bound; without one, plan progressively
 ([progressive planning](references/progressive-planning.md)).
 
-1. Learn your thread id from `orchestrator_capabilities` (`parentThreadId`),
-   claim your generation, confirm your title is `Owner-<key>-g<N>` (set it with
-   `t3_thread_update` if the human started you) and check your model with
-   `t3_thread_configure`, record the release pin your launcher passed
+1. Load the T3 tools before their first call (Claude: ToolSearch
+   `select:mcp__t3-code__<name>`; Codex: its own deferred-tool mechanism, names
+   `mcp__t3_code__<name>`). First verify, read-only: your thread id from
+   `orchestrator_capabilities` (`parentThreadId`), the workspace, your role,
+   the release pin your launcher passed
    ([adopted release](../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)),
-   and use the shared [context assessment](../implementation-orchestrator/references/shared-protocol.md#context-assessment).
+   and your model with `t3_thread_configure` (model and every option it
+   returns) against your route; also that your `interactionMode` is not
+   `"plan"` (if it is, ask the human to switch this thread out of plan mode
+   before any write or launch). Then claim your generation, confirm your title
+   is `Owner-<key>-g<N>` (set it with `t3_thread_update` if the human started
+   you), write your brief, and use the shared [context assessment](../implementation-orchestrator/references/shared-protocol.md#context-assessment).
+   Restate the `Role profile:` rows from your startup prompt in your index;
+   ask the human only for a missing row or a proposed change, never to
+   re-approve the whole mapping.
    Read repository instructions, the fixed target, the canonical plan and your
    index's [current snapshot](references/contracts.md#owner-index). On a plugin version newer than the one your brief records, read the [migration notes](../roadmap-planner/references/migration.md) and follow them. Reconcile
    threads, custody, original authority and pending gates. An observation
@@ -42,8 +51,10 @@ Record whether a planner is bound; without one, plan progressively
    most two active plans.
 4. Launch each orchestrator yourself (you are its sole launcher, so its
    completion notices reach you) under [coordination](references/coordination.md), with `coordination:
-   owner-managed` and the approved `execution` setting. Verify its acknowledgement,
-   then report actual readiness or the pending gate to the planner.
+   owner-managed` and the approved `execution` setting. Copy the resolved role
+   profile rows and their source into its assignment's `Role rows` and its
+   prompt's `Role profile:` line. Verify its acknowledgement and brief, send
+   `CONTINUE`, then report actual readiness or the pending gate to the planner.
 
 ## Decide the next delivery step
 
@@ -124,7 +135,8 @@ relinquishment, and either signal `HANDOFF_DUE` to the current planner (by
 `t3_thread_send` when it is not your launcher), which launches your successor or, with no planner, launch the successor yourself
 ([who launches the successor](../implementation-orchestrator/references/context-rollover.md#who-launches-the-successor)).
 Your orchestrators keep running; the successor rebinds them. The successor must
-read the owner's SKILL.md, the entrypoint matching its role; its overseer checks
-that in its acknowledgement before relying on it. Carry pending decisions,
+read the owner's SKILL.md, the entrypoint matching its role; it acknowledges
+with its brief path and waits, and its overseer checks the acknowledgement and
+brief and sends `CONTINUE` before relying on it. Carry pending decisions,
 approvals with their source thread and item ids, planner binding, the last
 goal assessment and the last `Handover:` result.

@@ -330,9 +330,10 @@ usage reaches `HANDOFF_DUE` mid-phase anyway, hand off at the next
 settled-jobs boundary; do not finish the phase.
 
 **No second deferral.** A `PREPARE_HANDOFF` names the boundary where the
-handoff happens. At that boundary, if nothing in the assessment changed (same
+handoff happens. It may be deferred once to a later boundary, with the reason
+recorded. At the deferred boundary, if nothing in the assessment changed (same
 evidence, same load, no compaction), hand off: an unchanged `PREPARE_HANDOFF`
-cannot be deferred to a later boundary twice.
+is never deferred a second time.
 
 **Reassess after a compaction.** When a compaction happens after a handoff
 decision made for context alone, reassess before asking for the launch,
@@ -442,6 +443,12 @@ appropriate stop. T3 and provider permission prompts and sensitive-action gates
 still apply; never ask another thread to perform an action this thread was
 denied.
 
+**Refusals.** Classify a refused or failed action first. A permission or
+policy denial (the human, the host or the provider said no) stops that action:
+never work around it through another thread, route or provider. Only an
+availability or execution failure (model unavailable, quota, crash) may use an
+approved fallback route.
+
 **Platform refusals.** When T3 or a provider refuses an action the human
 authorized, keep the human's grant and its scope beside the refusal in the
 same authority entry of the brief: the exact action, the refusal text, the
@@ -500,15 +507,19 @@ override these defaults when capability permits.
 | Bounded technical consultant | Claude; Codex for an outside view | Opus 5.5; Fable 5.2 for deep questions; `gpt-6.2-astra` for an outside view | high | `default` | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
 | UI/UX reviewer | Claude | Sonnet 5.5 | default | — | `pl-ui-reviewer` route with T3 `preview_*` tools |
 | Independent verifier | outside every material author | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high | `default` | `pl-verifier` route, usually a delegated child |
-| Chunk reviewer | outside the range's material authors | Codex `gpt-6.2-astra` for a Claude-authored range; Fable 5.2 otherwise (`verifier.chunk_review`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | high | `default` when Codex | `pl-verifier` route |
+| Chunk reviewer | outside the range's material authors | Codex `gpt-6.2-astra` for a range written by Claude, another provider or a human; Fable 5.2 for a Codex-written range (`verifier.chunk_review.<author>`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | high | `default` when Codex | `pl-verifier` route |
 
 "Default" effort means the route passes none. Codex rows pass
 `serviceTier: "default"` (Standard) unless the human picked another tier.
 
 Keep one compact row per selected role in the current brief:
 `role | provider instance | model | effort | service tier | permitted fallback or none | selection source | successor coverage`.
-Present missing selections together at startup. Approval of an explicit profile
-covers same-role successors; a suggested default alone is not a human selection.
+Take the rows from the `Role profile:` line of your startup prompt or
+assignment (the human's H5 answers the planner recorded). Restate the resolved
+mapping once for visibility, and ask the human only for a missing row or a
+change you propose, all such questions together; never ask for approval of the
+whole mapping again. Approval of an explicit profile covers same-role
+successors; a suggested default alone is not a human selection.
 Do not migrate a running assignment because these defaults change.
 
 **Launching a thread for a role:** pass the approved provider instance, model
@@ -519,12 +530,16 @@ model, including a stronger one than its own. If the approved model is not
 listed, use a permitted fallback or ask the human.
 
 **Runtime check:** on startup or adoption, compare the thread's actual model with
-the selected row before role writes or an exclusive claim. Evidence is
+the selected row read-only, before the exclusive claim and before any role
+write (startup order: verify workspace, role, release and model; then claim;
+then write the brief; then acknowledge —
+[observe startup](sessions.md#observe-startup)). Evidence is
 `t3_thread_configure` (read) on the thread — never prompt text, title or skill
-readback. Effort and service tier are not shown there; the launch options the
-launcher recorded are the evidence, so record them as requested. Record a
-mismatch and resolve it with the human; do not claim verified adoption or start
-a competing thread to repair it.
+readback. Compare `modelSelection.model` and every option it returns (Codex
+shows `reasoningEffort` and `serviceTier`) with the row; the launch options the
+launcher recorded are the evidence only for fields it omits, recorded as
+requested. Record a mismatch and resolve it with the human; do not claim
+verified adoption or start a competing thread to repair it.
 
 ## Adopted skill release
 
@@ -635,14 +650,18 @@ unless the human says yes.
   review, and turns reading on when a new author appears or a write's response
   shows someone else's comment.
 - **How reading happens.**
-  - With a tracker watch hook in the repository's Claude settings
-    (`.claude/settings*.json`), `watch: hook`: the hook delivers new comments
-    and state changes after tool calls, and nobody reads on a schedule. A hook
-    watches only issues its thread has named in a tracker command and reports
-    only comments newer than that, so the planner lists the comments on each
-    mirrored issue once with that command (Linear: `linear issue comment list <id>`):
-    after it creates the issues, and at each successor startup.
-  - Without one, `watch: checkpoints`: at phase start the tracker writer reads
+  - `watch: hook` only for a thread that actually runs a tracker watch hook: a
+    Claude thread with the hook from the repository's Claude settings
+    (`.claude/settings*.json`) loaded. A hook file in the repository is not
+    enough. The hook delivers new comments and state changes after tool calls,
+    and that thread reads nothing on a schedule. A hook watches only issues its
+    thread has named in a tracker command and reports only comments newer than
+    that, so the planner lists the comments on each mirrored issue once with
+    that command (Linear: `linear issue comment list <id>`): after it creates
+    the issues, and at each successor startup.
+  - Every other thread (Codex, other providers, or a Claude thread without the
+    hook loaded), including a successor after a handoff, uses
+    `watch: checkpoints`: at phase start the tracker writer reads
     new comments on that phase's issue and passes anything from others to the
     planner; the planner reads all mirrored issues at each direction review. No
     polling in between.
@@ -732,8 +751,10 @@ coordinator to check.
 ([verification chain](delegated-jobs.md#verification-chain)):
 
 1. **Provider from authorship.** Record the candidate's material author
-   (`anthropic`, `openai`, `other`, `human`, `mixed`, `unconfirmed`) and pick a
-   reviewer from a provider outside every material author. Claude-written work
+   (`anthropic`, `openai`, `other`, `human`, `mixed`, `unconfirmed`): the
+   provider of the model that actually ran (`executedModel`), not the T3
+   provider instance, and every provider whose edits remain after a fallback.
+   Pick a reviewer from a provider outside every material author. Claude-written work
    goes to Codex; Codex-written work goes to Claude; other or human work goes
    to Codex. For `mixed` or `unconfirmed` work, use a provider outside every
    author that could have written it; when none exists, the review is
@@ -741,7 +762,9 @@ coordinator to check.
 2. **Strength from impact.** Ordinary phases get the ordinary-strength reviewer
    of that provider (Sol, or Opus). High-impact work (the classes listed under
    the independence rule in `delegated-jobs.md`), every repair of it, and
-   consequential design reviews get the strongest (Astra, or Fable).
+   consequential design reviews get the strongest (Astra, or Fable). The route
+   is `verifier.by_author.<author>.ordinary` or `.high_impact`; a missing
+   required row is a stop, never a fallback to the ordinary reviewer.
 
 Independence matters more than depth for a GREEN gate; depth across phases
 comes from the chunk review below. A degraded `PASS` never clears high-impact
@@ -752,36 +775,42 @@ tooling — its models and their API behaviour, its agent tools, threads,
 subagents and settings, or skills, plugins, hooks and prompts written for it —
 that provider's reviewers know the domain best. Such work goes first to that
 provider's strongest reviewer (Claude: Fable 5.2 / high; OpenAI: Astra / high),
-at every phase tier: this is the one place the strongest reviewer sees routine
-work, so do not generalise it. When that provider is also an author, its
-`PASS` is degraded: ordinary work may green on it when the report says so, and
-high-impact work then also needs the outside reviewer's `PASS` at high-impact
-strength. That is the one case reviewed twice, in sequence. A consequential
-design review of provider-domain work goes to that provider's strongest
-reviewer, and also to the outside high-impact reviewer afterwards only when the
-design is high-impact. It needs that route in the profile; without one the
-normal choice applies. State the reason in the startup gate or the phase brief
+at every phase tier (`verifier.provider_domain.<provider>`): this is the one
+place the strongest reviewer sees routine work, so do not generalise it. When
+that provider is not an author, its review is the phase review. When that
+provider is also an author, its review is input only: the clearing verdict
+still comes from the outside reviewer chosen above, given the first review's
+findings, whenever an approved outside route exists. That is the one case
+reviewed twice, in sequence. Only when no outside route exists does the
+first review's `PASS` stand, labelled `degraded-independent-verification`,
+which never clears high-impact work. A consequential design review of
+provider-domain work follows the same rule. It needs the
+`provider_domain` route in the profile; without one the normal choice
+applies. State the reason in the startup gate or the phase brief
 when this rule changes a route.
 
 **Codex service tier.** Every Codex call passes `serviceTier: "default"`
 (Standard) in `delegate_task`'s options, whatever the provider's own
-configuration says. A faster tier (Fast, about 2.5× the Standard usage;
-Ultrafast, about 8×, where the catalog lists them) is the human's choice only.
-The human names the lane, phase or job it covers. Record it with its source in
-the brief (`Codex tier: fast for <scope> (human, <date>)`), and name the tier
+configuration says. A faster tier (`priority`, about 2.5× the Standard usage;
+`ultrafast`, about 8×, where the catalog lists them) is the human's choice
+only. The human names the lane, phase or job it covers. Record it with its
+source in the brief (`Codex tier: priority for <scope> (human, <date>)`), and name the tier
 in that job's record. A coordinator passes it in the orchestrator's
 assignment, and the orchestrator copies it into its own brief. Never pick a
 faster tier yourself to save time, and never change the provider's
 configuration to get one.
 
 **Routes come from the approved profile.** The rules here describe the
-`default` profile. A profile key that is absent means that route does not
-exist: without `verifier.high_impact` the ordinary reviewer also reviews
-high-impact work and design reviews; without `verifier.standard_adjudicator` a disputed
-ordinary-strength blocker goes to `verifier.adjudicator`; without
-`verifier.chunk_review` the conformance check runs on Fable / high (Opus 5.5
-under `cost-tiered`), labelled degraded when Claude wrote the range; without `verifier.adjudicator` a disputed finding goes to
-the human; without `consultants`, consultation is the `planner` route only.
+`default` profile; the keys are those in `profiles/*.json`. A profile key that
+is absent means that route does not exist. A missing required review route —
+`verifier.by_author.<author>.ordinary` or `.high_impact` for the candidate's
+author, or `verifier.chunk_review.<author>` for a range's author — is a stop:
+say so in the startup gate (or at once when found later) and ask the human,
+never fall back silently to the ordinary reviewer or to the author's provider.
+Without `verifier.adjudicator.<raising model id>` a disputed finding goes to
+the human; without `verifier.provider_domain.<provider>` provider-domain work
+gets the normal choice; without `consultants`, consultation is the
+`planning_worker` route only.
 
 **No dual review.** Never run a second reviewer alongside the first on the same
 candidate. Over 66 measured dual rounds the second reviewer added one serious
@@ -794,16 +823,17 @@ each with its own diff) may be reviewed in parallel, one reviewer each.
 the conformance check in `retained-planning.md` → Architecture reference and
 conformance also reviews the range's combined diff for defects that only show
 across phases. It runs at milestones (before acceptance or merge) and every 10
-phase commits, on a reviewer outside the range's material authors when the
-profile offers one: Astra / high for a Claude-authored range, Fable / high for
-a range written by Codex or another non-Anthropic author (Opus under
-`cost-tiered`). For a mixed range, pick a provider outside every author if one
-exists; otherwise label it `degraded-independent-verification`. Its blockers become
+phase commits, on a reviewer outside the range's material authors
+(`verifier.chunk_review.<author>`): Astra / high for a range written by
+Claude, another provider or a human; Fable / high for a Codex-written range.
+There is no ordinary-strength exception for a small change; a human-approved
+override is recorded by name. For a mixed range, pick a provider outside every
+author if one exists; otherwise label it `degraded-independent-verification`. Its blockers become
 repair phases verified by the normal choice (high-impact strength when the
 repair touches high-impact work). Before a milestone is accepted or merged, the
 chunk review must cover its HEAD with no open blocker.
 
-**Disputed findings** (`adjudicator`, `standard_adjudicator`). `BLOCKED`
+**Disputed findings** (`verifier.adjudicator.<raising model id>`). `BLOCKED`
 handling in `delegated-jobs.md` still holds: never overrule a blocker yourself,
 never rerun a reviewer or switch verifier hoping for a different verdict. When
 you have concrete evidence that a specific blocking finding is wrong (including
@@ -812,24 +842,21 @@ that it is unreachable and breaks no stated contract):
 1. **Clarify first.** Send the evidence to the same verifier thread with
    `t3_thread_send` and ask it to confirm, narrow or withdraw that finding. Its
    answer settles the finding when it withdraws or you accept it.
-2. **Then adjudicate, once per finding,** if it is still disputed: give the
-   finding, both sides' evidence and the diff to one adjudicator with the
-   Adjudication prompt in `agent-prompts.md`. The adjudicator is never the
-   model that raised the finding, and never from a provider that wrote the
-   code when a model from another provider is available. Defaults: Astra
-   (`standard_adjudicator`) for a Sol finding on Claude-authored work; Fable
-   (`adjudicator`) for an Opus finding on Codex-authored work. For an Astra
-   finding on Claude-authored work, use another listed non-Anthropic model
-   stronger than or equal to Sol when the profile names one; otherwise Fable,
-   with the report saying the adjudicator shares the author's provider. When
-   `standard_adjudicator` would break these rules, use `adjudicator`. It is not a phase verdict and changes no other
-   finding. If `standard_adjudicator` is unavailable, fails or returns no
-   `ADJUDICATION` block, use `adjudicator`; if `adjudicator` fails the same way,
+2. **Then adjudicate, once per finding,** if it is still disputed, also on
+   high-impact work and for a finding Fable raised: give the finding, both
+   sides' evidence and the diff to one adjudicator with the Adjudication prompt
+   in `agent-prompts.md`, on the route `verifier.adjudicator.<raising model
+   id>`. The adjudicator is never the model that raised the finding, and avoids
+   the code author's provider when another is available. Defaults: Astra for a
+   Sol finding; Fable for an Astra or Opus finding; Astra for a Fable finding.
+   When the row's model shares the author's provider (an Astra finding on
+   Claude-written work goes to Fable) and no other listed provider has a model
+   at least as strong as Sol, use it and say in the report that the
+   adjudicator shares the author's provider. It is not a
+   phase verdict and changes no other finding. If the adjudicator is
+   unavailable, fails or returns no `ADJUDICATION` block, or no route exists,
    go to the human.
-
-Skip adjudication and go to the human when the finding is on high-impact work,
-or when the reviewer that raised it was Fable (Fable judging Fable adds cost, not
-independence).
+3. **Unresolved after that:** the human decides.
 
 - `UPHELD`: repair it as a blocker.
 - `REJECTED`: re-run the reviewer that raised the finding on the same boundary
@@ -845,9 +872,10 @@ independence).
   (always after two blocked full reviews in a row with new kinds of blocker:
   the root-cause consult in `delegated-jobs.md`), a whole-plan or cross-plan
   consistency review.
-- Astra (`consultants.outside_view`) — an outside view on a direction the
-  Claude roles already lean toward, or a question best answered by running
-  code. When the leaning roles run on Codex, the outside view is Fable.
+- `consultants.outside_view` — an outside view, from a provider other than the
+  roles', on a direction the roles already lean toward, or a question best
+  answered by running code: Astra when the leaning roles run on Claude, Fable
+  when they run on Codex.
 
 Escalate once to a second consultant when the first left the question
 unresolved (Opus → Fable), or when its answer is decisive for a consequential
@@ -857,8 +885,8 @@ Never ask Fable and Astra the same question by default. A retained planner
 keeps ownership of planning questions, and recorded answers are reused
 (`contracts.md`, `retained-planning.md`).
 
-If a route is unavailable (the catalog lacks the model, or the call fails),
-record that, use the next route the profile allows (Fable → Opus) with the
+If a route is unavailable (the catalog lacks the model, or the call fails;
+a permission or policy denial is a stop, not unavailability), record that, use the next route the profile allows (Fable → Opus) with the
 labels unchanged, and say so in the report. Record the route, provider, model
 and effort of every review and consultation so the reviews can compare them.
 
@@ -965,8 +993,8 @@ and next authorized action. Do not create a second status ledger.
 
 **Size cap.** Keep the brief under about 150 lines, so a successor or a
 compacted thread starts small (a target not yet met: under about 100k tokens
-after startup; a bare Claude thread starts near 73k and successors have measured
-120–150k). Always keep the standing items: execution, handoff and compaction settings, the
+after startup; in Claude measurements a bare thread starts near 73k and
+successors have measured 120–150k; other providers differ). Always keep the standing items: execution, handoff and compaction settings, the
 architecture reference and last conformance check, the release pin, the
 handover and efficiency line, standing
 authority and its sources, profile rows, provider consent and any Codex tier, workspace

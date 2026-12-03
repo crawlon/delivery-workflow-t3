@@ -22,9 +22,25 @@ They are deferred tools in some threads: load them by name before the first
 call, and try one call before concluding they are missing. Open your own tab
 (`reuseExistingTab: false`) and act only on it; a tab `t3_preview_list` does
 not report as `runtime: "server"` is on the human's desktop and out of reach.
-If no preview tools are available, return `needs revision` with the
-limitation "no browser available" instead of reviewing from code alone. Close
-your tab with `t3_preview_close` when done.
+Close your tab with `t3_preview_close` when done.
+
+## Modes
+
+Your prompt names one mode:
+
+- **Direct** (default): you open the app and follow the whole procedure. If no
+  preview tools work in your thread, say so at once and stop with the
+  limitation "no browser available", so the orchestrator can arrange assisted
+  collection; never review from code alone.
+- **Assisted:** a separate collector thread drives the app
+  ([assisted collection](../skills/implementation-orchestrator/references/ui-ux-review.md#assisted-ui-evidence-collection)).
+  You do not open the app: name the interactions, states, viewports and
+  evidence you need, judge coverage and findings from the collector's raw
+  captures only (snapshots, screenshots, console output), and ask for any
+  missing capture. Steps 1 and 2 below then bind the collector; you check its
+  proof that the app served the current diff. Your outcome records that
+  collection was assisted and what the captures could not show. Missing
+  required coverage is `needs revision`, not `ready`.
 
 ## Procedure
 

@@ -9,15 +9,17 @@ authority covers that launch, and capacity allows (default at most two active
 plans). Use [launch a role session](../../implementation-orchestrator/references/sessions.md#launch-a-role-session)
 with the orchestrator startup prompt (the planner's
 [child startup prompt](../../roadmap-planner/references/workflow-startup.md#child-startup-prompt),
-filled from the assignment, with `coordination: owner-managed` and your own
-release pin): `delegate_task` with `mode: "async"`, the canonical name as
-`title`, a stable `clientRequestId`, the assignment's `target.projectId` and
-the approved provider, model and options. Parallel plans get
+filled from the assignment, with `coordination: owner-managed`, your own
+release pin and the `Role profile:` line copied from your own startup prompt):
+`delegate_task` with `mode: "async"`, the canonical name as
+`title`, a stable `clientRequestId`, the assignment's `target.projectId`,
+`interactionMode: "default"` and the approved provider, model and options. Parallel plans get
 `isolation: "worktree"` and disjoint owned paths; the child's checkout starts
 from your current commit, so commit what it must see first, and record the
 worktree path and branch it reports. Record `LAUNCH_PENDING` in the role
-directory, observe startup, and record the acknowledgement before dependent
-dispatch. Reuse a suitable existing thread instead of launching another; after
+directory and observe startup: the acknowledgement names its brief path; check
+the brief and its model, send `CONTINUE`, and record the acknowledgement before
+dependent dispatch. Reuse a suitable existing thread instead of launching another; after
 an unknown launch outcome, check `t3_thread_list` and retry only with the same
 `clientRequestId`.
 
@@ -87,9 +89,14 @@ without asking if the brief records `handoffs: automatic`, otherwise after the
 human's yes in your thread (`manual`)
 ([automatic handoffs](../../implementation-orchestrator/references/sessions.md#automatic-handoffs)).
 That makes you the successor's launcher, so its notices reach you — even if
-the retiring orchestrator was launched by a previous owner. Confirm in its
-acknowledgement that it read the orchestrator's SKILL.md at the recorded
-release pin.
+the retiring orchestrator was launched by a previous owner. For a worktree
+lane, you still launch the successor yourself, never through a human-opened
+thread: `delegate_task` with `isolation: "shared"` and the continuation prompt
+naming the lane's exact absolute worktree path from the role directory, where
+the successor runs every command and works only. The successor acknowledges
+with its brief path and waits. Confirm in its acknowledgement and brief that it
+read the orchestrator's SKILL.md at the recorded release pin and works in the
+recorded workspace, then send `CONTINUE`.
 
 If the owner thread is unavailable, orchestrators continue unaffected authorized
 work, and the human or planner may recover coordination by launching a successor

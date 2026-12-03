@@ -37,6 +37,7 @@ rm -rf "$hc"
 check "manifests and profiles are valid JSON" '(for f in "$plugin"/.claude-plugin/plugin.json "$plugin"/.codex-plugin/plugin.json "$plugin"/profiles/*.json "$plugin"/../.claude-plugin/marketplace.json "$plugin"/../.agents/plugins/marketplace.json; do python3 -m json.tool "$f" >/dev/null || exit 1; done)'
 check "Claude and Codex manifests share name and version" 'python3 -c "import json,sys; a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2])); sys.exit(not (a[\"name\"]==b[\"name\"]==\"delivery-workflow-t3\" and a[\"version\"]==b[\"version\"]))" "$plugin/.claude-plugin/plugin.json" "$plugin/.codex-plugin/plugin.json"'
 check "profile routes use known providers and templates" 'python3 "$here/check-profiles.py" >/dev/null'
+check "profile keys named in skills exist in default.json" 'python3 "$here/check-profile-keys.py"'
 check "every role skill has a Codex openai.yaml without implicit invocation" '(for s in roadmap-planner delivery-owner implementation-orchestrator; do grep -q "allow_implicit_invocation: false" "$plugin/skills/$s/agents/openai.yaml" || exit 1; done)'
 
 [ $fails -eq 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

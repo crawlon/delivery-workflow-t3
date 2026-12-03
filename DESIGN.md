@@ -46,7 +46,9 @@ reversible by one edit and listed so a review can challenge it):
 | Continue / message a thread | `t3_thread_send` (`mode: auto`) | Proven to resume a child with its context. Messages from agents show `createdBy: agent` and a `senderThreadId`. |
 | Name a thread | `title` at launch; `t3_thread_update` (`rename`) | |
 | Own thread id | `orchestrator_capabilities` → `parentThreadId` | The launcher also states the id in `CONTINUE`. |
-| Check a thread's model | `t3_thread_configure` (read) | Effort is not shown; the launch options are the evidence. |
+| Check a thread's model | `t3_thread_configure` (read) | Compare `modelSelection.model` and every option it returns (Codex shows `reasoningEffort`, `serviceTier`) with the approved row; the launch options are the evidence only for fields it omits. |
+| Load T3 tools | Claude: ToolSearch `select:mcp__t3-code__<name>`. Codex: its own deferred-tool mechanism, where the names read `mcp__t3_code__<name>`. | Try once before calling a tool absent. |
+| Interaction mode | `delegate_task` `interactionMode: "default"` for every role, implementer and other writing worker; `"plan"` only for read-only workers | A thread in plan mode cannot write: a role checks its own mode before its first write or launch and asks the human to switch if needed. |
 | Find threads | `t3_thread_list`, `t3_thread_read` | |
 | Stop a job | `task_cancel` (delegate), `t3_thread_interrupt` (top-level) | |
 | Ask the human | The asking thread's own question tool (Claude `AskUserQuestion`), or end the turn with a first-line question | Proven: a delegated child's question reaches the human in that child's thread. A parent sees it (notice, `t3_pending_request`) and never answers it. |
@@ -80,29 +82,66 @@ checkpoint reads).
    | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
    | Mixed or unconfirmed | a provider outside every author if one exists; otherwise label `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
-3. Provider-domain work goes to that provider's strongest reviewer first (A4).
-4. A disputed finding: first ask the same verifier to clarify (same thread,
-   `t3_thread_send`); if still disputed, one bounded adjudication by a model
-   that did not raise the finding and whose provider did not write the code
-   (when another provider is available).
+3. The author is the provider of the **model that actually ran** (T3's
+   `executedModel`), not the T3 provider instance: Cursor serving
+   `claude-opus-5-5` is an Anthropic author. When a fallback worker takes
+   over, every provider whose edits remain in the candidate stays an author.
+4. Provider-domain work (A4): that provider's strongest reviewer gives a first
+   review as input; when that provider also wrote the code, the clearing
+   verdict still comes from the outside reviewer whenever an approved route
+   exists.
+5. A disputed finding: first ask the same verifier to clarify, in its own
+   thread. If still disputed, one bounded adjudication (also for high-impact
+   work and for Fable-raised findings) by `verifier.adjudicator[<raising
+   model>]`, which never is the raising model and avoids the code author's
+   provider when another is available. Unresolved after that: the human.
+6. A re-check of a **changed** candidate (after a repair) is a fresh
+   `delegate_task` on the approved route, given the prior findings and the
+   repair delta. Only clarification of an unchanged candidate goes to the
+   existing reviewer thread.
 7. Cross-phase chunk and conformance reviews follow the same author rule: a
    Claude-written range goes to Codex Astra, a Codex-written range to Claude
-   Fable.
-5. A human-approved cheaper confirmation (`Confirms: sol`) re-checks named
+   Fable. No "ordinary strength for small changes" exception; a human-approved
+   override is recorded by name.
+8. A human-approved cheaper confirmation (`Confirms: sol`) re-checks named
    fixes only; it never alone clears a high-impact phase.
-6. Separate candidates may be reviewed in parallel; one candidate has one
+9. Separate candidates may be reviewed in parallel; one candidate has one
    reviewer at a time. No dual review.
+10. A missing required route (for example no high-impact row for the author)
+    is a stop, never a silent fallback to the ordinary reviewer.
 
 ## Approvals (H4)
 
-A human approval counts when the acting role verifies it at its source: a
-message the human wrote (not `createdBy: agent`) in a workflow thread, read
-with `t3_thread_read`, that covers the exact action, scope and candidate. An
-agent's relay or quotation is a pointer to that source, never evidence by
-itself. Record the source thread id and item id beside the approval. When the
-source cannot be read or does not cover the candidate, ask again in the acting
-thread. Denials and platform refusals are never worked around through another
-thread.
+A human approval given in another thread counts when the acting role verifies
+it at its source with `t3_thread_read`:
+
+- **Positive human provenance.** The item is a `user_message` with
+  `createdBy: "user"` and a human-input `creationSource` (for example `web`),
+  `visibility: local`, in a workflow thread. `createdBy: "agent"`, `system`,
+  missing values, `creationSource: "mcp"`/`provider`/scheduled, and context
+  transfers never count. Answers to a question tool are not cross-thread
+  evidence (a peer could have answered through `t3_pending_request`); they
+  count only in the thread that asked.
+- **Covers what it is used for.** A commit approval covers the exact candidate
+  (base commit plus diff id) and "commit only" or "commit and continue". Other
+  grants (provider consent, messaging purpose, launch, an autopilot envelope)
+  are bound to their own provider, purpose, recipient, assignment or envelope,
+  never to a diff that did not exist yet. A bare "yes" counts only with the
+  exact question it answers.
+- **Not withdrawn.** Before acting on a saved grant, read the later human
+  messages in the bound workflow threads; a withdrawal or narrower scope wins.
+- **Recorded.** Store the source `threadId` and `itemId` (and the question's
+  `itemId` for a bare "yes").
+
+An agent's relay or quotation is a pointer to that source, never evidence by
+itself. When provenance cannot be verified, ask the human directly in the
+acting thread.
+
+**Refusals.** Classify a refused or failed action first. A permission or
+policy denial (the human, the host or the provider said no) stops that action:
+never work around it through another thread, route or provider. Only an
+availability or execution failure (model unavailable, quota, crash) may use an
+approved fallback route.
 
 ## Codex ideas restated in this edition
 

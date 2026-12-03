@@ -95,19 +95,27 @@ running job continues. A planner that sees one tells the coordinator.
 profile maps each tier to a route on any provider `orchestrator_capabilities`
 lists (default Claude Opus 5.5 / Sonnet 5.5 / Haiku 5.5); a Codex, Cursor or
 other route is used when the profile or the human selects it. Judge a non-Claude
-route by the same tier requirements. Record the implementer's provider as the
-phase's material author: it decides the verifier
+route by the same tier requirements. Record the phase's material author: the
+provider of the model that actually ran (T3's `executedModel`), not the T3
+provider instance. Cursor serving `claude-opus-5-5` is an `anthropic` author; when the executed model cannot be
+confirmed, the author is `unconfirmed`. The author decides the verifier
 ([verifier selection](shared-protocol.md#choosing-a-reviewer-or-consultant)).
 
-**A fallback states its reason.** When the selected implementer route cannot run
-(not listed by `orchestrator_capabilities`, launch refused, provider failure or
-quota stop) and the profile permits a fallback, the phase brief's capability
-record and the job record add `Fallback: <used route> for <selected route>:
-<reason>` with the evidence (the refusal text, the missing catalog entry). A
-fallback must still meet the phase's tier; a weaker one needs the remedies above
-(more plan detail or the human's choice). A fallback to another provider changes
-the material author, so re-select the verifier. With no permitted fallback, stop:
-there is no separate implementer.
+**A fallback states its reason.** First classify why the selected implementer
+route did not run. A permission or policy denial (the human, the host or the
+provider refused the launch or the action) stops that action: never work
+around it through another route, provider or thread; report it with the
+human's grant beside the refusal text. Only an availability or execution
+failure (not listed by `orchestrator_capabilities`, model unavailable, provider
+crash or error, quota stop) may use a fallback the profile permits; the phase
+brief's capability record and the job record then add `Fallback: <used route>
+for <selected route>: <reason>` with the evidence (the error text, the missing
+catalog entry). A fallback must still meet the phase's tier; a weaker one needs
+the remedies above (more plan detail or the human's choice). A fallback that
+takes over a partly edited candidate adds its provider to the material
+authors; every provider whose edits remain stays an author (two providers make
+the author `mixed`). Re-select the verifier for the resulting authors. With no
+permitted fallback, stop: there is no separate implementer.
 
 ## Startup output
 

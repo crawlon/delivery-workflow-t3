@@ -4,12 +4,15 @@ The canonical procedure for the `ui_reviewer` role in both phase modes, on any
 provider. The orchestrator names this file's absolute path in the UI review
 prompt; the reviewer thread reads it and follows it. When the reviewer cannot
 reach the app itself, a collector gathers the evidence and the reviewer judges
-it ([assisted collection](managed-execution.md#assisted-ui-evidence-collection));
+it ([assisted collection](#assisted-ui-evidence-collection));
 sections 1–2 then bind the collector and sections 3–5 the reviewer.
 
-**Browser control (T3 preview tools).** Load them with ToolSearch
-(`select:mcp__t3-code__<name>`) and check at startup that they work in your
-thread; if not, report it at once instead of reviewing from code. Use
+**Browser control (T3 preview tools).** If your host defers tools, load them
+first (Claude: ToolSearch `select:mcp__t3-code__<name>`; Codex: its own
+deferred-tool mechanism, where the names read `mcp__t3_code__<name>`);
+otherwise call them directly. Try one call at startup before concluding they
+are absent; if they do not work in your thread, report it at once instead of
+reviewing from code. Use
 `preview_open` with an `environment-port` target (the dev server's port and
 path) or a URL, and `reuseExistingTab: false` so you get your own tab; act only
 on that tab. `preview_snapshot` reads the page state and accessibility tree
@@ -23,6 +26,38 @@ and server you are on (only `runtime: server` tabs can be driven here);
 `preview_set_appearance` checks light and dark when relevant. Reset the
 viewport to `fill` when done. Prefer snapshot text over screenshots for
 verifying text and structure.
+
+## Assisted UI evidence collection
+
+Before a UI gate, check that the selected UI reviewer can reach the running app
+from its own thread (the `preview_*` tools and the target URL). When it cannot,
+and another authorized thread can (often the orchestrator's), split the gate in two roles
+instead of skipping or duplicating it:
+
+- **Judge:** the independent UI reviewer. It did not implement the phase. It
+  names the interactions, states, viewports and evidence it needs, judges the
+  raw captures, and may ask for missing coverage. It returns the verdict.
+- **Collector:** one authorized thread with preview access (not the
+  implementer). It follows sections 1–2 below on the
+  actual target: proves the app serves the current worktree and candidate, runs
+  the real sequence, and saves raw snapshots, screenshots and console output
+  with stable paths, its identity and its limits. It gives no verdict, and its
+  summary never replaces the raw captures.
+
+Agree the split once, before bulk capture: record the collector, the judge, the
+coverage list and the evidence folder in the phase brief, and in the UI prompt
+replace the "open the app yourself" step with that assignment. The verdict
+records that collection was assisted and what it could not show. Missing
+required coverage still blocks GREEN unless the human waives that scope.
+
+The reviewer runs in one of two modes, named in its prompt:
+
+- **Direct:** it opens the app itself and follows sections 1–5.
+- **Assisted:** it does not open the app. It names its coverage list (the orchestrator relays it to the collector),
+  list, judges coverage and findings from the collector's raw captures only
+  (sections 3–5), may ask for missing captures, and records in its verdict that
+  collection was assisted and what the captures could not show. The lack of
+  its own browser is then not a limitation.
 
 ## Purpose
 

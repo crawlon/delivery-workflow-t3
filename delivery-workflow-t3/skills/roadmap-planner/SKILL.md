@@ -40,21 +40,35 @@ to planning and direction review.
    Record the absolute path and release of the plugin you run; every launch
    passes that pin ([adopted release](../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
    Never create a second planner. On a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
+   Load the T3 tools before their first call: in Claude with ToolSearch
+   (`select:mcp__t3-code__<name>`); in Codex through its own deferred-tool
+   mechanism, where the names read `mcp__t3_code__<name>`. Before your first
+   write or launch, read this thread's `interactionMode` with
+   `t3_thread_configure`; if it is `"plan"`, ask the human in one line to
+   switch the thread out of plan mode, because a plan-mode thread cannot
+   commit or launch.
 2. Choose the role models before any plan work. Unless your notes already hold
    a role profile (from you or an earlier generation, which a successor inherits
    without asking), call `orchestrator_capabilities` and ask the human one
    question set (your question tool, such as Claude's `AskUserQuestion`, or a
    plain first-line question) choosing the route for each other role: owner,
-   orchestrator, implementers by capability tier (strong / routine / basic), and
-   reviewers by the author → reviewer table of
-   [verifier selection](../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant).
+   orchestrator, implementers by capability tier (strong / routine / basic, and
+   a fallback), the planning worker, and reviewers by the author → reviewer
+   table of
+   [verifier selection](../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)
+   (ordinary and high-impact per author, adjudicators, chunk review).
    Offer only models the catalog lists, each with its effort and, for Codex,
    service tier; mark as "(Recommended)" Claude Opus 5.5 / high for owner and
    orchestrator, Opus / Sonnet / Haiku for the strong / routine / basic tiers,
    the verifier-selection table for reviewers, and Codex tier `default`
-   (Standard). Record the answers with date and source as the role profile in
-   your notes ([role profiles](../implementation-orchestrator/references/shared-protocol.md#role-profiles)).
-   Only a new human answer changes it.
+   (Standard). Record the answers with date and source (thread id and item id)
+   as the role profile in your notes, under the profile keys `roles.owner`,
+   `roles.orchestrator`, `implementer.{strong,routine,basic,fallback}`,
+   `planning_worker`, `verifier.by_author.<author>.{ordinary,high_impact}`,
+   `verifier.adjudicator.<raising model id>` and `verifier.chunk_review.<author>`
+   ([role profiles](../implementation-orchestrator/references/shared-protocol.md#role-profiles)).
+   Every launch passes all of these rows in its `Role profile:` line. Only a
+   new human answer changes the profile.
 3. Identify the coordinator. It adopts your revisions for execution and dispatches
    work; you own planning content. Read the fixed goal, criteria, plan and
    rationale, the coordinator's [current brief](../implementation-orchestrator/references/shared-protocol.md#current-brief)
@@ -138,9 +152,12 @@ on their yes
 ([planner and owner](../implementation-orchestrator/references/shared-protocol.md#planner-and-owner)). When due and authorized,
 hand off under [context rollover](../implementation-orchestrator/references/context-rollover.md#who-launches-the-successor):
 you launch your own successor, which reads the planner's own SKILL.md (the
-entrypoint matching its role) and then rebinds each coordinator you oversee
+entrypoint matching its role), acknowledges with its brief path and waits for
+your `CONTINUE`, and then rebinds each coordinator you oversee
 (sends its name and thread id with `t3_thread_send`; the coordinator
-acknowledges and messages it directly). Carry the last goal assessment, its rationale, next
+acknowledges and messages it directly). When you launch a coordinator's
+successor, it likewise acknowledges with its brief path and waits until you
+verify it and send `CONTINUE`. Carry the last goal assessment, its rationale, next
 observable result, review cadence, open questions, execution gates, the
 architecture reference, the last conformance check and the last `Handover:`
 result.

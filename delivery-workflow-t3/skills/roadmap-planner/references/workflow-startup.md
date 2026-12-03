@@ -20,14 +20,20 @@ in this thread; the human does not load skills in the new threads.
    yourself or launch into another project.
 3. Reuse the approved execution mode, the role profile the human chose when
    you established ([role profiles](../../implementation-orchestrator/references/shared-protocol.md#role-profiles)),
-   provider consent and authority. Resolve anything missing in one
+   provider consent and authority. Every launch carries all resolved profile
+   rows and their source in the prompt's `Role profile:` line; ask only for a
+   row the profile lacks. Resolve anything missing in one
    [bounded agreement](#bounded-coordination-agreement) before launch. Set the
    [planner checkpoint and maximum interval](retained-planning.md#direction-reviews)
    and pass them to the coordinator.
-4. Commit the approved plan revision (planning documents only — the planner's
-   own paths) so the coordinator can bind to a retrievable revision. This is a
-   planning commit, not execution; it needs the human's approval of planner
-   writes, which the bounded agreement covers. Include a Standing delivery
+4. Before this first write, confirm this thread is not in plan mode: read its
+   `interactionMode` with `t3_thread_configure`, and if it is `"plan"`, ask the
+   human in one line to switch the thread to default mode, and wait (a thread
+   in plan mode can neither commit nor launch). Then commit the approved plan
+   revision (planning documents only — the planner's own paths) so the
+   coordinator can bind to a retrievable revision. This is a planning commit,
+   not execution; it needs the human's approval of planner writes and of their
+   commits, which the bounded agreement names explicitly. Include a Standing delivery
    practice section (with its `Tracker:` line) and an entry-point pointer, a
    few lines for a short plan, and run the [handover check](../../implementation-orchestrator/references/shared-protocol.md#handover-readiness)
    on them.
@@ -35,7 +41,8 @@ in this thread; the human does not load skills in the new threads.
    with the child startup prompt below: `delegate_task` with `mode: "async"`,
    the canonical name as `title`, a stable `clientRequestId`, the project's
    `projectId`, `isolation: "shared"` (the coordinator works in the project
-   checkout), and the approved provider, model and options. Record
+   checkout), `interactionMode: "default"` (a role writes), and the approved
+   provider, model and options. Record
    `LAUNCH_PENDING <name> <childThreadId> <taskId>` in your planner notes before
    relying on the child. If the call's outcome is unknown, look for the title in
    `t3_thread_list` and retry only with the same `clientRequestId`. Without
@@ -46,10 +53,11 @@ in this thread; the human does not load skills in the new threads.
    `isolation: "worktree"`). Never launch the managed orchestrator yourself —
    its completion notices must reach the owner.
 7. Observe startup ([observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup)):
-   the child's first completion notice wakes you. Confirm in its brief that it
-   recorded its role, writer binding, settings, workspace, the skill path and
-   release it read, and the next observable result or exact pending gate; check
-   its model with `t3_thread_configure`. Then send it the `CONTINUE` message
+   the child's first completion notice wakes you. Open the brief at the path
+   its acknowledgement names and confirm that it recorded its role, writer
+   binding, settings, role profile, workspace, the skill path and release it
+   read, and the next observable result or exact pending gate; check its model
+   with `t3_thread_configure` (model and every option it returns). Then send it the `CONTINUE` message
    with `t3_thread_send`, stating its thread id, unless it named a pending human
    gate (the human answers that in the child's thread). For managed startup,
    the owner does the same for its orchestrator and reports the result to you.
@@ -74,7 +82,9 @@ T3 project and isolation of each role; the roles to launch and the launcher of
 each, on the routes of the recorded role profile (do not ask about models
 again; ask only for a route the profile lacks, offering only values
 `orchestrator_capabilities` lists), with permitted fallbacks and successor
-coverage; the message directions and purposes (for example
+coverage; the planner's authorized planning documents and sections (the plan,
+its notes path, the architecture reference) and its commits of them, which
+cover the planning commit in step 4 and later revisions; the message directions and purposes (for example
 orchestrator → planner for direction questions); provider consent for each
 provider that will receive repository content (role threads, implementers,
 verifiers under [verifier selection](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant),
@@ -94,7 +104,9 @@ per provider (`quota: 95%` unless the human names another; it acts only where a
 quota reading exists, so record `quota=?` for a provider without one);
 and the assignment's end. State which execution grants carry forward and which
 actions still lack authority, and that an approval the human gives in any
-workflow thread counts once the acting thread has read it there
+workflow thread counts once the acting thread has verified it at its source
+(a human-written message, covering that exact action, not withdrawn since) and
+recorded its thread id and item id
 ([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 Propose coverage for the remaining assignment and its verified successors
 rather than one generation at a time; keep narrower coverage if the human
@@ -119,15 +131,21 @@ Architecture reference and invariants: [tracked path, invariant ids, last confor
 Planner review checkpoint, max interval and recovery route: [values].
 Workspace: [T3 project id and root folder, isolation shared | worktree, branch, HEAD, dirty paths and their owner].
 Your route and permitted fallback: [provider, model, effort, Codex service tier; approved row and selection source].
+Role profile: [every resolved row: roles.owner, roles.orchestrator; implementer.strong/routine/basic/fallback; verifier.by_author.<author>.ordinary/high_impact; verifier.adjudicator.<raising model>; verifier.chunk_review.<author>; planning_worker — each provider, model, effort, Codex service tier]; source: [H5 answer thread id + item id, date, planner notes path]. Restate it for visibility; ask only for a missing row or a proposed change, never re-approve the mapping. An owner copies these rows into each assignment.
 Settings: coordination [standalone | owner-managed]; execution [gated | autopilot]; handoffs [automatic | manual]; compactions [2 | 3]; quota [95% | <pct> | off | ?, per provider]; tracker [line]; backstop [none | task id]; source: [approval].
 Authority: [original human approvals, each with source thread id + item id; allowed actions, limits, gates]; provider consent: [providers and scope].
 Bindings: [planner, coordinator and other threads by name + thread id; message purposes allowed].
 Next action: [standalone: establish phase state and begin allowed work |
 owner: establish the index and first assignment, then launch its orchestrator].
-You are the sole coordinator for this assignment. Learn your thread id from
-orchestrator_capabilities (parentThreadId), claim your generation, check your
-model with t3_thread_configure, write your current brief, then end your first
-turn with a first line acknowledging role, settings, model/effort, workspace and
+You are the sole coordinator for this assignment. Load the T3 tools you need
+(Claude: ToolSearch select:mcp__t3-code__<name>; Codex: its own deferred-tool
+mechanism, names mcp__t3_code__<name>). In this order: first verify, read-only,
+your thread id (orchestrator_capabilities parentThreadId), the workspace
+(project, folder, branch, HEAD), your role, the skill release you read, and
+your model with t3_thread_configure (model and every option it returns) against
+your route; stop and report any mismatch. Then create your exclusive claim for
+this generation, then write your current brief, then end your first turn with a
+first line acknowledging role, settings, model/effort, workspace, brief path and
 next result — or the exact pending gate. Then wait: your launcher resumes you
 with a CONTINUE message (or the human answers your pending gate in this thread).
 Your overseer: [name + thread id].
