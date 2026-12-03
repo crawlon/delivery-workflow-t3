@@ -12,7 +12,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | Id | Opened | Recommendation | Status |
 | --- | --- | --- | --- |
 | T1 | 2026-12-03 | Run a live smoke test: Codex implementer reviewed by Claude, an approval given in another thread, one handoff. The port was reviewed (Claude review; Codex reviews and two re-checks) but never run. | open |
-| T2 | 2026-12-03 | Fixes from the third Codex re-check (commit 14e1208) were not re-reviewed. | open |
+| T2 | 2026-12-03 | Fixes from the third Codex re-check (commit be26836) were not re-reviewed. | open |
 | T3 | 2026-12-03 | Codex review notes live under `~/Documents`, which macOS privacy may block for T3 threads; grant access or have the Codex review also write a copy elsewhere. | open |
 
 ## Trend
