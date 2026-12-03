@@ -13,6 +13,12 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.3.1
+
+- **Worker names.** New worker and reviewer threads take job names
+  (`Verifier-auth-P3-1`); threads already started keep their titles. Nothing
+  to re-confirm.
+
 ## 1.3.0
 
 - **`HUMAN NEEDED` lines (DESIGN.md H7).** From your next turn on, pass each

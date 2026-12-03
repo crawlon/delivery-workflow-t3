@@ -70,10 +70,11 @@ Call `delegate_task` with:
 - `task`: the self-contained prompt from `agent-prompts.md`, beginning with the
   [two-line header](agent-prompts.md#role-first-line-tags). The prompt still carries its prohibition and output block
   inline. The child sees nothing of your thread. No secrets.
-- `title`: `<role>-<phase>-<n>` under your canonical name (for example
-  `Orchestrator-auth-g1 P3 verify-1`), and a stable `clientRequestId` (the same
-  string, lowercase). If the outcome of the call is unknown, retry with the
-  **same** `clientRequestId`, never a new one.
+- `title`: the [worker name](sessions.md#names) `<Job>-<plan-key>-<phase>-<n>`
+  (for example `Verifier-auth-P3-1`), never your own role name, and a stable
+  `clientRequestId`: the title in lowercase plus your generation
+  (`verifier-auth-p3-1-g1`). If the outcome of the call is unknown, retry with
+  the **same** `clientRequestId`, never a new one.
 - `role`: `implementation`, `review`, `research` or `design`, to match the job.
 - `target.providerInstanceId`, `target.model`, `target.options` from the
   resolved profile row. Pass `effort` when the row gives one.

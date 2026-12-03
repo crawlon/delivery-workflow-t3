@@ -44,6 +44,15 @@ message and approval request: `Planner-<key>-g<N>`, `Owner-<key>-g<N>`,
 is the ownership generation (it advances only at a handoff). Record the thread
 id beside the name: the id is routing identity, the name is for people.
 
+Worker and reviewer threads are named for their job, never with a role name,
+so they cannot be mistaken for a role in the thread list:
+`<Job>-<plan-key>-<phase>-<n>`, where `<Job>` is `Implementer`, `Verifier`,
+`Adjudicator`, `Design-reviewer`, `Conformance-reviewer`, `UI-reviewer`,
+`Consultant` or `Planning-worker`, the phase is omitted for jobs that cover
+no single phase (`Conformance-reviewer-auth-1`), and `<n>` counts that job's
+attempts. T3 shows them under the role thread that launched them, and the
+job record names that role.
+
 The launcher sets the title with `delegate_task`'s `title` and records the
 returned `childThreadId` and `taskId`. **Every role learns its own thread id**
 from `orchestrator_capabilities` (its `parentThreadId` field is the calling

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.1 — 2026-12-03
+
+- **Worker threads named for their job.** Implementer, verifier and other
+  worker threads are titled `<Job>-<plan-key>-<phase>-<n>` (for example
+  `Verifier-auth-P3-1`) instead of starting with the orchestrator's name, so
+  they are not mistaken for role threads (DESIGN.md A8, sessions.md Names).
+  `clientRequestId` adds the launcher's generation.
+- Scenario; migration note.
+
+Claude sibling: not consulted; T3 thread titles only (sync log unchanged).
+Codex sibling: not consulted; same reason (sync log unchanged).
+
 ## 1.3.0 — 2026-12-03
 
 - **Questions reach the human's thread (DESIGN.md H7).** T3's Agents panel
