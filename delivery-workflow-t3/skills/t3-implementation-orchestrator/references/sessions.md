@@ -44,14 +44,22 @@ message and approval request: `Planner-<key>-g<N>`, `Owner-<key>-g<N>`,
 is the ownership generation (it advances only at a handoff). Record the thread
 id beside the name: the id is routing identity, the name is for people.
 
-Worker and reviewer threads are named for their job, never with a role name,
-so they cannot be mistaken for a role in the thread list:
-`<Job>-<plan-key>-<phase>-<n>`, where `<Job>` is `Implementer`, `Verifier`,
-`Adjudicator`, `Design-reviewer`, `Conformance-reviewer`, `UI-reviewer`,
-`Consultant` or `Planning-worker`, the phase is omitted for jobs that cover
-no single phase (`Conformance-reviewer-auth-1`), and `<n>` counts that job's
-attempts. T3 shows them under the role thread that launched them, and the
-job record names that role.
+Worker and reviewer threads, started by any role (planner, owner or
+orchestrator), are named for their job, never with a role name, so they cannot
+be mistaken for a role in the thread list: `<Job>-<key>[-<phase>]-<n>`.
+
+- `<Job>`: `Implementer`, `Verifier`, `Adjudicator`, `Design-reviewer`,
+  `Conformance-reviewer`, `UI-reviewer`, `Consultant`, `Planning-worker`,
+  `Planning-editor` or `Researcher`.
+- `<key>`: the launching role's key: the plan key for an orchestrator, the
+  roadmap or delivery key for a planner or owner.
+- `<phase>` only for a job about one phase; `<n>` counts that job's attempts.
+
+Examples: `Verifier-auth-P3-1` (an orchestrator's), `Consultant-roadmap-1`
+and `Planning-editor-roadmap-2` (a planner's), `Researcher-delivery-1` (an
+owner's). Use the same name for a native subagent (Claude's subagent
+description, Codex's agent name). T3 shows each worker under the role thread
+that launched it, and the job record names that role.
 
 The launcher sets the title with `delegate_task`'s `title` and records the
 returned `childThreadId` and `taskId`. **Every role learns its own thread id**

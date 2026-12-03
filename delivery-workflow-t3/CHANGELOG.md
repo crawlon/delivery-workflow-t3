@@ -2,10 +2,11 @@
 
 ## 1.3.1 — 2026-12-03
 
-- **Worker threads named for their job.** Implementer, verifier and other
-  worker threads are titled `<Job>-<plan-key>-<phase>-<n>` (for example
-  `Verifier-auth-P3-1`) instead of starting with the orchestrator's name, so
-  they are not mistaken for role threads (DESIGN.md A8, sessions.md Names).
+- **Worker threads named for their job.** Workers started by any role
+  (implementers, verifiers, consultants, planning editors, researchers) are
+  titled `<Job>-<key>[-<phase>]-<n>` (for example `Verifier-auth-P3-1`,
+  `Consultant-roadmap-1`) instead of starting with the launching role's name,
+  so they are not mistaken for role threads (DESIGN.md A8, sessions.md Names).
   `clientRequestId` adds the launcher's generation.
 - Scenario; migration note.
 

@@ -35,7 +35,7 @@ reversible by one edit and listed so a review can challenge it):
 | A5 | Tracker mirror on by default when the repository names a tracker (Claude rule); reconcile before repeating an uncertain tracker write (Codex idea). | Keeps colleagues informed; avoids duplicate writes. |
 | A6 | Quota guard kept as the human's rule, per provider, active only where a reading exists; otherwise `quota=?`. | No quota view in T3. |
 | A7 | Design-review amendments and the milestone chunk-review gate kept (Claude). | Measured savings; catches cross-phase defects. |
-| A8 | Role names `Planner-<key>-g<N>`, `Owner-<key>-g<N>`, `Orchestrator-<plan-key>-g<N>`. Worker and reviewer threads are named for their job (`Implementer-<plan-key>-<phase>-<n>`, `Verifier-…`), never with a role name. | Claude convention; job names from the human after the round-2 smoke test, where `Orchestrator-…-implementer` titles were hard to tell from role threads. |
+| A8 | Role names `Planner-<key>-g<N>`, `Owner-<key>-g<N>`, `Orchestrator-<plan-key>-g<N>`. Worker and reviewer threads started by any role are named for their job (`Verifier-<plan-key>-<phase>-<n>`, `Consultant-<roadmap-key>-<n>`), never with a role name. | Claude convention; job names from the human after the round-2 smoke test, where `Orchestrator-…-implementer` titles were hard to tell from role threads. |
 | A9 | Recommended options in the H5 question (the human picks): role models: planner, owner, orchestrator on Claude Opus 5.5 / high; implementers by capability tier (Opus / Sonnet / Haiku); Codex service tier `default` (Standard) unless the human picks another. | Claude edition defaults; T3 lets the human change any row. |
 
 ## T3 mechanics (the only harness this edition supports)

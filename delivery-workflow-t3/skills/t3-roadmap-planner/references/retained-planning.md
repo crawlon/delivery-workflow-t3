@@ -90,7 +90,9 @@ read-only consultant, preferably on a provider other than its own
 to make the strongest case against it and name the evidence that would settle
 the question; the planner weighs the answer and keeps the judgment.
 The commissioning role checks decisive evidence, owns the judgment, records
-findings in its own state, and settles its own jobs before handoff.
+findings in its own state, and settles its own jobs before handoff. Name each
+worker for its job, never with your role name
+([worker names](../../t3-implementation-orchestrator/references/sessions.md#names)).
 
 Route a decision to another role only when it crosses that role's boundary.
 Execution tests, runtime operations, prototype edits and shared implementation
