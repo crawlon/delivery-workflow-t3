@@ -4,6 +4,10 @@ The plugin lives in `delivery-workflow-t3/`; the repository root holds the
 marketplaces (`.claude-plugin/marketplace.json`,
 `.agents/plugins/marketplace.json`) and `DESIGN.md`.
 
+Before changing `delivery-workflow-t3/`, read
+[maintenance/delivery-workflow-t3.md](maintenance/delivery-workflow-t3.md):
+the twice-weekly review, the release checklist and both sibling sync logs.
+
 ## Rules
 
 - **DESIGN.md is binding.** Every rule file must agree with it. If a change

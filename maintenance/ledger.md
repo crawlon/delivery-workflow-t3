@@ -1,0 +1,33 @@
+# delivery-workflow-t3 review ledger
+
+Last review: none yet. Window for the first review starts 2026-12-03T00:00:00Z.
+Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
+
+## Reviewed threads
+
+(none yet)
+
+## Open recommendations
+
+| Id | Opened | Recommendation | Status |
+| --- | --- | --- | --- |
+| T1 | 2026-12-03 | Run a live smoke test: Codex implementer reviewed by Claude, an approval given in another thread, one handoff. The port was reviewed (Claude review; Codex reviews and two re-checks) but never run. | open |
+| T2 | 2026-12-03 | Fixes from the third Codex re-check (commit 14e1208) were not re-reviewed. | open |
+| T3 | 2026-12-03 | Codex review notes live under `~/Documents`, which macOS privacy may block for T3 threads; grant access or have the Codex review also write a copy elsewhere. | open |
+
+## Trend
+
+| Review | Deliveries | Phases | Tokens/phase | Overhead ratio | Human questions/phase | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+
+## Sync log: Claude sibling
+
+| Date | Claude sha reviewed | Context | Outcome |
+| --- | --- | --- | --- |
+| 2026-12-03 | `7c81677` (Claude 1.8.5) | Base text of 1.0.0 | Imported as the base (DESIGN.md H2). |
+
+## Sync log: Codex sibling
+
+| Date | Codex sha reviewed | Context | Outcome |
+| --- | --- | --- | --- |
+| 2026-12-03 | `d315af5` (Codex 1.8.4) | Ideas for 1.0.0 | 18 ideas restated (DESIGN.md "Codex ideas restated in this edition"). |
