@@ -1,6 +1,6 @@
 ---
-name: delivery-owner
-description: Coordinate delivery across interacting plans and dependencies from its own T3 thread — launch and steer orchestrator threads, adopt plan revisions, decide the next delivery step and accept milestones — with an optional retained planner. Use when a roadmap needs continuing cross-plan ownership, or when a roadmap planner starts this role.
+name: t3-delivery-owner
+description: T3 Code only. Coordinate delivery across interacting plans and dependencies from its own T3 thread — launch and steer orchestrator threads, adopt plan revisions, decide the next delivery step and accept milestones — with an optional retained planner. Use when a roadmap needs continuing cross-plan ownership, or when a roadmap planner starts this role.
 ---
 
 # Delivery Owner
@@ -15,11 +15,26 @@ implementation, tests, repairs and independent verification. An optional retaine
 planner owns planning content and reviews cumulative direction; it is not a
 second dispatcher. Human decisions stay with the human.
 
+## T3 only: check first
+
+This skill runs only inside T3 Code. Before any other step — before reading
+references, writing files or asking the human anything — load and call
+`orchestrator_capabilities` once (Claude: ToolSearch
+`select:mcp__t3-code__orchestrator_capabilities`; Codex: its own deferred-tool
+mechanism, `mcp__t3_code__orchestrator_capabilities`).
+
+- **It answers:** you are in T3; continue below.
+- **It is missing or fails:** stop. Write nothing, launch nothing, and tell the
+  human in one short message: "`t3-delivery-owner` runs only in T3 Code, and the T3 tools
+  are not available in this thread. Outside T3, use the native delivery
+  workflow instead: in Claude Code `/delivery-workflow:delivery-owner`, in Codex
+  `$delivery-owner`. Inside T3, reopen the thread or retry once the T3 tools load."
+
 ## Establish the workflow
 
 Usually the planner launched you. Read the
-[workflow agreement](../roadmap-planner/references/retained-planning.md) and the
-thread mechanics in [sessions](../implementation-orchestrator/references/sessions.md).
+[workflow agreement](../t3-roadmap-planner/references/retained-planning.md) and the
+thread mechanics in [sessions](../t3-implementation-orchestrator/references/sessions.md).
 Record whether a planner is bound; without one, plan progressively
 ([progressive planning](references/progressive-planning.md)).
 
@@ -28,19 +43,19 @@ Record whether a planner is bound; without one, plan progressively
    `mcp__t3_code__<name>`). First verify, read-only: your thread id from
    `orchestrator_capabilities` (`parentThreadId`), the workspace, your role,
    the release pin your launcher passed
-   ([adopted release](../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)),
+   ([adopted release](../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)),
    and your model with `t3_thread_configure` (model and every option it
    returns) against your route; also that your `interactionMode` is not
    `"plan"` (if it is, ask the human to switch this thread out of plan mode
    before any write or launch). Then claim your generation, confirm your title
    is `Owner-<key>-g<N>` (set it with `t3_thread_update` if the human started
-   you), write your brief, and use the shared [context assessment](../implementation-orchestrator/references/shared-protocol.md#context-assessment).
+   you), write your brief, and use the shared [context assessment](../t3-implementation-orchestrator/references/shared-protocol.md#context-assessment).
    Read the role-profile snapshot at the path your `Role profile:` line names,
    record that path and its H5 receipt in your index, and restate its rows;
    ask the human only for a missing row or a proposed change, never to
    re-approve the whole mapping.
    Read repository instructions, the fixed target, the canonical plan and your
-   index's [current snapshot](references/contracts.md#owner-index). On a plugin version newer than the one your brief records, read the [migration notes](../roadmap-planner/references/migration.md) and follow them. Reconcile
+   index's [current snapshot](references/contracts.md#owner-index). On a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. Reconcile
    threads, custody, original authority and pending gates. An observation
    request permits observation and recommendations only.
 2. Assign the next outcome with its security, privacy and compatibility
@@ -56,7 +71,7 @@ Record whether a planner is bound; without one, plan progressively
    role-profile snapshot path and H5 receipt in its assignment and its
    prompt's `Role profile:` line, with the receipts of the grants it relies
    on. Verify its acknowledgement and brief, send `CONTINUE` exactly once
-   ([observe startup](../implementation-orchestrator/references/sessions.md#observe-startup)),
+   ([observe startup](../t3-implementation-orchestrator/references/sessions.md#observe-startup)),
    then report actual readiness or the pending gate to the planner.
 
 ## Decide the next delivery step
@@ -71,7 +86,7 @@ message, a due outcome inspection). Routine GREEN phases stay with their orchest
    stale summary.
 2. **Check direction before advising.** Name the next planned observable result
    and assess cumulative progress with the
-   [goal-progress review](../roadmap-planner/references/retained-planning.md#direction-reviews)
+   [goal-progress review](../t3-roadmap-planner/references/retained-planning.md#direction-reviews)
    at due outcome checks, not just when asked. For proposed preparation, repairs
    or harness work, establish the blocker served, decisive evidence and stopping
    condition. Repeated activity without new learning or criterion coverage needs a
@@ -90,7 +105,7 @@ message, a due outcome inspection). Routine GREEN phases stay with their orchest
    concrete next action and observable result when needed. Informational events
    need no reply: never answer `NO ACTION`, `ACK` or a status-only notice. You send
    the most messages of any role: one message per lane per turn, all its
-   decisions together ([messages](../implementation-orchestrator/references/sessions.md#messages)).
+   decisions together ([messages](../t3-implementation-orchestrator/references/sessions.md#messages)).
 
 With a planner, send planning-content changes to it. Without one, you write the
 canonical plan through a worker. Record the decision, evidence limits, next
@@ -115,9 +130,9 @@ stagnation. Planner advice is not approval or independent PASS; disposition an
 actionable recommendation before more affected work.
 
 At each outcome inspection, run the
-[efficiency review](../implementation-orchestrator/references/shared-protocol.md#efficiency-review)
+[efficiency review](../t3-implementation-orchestrator/references/shared-protocol.md#efficiency-review)
 across lanes and the
-[handover check](../implementation-orchestrator/references/shared-protocol.md#handover-readiness);
+[handover check](../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness);
 record the `Handover:` result with the milestone. Neither holds a commit.
 
 Accept a milestone only when all its criteria have evidence, the designated
@@ -133,10 +148,10 @@ and under about 150 lines so a compaction loses nothing, and reconcile it once
 after each, with no compaction limit. Hand off at the next settled-jobs
 boundary when one reread cannot close a brief gap, and tell the human in one
 line why
-([planner and owner](../implementation-orchestrator/references/shared-protocol.md#planner-and-owner)). When a handoff is due, prepare the packet, record your
+([planner and owner](../t3-implementation-orchestrator/references/shared-protocol.md#planner-and-owner)). When a handoff is due, prepare the packet, record your
 relinquishment, and either signal `HANDOFF_DUE` to the current planner (by
 `t3_thread_send` when it is not your launcher), which launches your successor or, with no planner, launch the successor yourself
-([who launches the successor](../implementation-orchestrator/references/context-rollover.md#who-launches-the-successor)).
+([who launches the successor](../t3-implementation-orchestrator/references/context-rollover.md#who-launches-the-successor)).
 Your orchestrators keep running; the successor rebinds them. The successor must
 read the owner's SKILL.md, the entrypoint matching its role; it acknowledges
 with its brief path and waits, and its overseer checks the acknowledgement and

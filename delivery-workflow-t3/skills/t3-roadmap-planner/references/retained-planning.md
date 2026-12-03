@@ -15,7 +15,7 @@ human's authority for those actions and their scope. A human approval counts
 in whichever workflow thread the human gave it, once the acting role has read
 it at its source and recorded the source thread id and item id; a relayed
 quotation is only a pointer to that source
-([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 
 The **coordinator** is the owner in managed execution and the orchestrator in
 standalone execution. It owns execution adoption and readiness, evidence
@@ -82,11 +82,11 @@ Before delegating, reuse current evidence and check the relevant brief for
 overlapping work. Keep small tasks local. Use read-only research workers or the
 `pl-planner` role for research and analysis, and the `pl-verifier` role for
 conformance checks (see
-[bounded research](../../implementation-orchestrator/references/shared-protocol.md#bounded-research));
+[bounded research](../../t3-implementation-orchestrator/references/shared-protocol.md#bounded-research));
 a planner may instead use a planning-only editing subagent under the custody rule.
 Before committing to a consequential plan, the planner may ask one bounded
 read-only consultant, preferably on a provider other than its own
-([choosing a consultant](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)),
+([choosing a consultant](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)),
 to make the strongest case against it and name the evidence that would settle
 the question; the planner weighs the answer and keeps the judgment.
 The commissioning role checks decisive evidence, owns the judgment, records
@@ -128,7 +128,7 @@ advisory triggers; authorized message purposes and successor scope; any
 scheduled backstop task. Rationale, rejected alternatives and assumptions live in
 the canonical plan or linked planner notes — a thread is never the only durable
 source, and the outcomes reach git
-([handover readiness](../../implementation-orchestrator/references/shared-protocol.md#handover-readiness)).
+([handover readiness](../../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness)).
 
 At reviews, locate evidence through the coordinator's brief but read the latest
 relevant phase checkpoints directly. Do not assume an old summary describes
@@ -141,7 +141,7 @@ For each execution assignment with a retained planner, the planner and the
 coordinator agree a named **planner review checkpoint** tied to an observable
 outcome, and a **maximum interval** between reviews during active work. Record
 both in the coordinator's brief with the last substantive review and the
-recovery route ([backstop](../../implementation-orchestrator/references/sessions.md#backstop)).
+recovery route ([backstop](../../t3-implementation-orchestrator/references/sessions.md#backstop)).
 
 Review when the checkpoint is reached or the interval is due, whichever comes
 first. When the checkpoint coincides with a human commit gate, the commit
@@ -166,10 +166,10 @@ milestone**, not only the previous review:
   if it is due.
 - Is the process itself efficient? Where does the time go, and which proposal
   would save it with no loss of evidence
-  ([efficiency review](../../implementation-orchestrator/references/shared-protocol.md#efficiency-review))?
+  ([efficiency review](../../t3-implementation-orchestrator/references/shared-protocol.md#efficiency-review))?
 - Could another agent in another harness continue from the pushed branch
-  alone ([handover readiness](../../implementation-orchestrator/references/shared-protocol.md#handover-readiness))?
-- With a [tracker mirror](../../implementation-orchestrator/references/shared-protocol.md#tracker-mirror):
+  alone ([handover readiness](../../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness))?
+- With a [tracker mirror](../../t3-implementation-orchestrator/references/shared-protocol.md#tracker-mirror):
   does every landed commit have its comment (check the brief's record; read the
   tracker only when collaborative), and has a new author made the project
   collaborative (rerun the author check)?
@@ -262,14 +262,14 @@ don't run a check just for one ruling.
 Coalesce triggers that fall together, and skip the check when the last one
 already covers HEAD. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
-[verifier selection](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
+[verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider outside every material author of the range, at high-impact strength,
 whatever the size of the change; a cheaper route counts only as a
 human-approved override recorded by name. For a mixed or unconfirmed range,
 first resolve an approved route outside every author; only when none exists
 apply the degraded rules, and only when no approved route can be resolved is
 it a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-the-reviewer)). Use the
-[conformance prompt](../../implementation-orchestrator/references/agent-prompts.md#conformance-check).
+[conformance prompt](../../t3-implementation-orchestrator/references/agent-prompts.md#conformance-check).
 Don't do the review yourself; open only the lines it cites to spot-check. The
 check has three parts:
 1. **Where the change went.** Group changed lines since the last checked commit
@@ -321,7 +321,7 @@ assessment even if the headline status is unchanged.
 Message once for a recommendation, a planning delivery, a material risk, a
 required decision or an authorized binding change. Write a ruling's reasoning
 and evidence to your notes and send the decision, the coordinator's action and
-the path in about 15 lines ([messages](../../implementation-orchestrator/references/sessions.md#messages)). The planner neither
+the path in about 15 lines ([messages](../../t3-implementation-orchestrator/references/sessions.md#messages)). The planner neither
 dispatches execution workers nor supervises another role's jobs.
 
 ## Adoption of existing work

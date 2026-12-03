@@ -3,7 +3,7 @@
 Ordinary Markdown fields in existing repo files, not a service, database or new
 tracker hierarchy. Use stable ids and exact paths and revisions; link evidence
 instead of copying logs. Model and effort follow the shared
-[role profiles](../../implementation-orchestrator/references/shared-protocol.md#role-profiles).
+[role profiles](../../t3-implementation-orchestrator/references/shared-protocol.md#role-profiles).
 
 ## Owner index
 
@@ -71,7 +71,7 @@ Owner and orchestrator: name + thread id + generation:
 Human authorization references (source thread id + item id) and exact boundaries:
 Milestone criterion served; next observable result and required evidence:
 Canonical plan path/revision and assigned phase range:
-Skill: <plugin root>/skills/implementation-orchestrator/SKILL.md at the release pin; coordination: owner-managed;
+Skill: <plugin root>/skills/t3-implementation-orchestrator/SKILL.md at the release pin; coordination: owner-managed;
 execution: gated | autopilot (original mode authority); handoffs: automatic | manual; compactions: 2 | 3; quota: <pct> | off | ?:
 T3 project, isolation (shared | worktree), exact worktree, branch and baseline HEAD:
 Allowed areas/resources, shared interfaces, exclusions; hard limits and their sources:
@@ -179,7 +179,7 @@ working boundary, use WAITING_OWNER.
   messaging works, then ask the human; a failed notification never delays the
   question. Reuse applicable human authority wherever the human gave it, once the
   acting role has verified it at its source under
-  [approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads),
+  [approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads),
   which owns the provenance, binding and withdrawal rules, and recorded its
   receipt beside it. A relay or quotation from another role is a pointer,
   never the approval; when the source cannot be verified or does not cover

@@ -1,6 +1,6 @@
 {
   "name": "delivery-workflow-t3",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "T3 Code edition of the delivery workflow — planner, optional owner and orchestrator as T3 threads on any provider; independent cross-provider verification.",
   "author": {
     "name": "Jonas Velander"
@@ -15,6 +15,6 @@
     "capabilities": [
       "skills"
     ],
-    "defaultPrompt": "Use $roadmap-planner to start delivery of this approved plan in T3. Add an owner only when several plans interact."
+    "defaultPrompt": "Use $t3-roadmap-planner to start delivery of this approved plan in T3. Add an owner only when several plans interact."
   }
 }

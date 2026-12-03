@@ -28,6 +28,18 @@ codex plugin add delivery-workflow-t3@delivery-workflow-t3
 Register the delivery workspace as a T3 project before starting delivery:
 roles launch each other with `delegate_task`, which needs the project id.
 
+## Run
+
+Inside a T3 thread, name the skill:
+
+- Claude thread: `/delivery-workflow-t3:t3-roadmap-planner`
+- Codex thread: `$t3-roadmap-planner`
+
+The skills are named `t3-roadmap-planner`, `t3-delivery-owner` and
+`t3-implementation-orchestrator`, so they sit beside the native Claude and
+Codex delivery workflows without replacing them. Each one checks first that
+it runs in T3 and stops otherwise, pointing to the native skill.
+
 ## Lineage
 
 Based on the Claude delivery-workflow 1.8.5 (`crawlon/claude-skills`); ideas

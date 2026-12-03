@@ -1,14 +1,14 @@
 # Owner Coordination
 
-Owner-specific use of the shared [thread mechanics](../../implementation-orchestrator/references/sessions.md).
+Owner-specific use of the shared [thread mechanics](../../t3-implementation-orchestrator/references/sessions.md).
 
 ## Launch only the authorized cohort
 
 Launch an orchestrator thread only when its assignment is READY, the human's
 authority covers that launch, and capacity allows (default at most two active
-plans). Use [launch a role session](../../implementation-orchestrator/references/sessions.md#launch-a-role-session)
+plans). Use [launch a role session](../../t3-implementation-orchestrator/references/sessions.md#launch-a-role-session)
 with the orchestrator startup prompt (the planner's
-[child startup prompt](../../roadmap-planner/references/workflow-startup.md#child-startup-prompt),
+[child startup prompt](../../t3-roadmap-planner/references/workflow-startup.md#child-startup-prompt),
 filled from the assignment, with `coordination: owner-managed`, your own
 release pin, the same role-profile snapshot path and H5 receipt as your own
 `Role profile:` line, and the receipts of the grants the orchestrator relies on):
@@ -18,7 +18,7 @@ release pin, the same role-profile snapshot path and H5 receipt as your own
 `isolation: "worktree"` and disjoint owned paths; the child's checkout starts
 from your current commit, so commit what it must see first, and record the
 worktree path and branch it reports. Record `LAUNCH_PENDING` in the role
-directory and [observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup): the acknowledgement names its brief
+directory and [observe startup](../../t3-implementation-orchestrator/references/sessions.md#observe-startup): the acknowledgement names its brief
 path; check the brief and its model, then send `CONTINUE` exactly once for that
 verified ready acknowledgement (withheld while it names a pending human gate,
 never in reply to a routine status or `NO ACTION` turn), and record the
@@ -48,7 +48,7 @@ question is the human's: read it if you need to know what is pending, record
 the lane as WAITING_HUMAN, and never answer it with `t3_pending_request` or a
 message. An approval you see there counts for your own actions only after you
 verify it at its source
-([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 
 When the planner is bound, relay to it only direction-relevant events: a reached
 planner review checkpoint, drift triggers, a due conformance check, a completed
@@ -74,7 +74,7 @@ their own authority.
 ## Handoff and owner failure
 
 Owner handoff: settle your own jobs, write the packet and record your
-relinquishment ([context rollover](../../implementation-orchestrator/references/context-rollover.md#who-launches-the-successor),
+relinquishment ([context rollover](../../t3-implementation-orchestrator/references/context-rollover.md#who-launches-the-successor),
 steps 1–4). With a planner, signal `HANDOFF_DUE` to the current planner — in your
 turn's final message if it is your launcher, otherwise with `t3_thread_send` —
 so it launches your successor. With no planner (the human started you), launch
@@ -90,7 +90,7 @@ Orchestrator handoff: when an orchestrator signals `HANDOFF_DUE` (notice or
 message), you, as its current overseer, launch its successor from its packet —
 without asking if the brief records `handoffs: automatic`, otherwise after the
 human's yes in your thread (`manual`)
-([automatic handoffs](../../implementation-orchestrator/references/sessions.md#automatic-handoffs)).
+([automatic handoffs](../../t3-implementation-orchestrator/references/sessions.md#automatic-handoffs)).
 That makes you the successor's launcher, so its notices reach you — even if
 the retiring orchestrator was launched by a previous owner. For a worktree
 lane, you still launch the successor yourself, never through a human-opened
@@ -100,7 +100,7 @@ the successor runs every command and works only. The successor acknowledges
 with its brief path and waits. Confirm in its acknowledgement and brief that it
 read the orchestrator's SKILL.md at the recorded release pin and works in the
 recorded workspace, then send `CONTINUE` once
-([observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup)).
+([observe startup](../../t3-implementation-orchestrator/references/sessions.md#observe-startup)).
 
 If the owner thread is unavailable, orchestrators continue unaffected authorized
 work, and the human or planner may recover coordination by launching a successor

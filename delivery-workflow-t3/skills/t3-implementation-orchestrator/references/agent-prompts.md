@@ -310,7 +310,7 @@ EVIDENCE:
 ## Conformance check
 
 Commissioned by the planner (or, without one, the coordinator) under
-[architecture reference and conformance](../../roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
+[architecture reference and conformance](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
 Use a fresh reviewer thread on the profile's
 `verifier.chunk_review.<author>` route, outside every material author of the
 range: Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /

@@ -14,7 +14,7 @@ answers as a complete resolved profile, in this file's shape with every key
 `<planning-dir>/role-profile.json`), committed with its planning documents.
 That snapshot is the role profile: it overrides these files, every launch
 passes its path, and the launch agreement reuses it without asking again
-([roadmap planner, establish](../skills/roadmap-planner/SKILL.md#establish-or-resume)).
+([roadmap planner, establish](../skills/t3-roadmap-planner/SKILL.md#establish-or-resume)).
 
 ## Route
 
@@ -37,8 +37,8 @@ passes its path, and the launch agreement reuses it without asking again
   their own (`reasoning_effort`, `variant`, `thought_level`). Use only values
   `orchestrator_capabilities` lists. An empty `options` uses the model's
   default.
-- **template** is a role skill (`roadmap-planner`, `delivery-owner`,
-  `implementation-orchestrator`: the child reads `skills/<template>/SKILL.md`)
+- **template** is a role skill (`t3-roadmap-planner`, `t3-delivery-owner`,
+  `t3-implementation-orchestrator`: the child reads `skills/<template>/SKILL.md`)
   or a worker template (`pl-implementer`, `pl-planner`, `pl-verifier`,
   `pl-ui-reviewer`: `agents/<template>.md`). When the calling thread is Claude
   and the route is `claudeAgent`, the worker may run as the native Claude

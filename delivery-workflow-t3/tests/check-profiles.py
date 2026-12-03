@@ -4,7 +4,7 @@ import json, pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 providers = {'claudeAgent', 'codex', 'cursor', 'opencode', 'antigravity'}
-roles = {'roadmap-planner', 'delivery-owner', 'implementation-orchestrator'}
+roles = {'t3-roadmap-planner', 't3-delivery-owner', 't3-implementation-orchestrator'}
 workers = {p.stem for p in (root / 'agents').glob('pl-*.md')}
 bad = 0
 

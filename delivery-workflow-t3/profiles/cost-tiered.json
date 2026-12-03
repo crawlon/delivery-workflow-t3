@@ -8,7 +8,7 @@
       "options": {
         "effort": "high"
       },
-      "template": "roadmap-planner",
+      "template": "t3-roadmap-planner",
       "readOnly": false
     },
     "owner": {
@@ -17,7 +17,7 @@
       "options": {
         "effort": "high"
       },
-      "template": "delivery-owner",
+      "template": "t3-delivery-owner",
       "readOnly": false
     },
     "orchestrator": {
@@ -26,7 +26,7 @@
       "options": {
         "effort": "high"
       },
-      "template": "implementation-orchestrator",
+      "template": "t3-implementation-orchestrator",
       "readOnly": false
     }
   },

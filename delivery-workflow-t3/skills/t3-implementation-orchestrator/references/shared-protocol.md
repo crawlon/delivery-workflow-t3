@@ -6,7 +6,7 @@ setting selects the standalone ownership here or the
 autopilot authority in [execution modes](execution-modes.md). The planner and the
 owner reuse only the sections they link to (context assessment, role profiles,
 adopted skill release, provider consent, bounded research, current brief). Workflow selection reads the
-[workflow agreement](../../roadmap-planner/references/retained-planning.md).
+[workflow agreement](../../t3-roadmap-planner/references/retained-planning.md).
 
 ## Role contract
 
@@ -59,7 +59,7 @@ phase — briefly reassess the critical path against the **last meaningful
 capability milestone**: what remains blocked, which accumulated prerequisites are
 really needed now, and whether a different sequence reaches the fixed goal more
 directly. Use the shared
-[direction-review questions](../../roadmap-planner/references/retained-planning.md#direction-reviews).
+[direction-review questions](../../t3-roadmap-planner/references/retained-planning.md#direction-reviews).
 Continue evidenced preparation; otherwise schedule it as follow-up and advance
 authorized work. With a retained planner, ask it when local checks cannot justify
 continuation; its advice neither releases a gate nor resets a repair bound.
@@ -97,7 +97,7 @@ Keep this cheap by keeping it in the documents the roles already write:
   the plain-git equivalent.
 - **Committed and reachable.** Planning documents are committed when they
   change (minor planner rulings may be batched:
-  [retained planning](../../roadmap-planner/references/retained-planning.md)). Commits are pushed only under existing push authority; otherwise
+  [retained planning](../../t3-roadmap-planner/references/retained-planning.md)). Commits are pushed only under existing push authority; otherwise
   unpushed commits are a recorded gap, reported to the human once, never pushed
   on your own authority.
 
@@ -116,7 +116,7 @@ then.
 ## Efficiency review
 
 From time to time, ask whether the same verified result could be reached faster
-or more cheaply. The [direction review](../../roadmap-planner/references/retained-planning.md#direction-reviews)
+or more cheaply. The [direction review](../../t3-roadmap-planner/references/retained-planning.md#direction-reviews)
 asks whether the route through the plan is the shortest; this asks about the
 process: how each slice is built, tested, reviewed, coordinated and handed over.
 
@@ -216,9 +216,9 @@ proves no compatibility and grants no merge or live-service permission.
 
 For long standalone plans, name meaningful delivery milestones for a compact
 cumulative outcome check. At each named boundary the orchestrator applies the
-shared [goal-progress assessment](../../roadmap-planner/references/retained-planning.md#direction-reviews)
+shared [goal-progress assessment](../../t3-roadmap-planner/references/retained-planning.md#direction-reviews)
 to cumulative evidence, including unfinished work. Without a retained planner,
-it also runs a due [conformance check](../../roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
+it also runs a due [conformance check](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
 Record coverage, rationale
 and the next checkpoint in the phase report and current brief. If aligned,
 continue without another planner, whole-plan review or approval; if scope, order,
@@ -547,7 +547,7 @@ versions by accident.
 - **Record at startup.** Each role records in its brief the absolute path of the
   SKILL.md it read and the plugin version beside it (`version` in the plugin
   root's `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json`), for example
-  `Release: /…/delivery-workflow-t3/skills/implementation-orchestrator/SKILL.md @1.0.0`.
+  `Release: /…/delivery-workflow-t3/skills/t3-implementation-orchestrator/SKILL.md @1.0.0`.
   Relative references resolve from that same plugin root.
 - **Pass it on.** Every launcher (of a role, a successor or a worker that reads
   a role text) names the absolute path and version in the child's prompt. The
@@ -559,7 +559,7 @@ versions by accident.
   instruction that names it). A newer copy on disk, a plugin update or an
   agent's suggestion is not adoption.
 - **On adoption,** at a safe checkpoint, read the
-  [migration notes](../../roadmap-planner/references/migration.md) for each
+  [migration notes](../../t3-roadmap-planner/references/migration.md) for each
   skipped version and apply them (their Re-confirm items included), read the
   new SKILL.md by absolute path, and record the new pin with the approval's
   source. A running role is never restarted only to adopt a release; its
@@ -608,7 +608,7 @@ unless the human says yes.
 
 - **Opt out inside the existing approval.** Tracker writes need the human's
   authority. The planner asks for it in the approval it already requests at
-  startup ([bounded agreement](../../roadmap-planner/references/workflow-startup.md#bounded-coordination-agreement));
+  startup ([bounded agreement](../../t3-roadmap-planner/references/workflow-startup.md#bounded-coordination-agreement));
   without a planner, the coordinator asks in its own startup question
   ([standalone startup](standalone-startup.md) for an orchestrator). One line names the project or
   parent issue and what will be written; "no mirror" opts out. Record the
@@ -625,7 +625,7 @@ unless the human says yes.
     linking the plan commit when a revision or ruling changes an issue's scope
     or order; dependency notes on issues others own.
   - Coordinator, or the orchestrator its assignment names as tracker writer
-    ([contracts](../../delivery-owner/references/contracts.md)): In Progress
+    ([contracts](../../t3-delivery-owner/references/contracts.md)): In Progress
     when a phase starts; after each landed commit, one short comment (what
     changed, the commit, the review verdict, the next step, any blocker); at a
     milestone, the pull request link and In Review. The brief records each
@@ -708,7 +708,7 @@ implementation into the orchestrator.
 
 **With a retained planner:** use it for substantive roadmap or next-plan
 proposals and direction reviews, after the shared
-[request scope check](../../roadmap-planner/references/retained-planning.md#request-scope-and-routing).
+[request scope check](../../t3-roadmap-planner/references/retained-planning.md#request-scope-and-routing).
 It writes planning edits itself; you adopt the revision for execution. Do not
 spawn a substitute planner if it is unavailable: required input pauses only
 dependent actions, and advisory silence pauses nothing. A distinct technical

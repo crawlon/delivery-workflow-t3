@@ -44,9 +44,9 @@ checkpoint rather than repeating Phase 1 startup.
 5. Name the durable-state location (the canonical plan's status section when it
    can hold the [current brief](shared-protocol.md#current-brief), else an
    adjacent file). With a retained planner, record the
-   [planner checkpoint and maximum interval](../../roadmap-planner/references/retained-planning.md#direction-reviews)
+   [planner checkpoint and maximum interval](../../t3-roadmap-planner/references/retained-planning.md#direction-reviews)
    in the brief at startup or adoption. Record the
-   [architecture reference](../../roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance)
+   [architecture reference](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance)
    too; without a planner, this thread keeps it and runs the conformance checks.
 6. Use one dedicated branch for the whole plan. If the launch brief or the
    human named it, create it with git; otherwise pick the repository

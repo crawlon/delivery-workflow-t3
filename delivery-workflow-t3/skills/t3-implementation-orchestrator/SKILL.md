@@ -1,6 +1,6 @@
 ---
-name: implementation-orchestrator
-description: Execute an approved multi-phase plan as the orchestrator in a T3 Code thread — delegate implementation to worker threads on any provider T3 offers, verify each phase once with a reviewer from a provider other than the code's author (Codex gpt-6.2-sol, or gpt-6.2-astra for high-impact work, when Claude wrote it; Claude Opus 5.5, or Fable for high-impact work, when Codex wrote it), gate commits, and hand off safely. Supports standalone or owner-managed coordination and gated or explicitly authorized autopilot execution. Use for "phase implementation loop", "run the phase loop", "gated implementation", "autopilot this plan", "implement this plan phase by phase", or when a roadmap planner or delivery owner starts this role.
+name: t3-implementation-orchestrator
+description: T3 Code only. Execute an approved multi-phase plan as the orchestrator in a T3 Code thread — delegate implementation to worker threads on any provider T3 offers, verify each phase once with a reviewer from a provider other than the code's author (Codex gpt-6.2-sol, or gpt-6.2-astra for high-impact work, when Claude wrote it; Claude Opus 5.5, or Fable for high-impact work, when Codex wrote it), gate commits, and hand off safely. Supports standalone or owner-managed coordination and gated or explicitly authorized autopilot execution. Use for "phase implementation loop", "run the phase loop", "gated implementation", "autopilot this plan", "implement this plan phase by phase", or when a roadmap planner or delivery owner starts this role.
 ---
 
 # Implementation Orchestrator
@@ -17,13 +17,28 @@ diff/tests -> design/integration/UI gates -> independent verifier ->
 phase report -> commit (gated: after approval) -> continue
 ```
 
+## T3 only: check first
+
+This skill runs only inside T3 Code. Before any other step — before reading
+references, writing files or asking the human anything — load and call
+`orchestrator_capabilities` once (Claude: ToolSearch
+`select:mcp__t3-code__orchestrator_capabilities`; Codex: its own deferred-tool
+mechanism, `mcp__t3_code__orchestrator_capabilities`).
+
+- **It answers:** you are in T3; continue below.
+- **It is missing or fails:** stop. Write nothing, launch nothing, and tell the
+  human in one short message: "`t3-implementation-orchestrator` runs only in T3 Code, and the T3 tools
+  are not available in this thread. Outside T3, use the native delivery
+  workflow instead: in Claude Code `/delivery-workflow:implementation-orchestrator`, in Codex
+  `$implementation-orchestrator`. Inside T3, reopen the thread or retry once the T3 tools load."
+
 ## Bind the assignment
 
 Record these settings in the current brief (see
 [shared protocol](references/shared-protocol.md#current-brief)):
 
 ```text
-Role: implementation-orchestrator; SKILL.md path and plugin version:
+Role: t3-implementation-orchestrator; SKILL.md path and plugin version:
 Coordination: standalone | owner-managed; coordinator binding:
 Execution: gated | autopilot; original approval/envelope source:
 Own thread id (orchestrator_capabilities parentThreadId); overseer name and id:
@@ -32,14 +47,14 @@ Profile rows (role/model/effort/fallback/selection source):
 Workspace/ownership, plan revision, current phase, pending gates, next result:
 ```
 
-Preserve an existing assignment's settings. On a plugin version newer than the one your brief records, read the [migration notes](../roadmap-planner/references/migration.md) and follow them. For new work use `standalone` when no
+Preserve an existing assignment's settings. On a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. For new work use `standalone` when no
 owner is assigned and `gated` unless explicit autopilot authority exists — the
 word "autopilot", an owner request, a skill name or a handoff never grants it.
 Missing or conflicting settings require read-only reconciliation before
 dependent work. Mode or coordination changes need the relevant original
 authority and a safe checkpoint.
 
-Read the [workflow agreement](../roadmap-planner/references/retained-planning.md)
+Read the [workflow agreement](../t3-roadmap-planner/references/retained-planning.md)
 when a planner or owner is involved, and [execution modes](references/execution-modes.md)
 for the selected mode.
 

@@ -6,9 +6,9 @@ thread on any provider T3 offers. The binding design decisions are in
 
 | Skill | Responsibility |
 | --- | --- |
-| `roadmap-planner` | Runs in the thread where you planned. Owns the plan and its edits, asks which models each role uses, starts approved delivery, and reviews whether the work still converges on the goal. |
-| `delivery-owner` | Optional. Coordinates several interacting plans: launches orchestrator threads, adopts plan revisions, decides the next delivery step, accepts milestones. |
-| `implementation-orchestrator` | Executes one plan: workers implement, a reviewer from another provider verifies each phase, commits are gated. Settings: `coordination: standalone \| owner-managed`, `execution: gated \| autopilot`. |
+| `t3-roadmap-planner` | Runs in the thread where you planned. Owns the plan and its edits, asks which models each role uses, starts approved delivery, and reviews whether the work still converges on the goal. |
+| `t3-delivery-owner` | Optional. Coordinates several interacting plans: launches orchestrator threads, adopts plan revisions, decides the next delivery step, accepts milestones. |
+| `t3-implementation-orchestrator` | Executes one plan: workers implement, a reviewer from another provider verifies each phase, commits are gated. Settings: `coordination: standalone \| owner-managed`, `execution: gated \| autopilot`. |
 
 ## Install
 
@@ -32,7 +32,7 @@ codex plugin add delivery-workflow-t3@delivery-workflow-t3
 ```
 
 Start new threads after installing so they discover the skills. Codex skills
-never trigger implicitly; name them (`$roadmap-planner`).
+never trigger implicitly; name them (`$t3-roadmap-planner`).
 
 Requirements:
 
@@ -75,7 +75,7 @@ New work is gated unless you explicitly authorize autopilot; the word
 ## How the roles coordinate in T3
 
 ```text
-you ── planning thread (roadmap-planner)
+you ── planning thread (t3-roadmap-planner)
          ├─ standalone: delegates one orchestrator thread
          └─ managed:    delegates one owner thread ── delegates orchestrator threads
 ```
@@ -97,7 +97,7 @@ you ── planning thread (roadmap-planner)
   (`createdBy: "user"`, a human-input source), covers that exact action and
   was not withdrawn later; a question answer it cannot verify that way is
   confirmed by a typed message
-  ([approvals](skills/implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+  ([approvals](skills/t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
   A refusal (yours, the host's or a provider's) is never worked around through
   another thread or provider; only an outage or failure may use a fallback.
 - Exclusive claim files keep one live thread per role. Successors are launched
@@ -107,7 +107,7 @@ you ── planning thread (roadmap-planner)
   T3 threads on the route's provider, sent the matching `agents/*.md` contract
   as their prompt.
 
-Details: [threads](skills/implementation-orchestrator/references/sessions.md).
+Details: [threads](skills/t3-implementation-orchestrator/references/sessions.md).
 
 ## Independent verification
 
@@ -191,9 +191,9 @@ profiles) and `python3 tests/check-links.py` (cross-references).
 delivery-workflow-t3/
   .claude-plugin/plugin.json      Claude manifest
   .codex-plugin/plugin.json       Codex manifest
-  skills/roadmap-planner/         SKILL.md, references/, agents/openai.yaml
-  skills/delivery-owner/          SKILL.md, references/, agents/openai.yaml
-  skills/implementation-orchestrator/
+  skills/t3-roadmap-planner/         SKILL.md, references/, agents/openai.yaml
+  skills/t3-delivery-owner/          SKILL.md, references/, agents/openai.yaml
+  skills/t3-implementation-orchestrator/
                                   SKILL.md, references/, agents/openai.yaml
   agents/{pl-implementer,pl-planner,pl-ui-reviewer,pl-verifier}.md
   bin/pl-handover-check

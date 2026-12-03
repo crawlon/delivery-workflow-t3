@@ -12,7 +12,7 @@ reach only the delegating thread, so **every role thread has exactly one
 launcher**, and that launcher is the role that coordinates it.
 
 ```text
-human ── planning thread (roadmap-planner)
+human ── planning thread (t3-roadmap-planner)
            ├─ standalone: delegates one orchestrator thread
            └─ managed:    delegates one owner thread ── delegates orchestrator threads
 ```
@@ -234,7 +234,7 @@ its relinquishment. Record the claim in the brief.
 
 Notices arrive when threads end turns; a thread that stalls silently sends none.
 For active work, the planner and coordinator agree a review checkpoint and a
-maximum interval (see [direction reviews](../../roadmap-planner/references/retained-planning.md#direction-reviews)).
+maximum interval (see [direction reviews](../../t3-roadmap-planner/references/retained-planning.md#direction-reviews)).
 A backstop is the exception, not the default. Offer one only when a role will
 run unattended for more than a day with no other thread watching. To enforce
 the interval then, the human may authorize a scheduled task (`schedule_task`
@@ -251,11 +251,13 @@ hours") — never promise a timed wakeup that nothing will deliver.
 
 ## Without session tools
 
-When `delegate_task` is unavailable (loading it with your host's mechanism above
-failed, or the plugin runs outside T3), roles cannot start or watch each other.
-A Codex thread that finds no ToolSearch has not failed to load: it uses Codex's
-own deferred-tool mechanism first. Fall back to manual
-handoffs: write the child startup prompt to a file in the role's state folder,
+This section is for a role that already passed its skill's "T3 only: check
+first" step and later loses `delegate_task` (loading it with your host's
+mechanism above fails mid-delivery). A role that starts outside T3 never gets
+here: its skill's check stops it before any step. A Codex thread that finds no
+ToolSearch has not failed to load: it uses Codex's own deferred-tool mechanism
+first. Without `delegate_task`, roles cannot start or watch each other. Fall
+back to manual handoffs: write the child startup prompt to a file in the role's state folder,
 tell the human the exact folder and to open a new thread there with that file's
 contents, and record the launch as pending until the human confirms. Nobody can
 send that thread `CONTINUE`: after its acknowledgement it waits until the human

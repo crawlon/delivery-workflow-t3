@@ -5,12 +5,12 @@ verification or safety requirements of the shared protocol.
 
 ## Reference boundaries
 
-At startup read the [workflow agreement](../../roadmap-planner/references/retained-planning.md),
+At startup read the [workflow agreement](../../t3-roadmap-planner/references/retained-planning.md),
 this file, and these owner contract sections:
-[assignment](../../delivery-owner/references/contracts.md#assignment),
-[checkpoint](../../delivery-owner/references/contracts.md#checkpoint),
-[decision classification](../../delivery-owner/references/contracts.md#classify-before-escalating)
-and [pauses](../../delivery-owner/references/contracts.md#pauses-and-continuation).
+[assignment](../../t3-delivery-owner/references/contracts.md#assignment),
+[checkpoint](../../t3-delivery-owner/references/contracts.md#checkpoint),
+[decision classification](../../t3-delivery-owner/references/contracts.md#classify-before-escalating)
+and [pauses](../../t3-delivery-owner/references/contracts.md#pauses-and-continuation).
 Reuse these [shared protocol](shared-protocol.md) sections: Delivery And Evidence
 Discipline, Handover Readiness, Efficiency Review, Review Boundaries (design review and early integration only),
 Context Assessment, Bounded Authorization, External Provider Consent, Role
@@ -70,7 +70,7 @@ thread, unless a verified approval already covers it
 
 ## Phase loop
 
-Apply the assignment's [review policy](../../delivery-owner/references/review-policy.md):
+Apply the assignment's [review policy](../../t3-delivery-owner/references/review-policy.md):
 design review before affected implementation, named early integration checks
 before dependent expansion, and agreed owner outcome checkpoints before the
 dependent starts they name.
@@ -80,7 +80,7 @@ dependent starts they name.
    path in `agent-prompts.md`) with capability delivered,
    criterion served, chosen route and stop conditions.
 2. Classify changes with the contract's
-   [decision classification](../../delivery-owner/references/contracts.md#classify-before-escalating):
+   [decision classification](../../t3-delivery-owner/references/contracts.md#classify-before-escalating):
    local technical choices stay here; changed outcomes, invariants, boundaries or
    dependencies go to the owner with evidence and a recommendation, pausing only
    affected work.

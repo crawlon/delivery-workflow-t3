@@ -1,7 +1,7 @@
 interface:
   display_name: "Implementation Orchestrator (T3)"
   short_description: "Run a plan phase by phase with cross-provider review."
-  default_prompt: "Use $implementation-orchestrator to execute this plan. Keep any approved coordination and execution settings; otherwise run standalone and gated."
+  default_prompt: "Use $t3-implementation-orchestrator to execute this plan. Keep any approved coordination and execution settings; otherwise run standalone and gated."
 
 policy:
   allow_implicit_invocation: false

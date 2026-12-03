@@ -1,7 +1,7 @@
 interface:
   display_name: "Roadmap Planner (T3)"
   short_description: "Keep the plan, start delivery threads, check convergence."
-  default_prompt: "Use $roadmap-planner to start delivery of this approved plan as T3 threads. Add an owner only when several plans interact."
+  default_prompt: "Use $t3-roadmap-planner to start delivery of this approved plan as T3 threads. Add an owner only when several plans interact."
 
 policy:
   allow_implicit_invocation: false

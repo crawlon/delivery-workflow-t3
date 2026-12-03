@@ -22,7 +22,7 @@ the twice-weekly review, the release checklist and both sibling sync logs.
   lines and in the ledger's sync logs.
 - **One regression scenario per behaviour change.** Every change to what a role
   does adds or updates a scenario in
-  `skills/implementation-orchestrator/references/delivery-policy-scenarios.md`,
+  `skills/t3-implementation-orchestrator/references/delivery-policy-scenarios.md`,
   and a script change adds a case to `tests/run.sh`.
 - **T3 only.** Coordination uses T3 tools (`delegate_task`, `t3_thread_*`,
   `orchestrator_capabilities`, `preview_*`). Do not reintroduce CLI bridges or

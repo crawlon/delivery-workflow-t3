@@ -195,9 +195,9 @@ successor merely because context is large.
 ## Continuation prompt
 
 Fill the first line and the role line from the successor's recorded role:
-`implementation-orchestrator` continues the approved phase plan as its
-orchestrator; `delivery-owner` continues delivery ownership of the recorded
-plans; `roadmap-planner` continues retained planning of the recorded roadmap.
+`t3-implementation-orchestrator` continues the approved phase plan as its
+orchestrator; `t3-delivery-owner` continues delivery ownership of the recorded
+plans; `t3-roadmap-planner` continues retained planning of the recorded roadmap.
 
 ```text
 You are the successor [roadmap planner | delivery owner | implementation orchestrator] for [plan or roadmap key]: continue [its approved phase plan | delivery ownership of the recorded plans | retained planning of the recorded roadmap].
@@ -207,12 +207,12 @@ Read [absolute handoff path] and [absolute current-status/canonical-plan paths].
 Source thread/approval evidence: [thread ids and item ids; a grant without a verified receipt is not carried — the successor asks the human].
 Host and exact workspace (the absolute worktree path for a lane): [host/path]; branch/HEAD: [recorded identity].
 Transfer generation/token and exclusive-claim location: [generation/token/path].
-Role and settings: [the recorded role: delivery-workflow-t3:implementation-orchestrator | roadmap-planner | delivery-owner]; coordination/execution/handoffs/compactions/quota; Role profile: snapshot [absolute path of <planning-dir>/role-profile.json]; source: [H5 answer receipt: thread id + item id].
+Role and settings: [the recorded role: delivery-workflow-t3:t3-implementation-orchestrator | t3-roadmap-planner | t3-delivery-owner]; coordination/execution/handoffs/compactions/quota; Role profile: snapshot [absolute path of <planning-dir>/role-profile.json]; source: [H5 answer receipt: thread id + item id].
 Architecture reference, invariant ids and last conformance check: [path, ids, verdict/commit | none recorded].
 Preserved gate and next authorized action: [gate/action].
 
 Follow the role skill and the successor contract in
-[absolute <plugin root>/skills/implementation-orchestrator/references/context-rollover.md].
+[absolute <plugin root>/skills/t3-implementation-orchestrator/references/context-rollover.md].
 First reconcile identity, ownership, evidence conditions, original authority,
 your model and your interaction mode read-only; then exclusively claim the
 generation using your own thread id before other mutations; then write your

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0 — 2026-12-03
+
+- **Renamed role skills.** `t3-roadmap-planner`, `t3-delivery-owner` and
+  `t3-implementation-orchestrator`, so the T3 edition installs beside the
+  native Claude and Codex delivery workflows without shadowing their names.
+  Descriptions start with "T3 Code only."
+- **T3-only guard.** Each role skill calls `orchestrator_capabilities` before
+  any other step and, outside T3, stops with a pointer to the native skill.
+  The manual-handoff fallback now covers only a running role that loses
+  `delegate_task` (sessions.md, "Without session tools").
+- Scenarios for both cases; migration note.
+
+Claude sibling: not consulted; rename and guard are T3-edition packaging only
+(sync log unchanged at `7c81677`).
+Codex sibling: not consulted; same reason (sync log unchanged at `d315af5`).
+
 ## 1.0.0 — 2026-12-03
 
 First release of the T3 Code edition. Lineage: the base text is the Claude

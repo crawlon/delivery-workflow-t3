@@ -1,6 +1,6 @@
 ---
-name: roadmap-planner
-description: Own a roadmap or plan from the T3 thread where it was planned — write or delegate plan edits, start approved delivery by launching an orchestrator thread (and an owner thread only when several plans interact), and review whether execution is still converging on the fixed goal. Use when the user says "start delivery", "start executing this plan", "be the planner for this", or asks to keep planning ownership while others execute.
+name: t3-roadmap-planner
+description: T3 Code only. Own a roadmap or plan from the T3 thread where it was planned — write or delegate plan edits, start approved delivery by launching an orchestrator thread (and an owner thread only when several plans interact), and review whether execution is still converging on the fixed goal. Use when the user says "start delivery", "start executing this plan", "be the planner for this", or asks to keep planning ownership while others execute.
 ---
 
 # Roadmap Planner
@@ -12,9 +12,24 @@ outcome. Recording activity is not oversight; judging convergence is.
 
 Read the [workflow agreement](references/retained-planning.md) at startup, when
 reviewing direction, proposing a plan, or adopting a successor. Thread mechanics
-are in [sessions](../implementation-orchestrator/references/sessions.md); model
+are in [sessions](../t3-implementation-orchestrator/references/sessions.md); model
 selection and runtime checks in the shared
-[role profiles](../implementation-orchestrator/references/shared-protocol.md#role-profiles).
+[role profiles](../t3-implementation-orchestrator/references/shared-protocol.md#role-profiles).
+
+## T3 only: check first
+
+This skill runs only inside T3 Code. Before any other step — before reading
+references, writing files or asking the human anything — load and call
+`orchestrator_capabilities` once (Claude: ToolSearch
+`select:mcp__t3-code__orchestrator_capabilities`; Codex: its own deferred-tool
+mechanism, `mcp__t3_code__orchestrator_capabilities`).
+
+- **It answers:** you are in T3; continue below.
+- **It is missing or fails:** stop. Write nothing, launch nothing, and tell the
+  human in one short message: "`t3-roadmap-planner` runs only in T3 Code, and the T3 tools
+  are not available in this thread. Outside T3, use the native delivery
+  workflow instead: in Claude Code `/delivery-workflow:roadmap-planner`, in Codex
+  `$roadmap-planner`. Inside T3, reopen the thread or retry once the T3 tools load."
 
 ## Start execution from the planning session
 
@@ -36,9 +51,9 @@ to planning and direction review.
 1. Verify the human's workflow selection and your binding as planner (this
    thread; record `Planner-<key>-g<N>` and your thread id from
    `orchestrator_capabilities` (`parentThreadId`), and set your title to that
-   name with `t3_thread_update` — [names](../implementation-orchestrator/references/sessions.md#names)).
+   name with `t3_thread_update` — [names](../t3-implementation-orchestrator/references/sessions.md#names)).
    Record the absolute path and release of the plugin you run; every launch
-   passes that pin ([adopted release](../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
+   passes that pin ([adopted release](../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
    Never create a second planner. On a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
    Load the T3 tools before their first call: in Claude with ToolSearch
    (`select:mcp__t3-code__<name>`); in Codex through its own deferred-tool
@@ -55,7 +70,7 @@ to planning and direction review.
    each other role: owner, orchestrator, implementers by capability tier
    (strong / routine / basic, and a fallback), the planning worker, the UI
    reviewer, consultants, and reviewers by the author → reviewer table of
-   [verifier selection](../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)
+   [verifier selection](../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)
    (ordinary and high-impact per author, provider-domain, confirmation,
    adjudicators, chunk review), plus automatic or manual rollover.
    Offer only models the catalog lists, each with its effort and, for Codex,
@@ -63,7 +78,7 @@ to planning and direction review.
    orchestrator, Opus / Sonnet / Haiku for the strong / routine / basic tiers,
    the verifier-selection table for reviewers, and Codex tier `default`
    (Standard). Other roles rely on this answer, so it counts only under
-   [approvals](../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads):
+   [approvals](../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads):
    a question answer whose item you cannot verify there is confirmed by a
    typed human message. Record the answers in your notes now; after you claim
    planning custody (step 4) and the planner-writes grant is verified
@@ -82,12 +97,12 @@ to planning and direction review.
    profile; then rewrite and commit the snapshot and tell each coordinator.
 3. Identify the coordinator. It adopts your revisions for execution and dispatches
    work; you own planning content. Read the fixed goal, criteria, plan and
-   rationale, the coordinator's [current brief](../implementation-orchestrator/references/shared-protocol.md#current-brief)
+   rationale, the coordinator's [current brief](../t3-implementation-orchestrator/references/shared-protocol.md#current-brief)
    and next-action evidence. Record unknowns rather than inferring from history.
 4. Record your authorized planning documents/sections and notes path, message
    purposes, review checkpoint and maximum interval (a backstop task only if authorized), and the actual event or recovery
    route ([direction reviews](references/retained-planning.md#direction-reviews)).
-   Claim planning custody ([exclusive claims](../implementation-orchestrator/references/sessions.md#exclusive-claims)).
+   Claim planning custody ([exclusive claims](../t3-implementation-orchestrator/references/sessions.md#exclusive-claims)).
 5. Record the [architecture reference](references/retained-planning.md#architecture-reference-and-conformance)
    and the last conformance check in your notes, and send them to the
    coordinator for its brief. If none exists, write it early; execution does not
@@ -115,9 +130,9 @@ the reference coherent, and commission a conformance check when one is due
 
 You own the plan's **Standing delivery practice** and the repository entry
 point that leads to it, so any agent in any harness can continue from a clone
-([handover readiness](../implementation-orchestrator/references/shared-protocol.md#handover-readiness)).
+([handover readiness](../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness)).
 Each direction review also runs the
-[efficiency review](../implementation-orchestrator/references/shared-protocol.md#efficiency-review)
+[efficiency review](../t3-implementation-orchestrator/references/shared-protocol.md#efficiency-review)
 over the coordinator's `Cost:` lines, and records adopted changes in that
 section.
 
@@ -137,7 +152,7 @@ a compact rationale and learning delta in your planner notes.
 
 Apart from the initial launch and successor launches for threads you oversee
 (automatic where
-[automatic handoffs](../implementation-orchestrator/references/sessions.md#automatic-handoffs)),
+[automatic handoffs](../t3-implementation-orchestrator/references/sessions.md#automatic-handoffs)),
 you do not dispatch execution, edit owner indexes or execution state, supervise
 another role's jobs, direct execution workers, grant permissions, or integrate.
 You commit only your own planning documents, so revisions stay retrievable; you
@@ -152,7 +167,7 @@ Continue an active planning subagent to terminal completion; otherwise end the
 turn and let the next notice, message or backstop continue you. This skill creates
 no scheduler and promises no timed wakeup on its own.
 
-Use the shared [context assessment](../implementation-orchestrator/references/shared-protocol.md#context-assessment)
+Use the shared [context assessment](../t3-implementation-orchestrator/references/shared-protocol.md#context-assessment)
 before substantive work and after large evidence cycles. T3 gives no context
 reading, so judge from your compaction count and whether your notes still hold
 what the next decision needs. Keep rationale and learning durable in your notes
@@ -160,8 +175,8 @@ so a compaction loses nothing; after each compaction, reconcile them once and
 continue, with no compaction limit. When one reread cannot close a gap in your
 notes, tell the human once that a handoff is advisable and why; hand off only
 on their yes
-([planner and owner](../implementation-orchestrator/references/shared-protocol.md#planner-and-owner)). When due and authorized,
-hand off under [context rollover](../implementation-orchestrator/references/context-rollover.md#who-launches-the-successor):
+([planner and owner](../t3-implementation-orchestrator/references/shared-protocol.md#planner-and-owner)). When due and authorized,
+hand off under [context rollover](../t3-implementation-orchestrator/references/context-rollover.md#who-launches-the-successor):
 you launch your own successor, which reads the planner's own SKILL.md (the
 entrypoint matching its role), acknowledges with its brief path and waits for
 your `CONTINUE`, and then rebinds each coordinator you oversee

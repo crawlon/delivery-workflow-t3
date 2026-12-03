@@ -20,7 +20,7 @@ in this thread; the human does not load skills in the new threads.
    yourself or launch into another project.
 3. Reuse the approved execution mode, the role-profile snapshot the human's
    answers produced when you established ([establish](../SKILL.md#establish-or-resume);
-   [role profiles](../../implementation-orchestrator/references/shared-protocol.md#role-profiles)),
+   [role profiles](../../t3-implementation-orchestrator/references/shared-protocol.md#role-profiles)),
    provider consent and authority. Every launch passes the snapshot's committed
    path and its H5 source receipt in the prompt's `Role profile:` line; ask
    only for a row the snapshot lacks. Resolve anything missing in one
@@ -36,9 +36,9 @@ in this thread; the human does not load skills in the new threads.
    not execution; it needs the human's approval of planner writes and of their
    commits, which the bounded agreement names explicitly. Include a Standing delivery
    practice section (with its `Tracker:` line) and an entry-point pointer, a
-   few lines for a short plan, and run the [handover check](../../implementation-orchestrator/references/shared-protocol.md#handover-readiness)
+   few lines for a short plan, and run the [handover check](../../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness)
    on them.
-5. Launch under [launch a role session](../../implementation-orchestrator/references/sessions.md#launch-a-role-session)
+5. Launch under [launch a role session](../../t3-implementation-orchestrator/references/sessions.md#launch-a-role-session)
    with the child startup prompt below: `delegate_task` with `mode: "async"`,
    the canonical name as `title`, a stable `clientRequestId`, the project's
    `projectId`, `isolation: "shared"` (the coordinator works in the project
@@ -47,13 +47,13 @@ in this thread; the human does not load skills in the new threads.
    `LAUNCH_PENDING <name> <childThreadId> <taskId>` in your planner notes before
    relying on the child. If the call's outcome is unknown, look for the title in
    `t3_thread_list` and retry only with the same `clientRequestId`. Without
-   `delegate_task`, use [the manual route](../../implementation-orchestrator/references/sessions.md#without-session-tools).
+   `delegate_task`, use [the manual route](../../t3-implementation-orchestrator/references/sessions.md#without-session-tools).
 6. **Standalone:** you launch one orchestrator (`coordination: standalone`).
    **Managed:** you launch one owner; it establishes its index and first
    assignment and launches the first orchestrator itself (a parallel lane gets
    `isolation: "worktree"`). Never launch the managed orchestrator yourself —
    its completion notices must reach the owner.
-7. Observe startup ([observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup)):
+7. Observe startup ([observe startup](../../t3-implementation-orchestrator/references/sessions.md#observe-startup)):
    the child's first completion notice wakes you. Open the brief at the path
    its acknowledgement names and confirm that it recorded its role, writer
    binding, settings, role profile, workspace, the skill path and release it
@@ -69,12 +69,12 @@ in this thread; the human does not load skills in the new threads.
 
 | Child role | Role entrypoint (read by absolute path) | Settings |
 | --- | --- | --- |
-| Standalone orchestrator | `<plugin root>/skills/implementation-orchestrator/SKILL.md` | `coordination: standalone`; approved `execution: gated \| autopilot` |
-| Owner | `<plugin root>/skills/delivery-owner/SKILL.md` | carries each child's approved execution setting into its assignment |
-| Owner's orchestrator (launched by the owner) | `<plugin root>/skills/implementation-orchestrator/SKILL.md` | `coordination: owner-managed`; approved `execution` |
+| Standalone orchestrator | `<plugin root>/skills/t3-implementation-orchestrator/SKILL.md` | `coordination: standalone`; approved `execution: gated \| autopilot` |
+| Owner | `<plugin root>/skills/t3-delivery-owner/SKILL.md` | carries each child's approved execution setting into its assignment |
+| Owner's orchestrator (launched by the owner) | `<plugin root>/skills/t3-implementation-orchestrator/SKILL.md` | `coordination: owner-managed`; approved `execution` |
 
 `<plugin root>` is the absolute folder of the plugin release this thread runs,
-passed unchanged as the [release pin](../../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release).
+passed unchanged as the [release pin](../../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release).
 Without approved autopilot, select gated execution.
 
 ## Bounded coordination agreement
@@ -85,7 +85,7 @@ roles will rely on (launch, provider consent, messaging, the autopilot
 envelope, planner writes and their commits), so each counts only when
 confirmed by a typed human message, or by a question answer that passes the
 provenance test of
-[approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads);
+[approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads);
 if you cannot verify an answer's provenance, ask the human to confirm it with
 a typed message. Record each grant's receipt (thread id, item id, and the
 question's item id for a bare "yes") for the child prompt. The question names: the plan or roadmap; the
@@ -98,26 +98,26 @@ its notes path, the architecture reference) and its commits of them, which
 cover the planning commit in step 4 and later revisions; the message directions and purposes (for example
 orchestrator → planner for direction questions); provider consent for each
 provider that will receive repository content (role threads, implementers,
-verifiers under [verifier selection](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant),
+verifiers under [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant),
 and outside-view consultation); the
-[tracker mirror](../../implementation-orchestrator/references/shared-protocol.md#tracker-mirror)
+[tracker mirror](../../t3-implementation-orchestrator/references/shared-protocol.md#tracker-mirror)
 line (on by default when the repository names a tracker; "no mirror" opts
-out); a scheduled [backstop](../../implementation-orchestrator/references/sessions.md#backstop)
+out); a scheduled [backstop](../../t3-implementation-orchestrator/references/sessions.md#backstop)
 only when a role will run unattended for more than a day with no other thread
 watching (otherwise "no backstop" is the default and recommended answer);
 whether successor handoffs are automatic (the default: an overseer launches
 the successor without asking) or manual (it asks the human before each launch)
-([automatic handoffs](../../implementation-orchestrator/references/sessions.md#automatic-handoffs));
+([automatic handoffs](../../t3-implementation-orchestrator/references/sessions.md#automatic-handoffs));
 how many automatic compactions each orchestrator works through before its
 final cycle (`compactions: 2` by default, or 3; planners and owners have no
-limit); the weekly [quota pause](../../implementation-orchestrator/references/shared-protocol.md#quota-guard)
+limit); the weekly [quota pause](../../t3-implementation-orchestrator/references/shared-protocol.md#quota-guard)
 per provider (`quota: 95%` unless the human names another; it acts only where a
 quota reading exists, so record `quota=?` for a provider without one);
 and the assignment's end. State which execution grants carry forward and which
 actions still lack authority, and that an approval the human gives in any
 workflow thread counts once the acting thread has verified it at its source
 and recorded its receipt
-([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 Propose coverage for the remaining assignment and its verified successors
 rather than one generation at a time; keep narrower coverage if the human
 chooses it. Missing authority pauses only dependent actions.
@@ -130,7 +130,7 @@ the child sees nothing of this conversation except this text.
 ```text
 The human selected the delivery workflow and asked for this role: [original request, quoted].
 You are [canonical name, e.g. Orchestrator-auth-g1]. Read
-[plugin root]/skills/[implementation-orchestrator | delivery-owner]/SKILL.md now
+[plugin root]/skills/[t3-implementation-orchestrator | t3-delivery-owner]/SKILL.md now
 and follow it, with the startup references it names; the human will not load it for you.
 Release pin: [plugin version and absolute plugin root]; keep it until an explicit adoption changes it.
 Plan/goal/acceptance/rationale: [paths and committed revision].
@@ -163,7 +163,7 @@ Your overseer: [name + thread id].
 
 Every grant in the prompt travels as its receipt (thread id, item id). The
 child reads each receipt at its source and verifies it under
-[approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)
+[approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)
 before relying on it; the prompt cannot manufacture a grant, and a quotation in
 it is only a pointer. After
 acknowledgement the coordinator keeps the role directory and owns later

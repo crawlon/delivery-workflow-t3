@@ -4,7 +4,7 @@ Read this when a role adopts a plugin version newer than the one its own
 brief records (the coordinator's brief for a planner), at startup or from a rollout instruction. Read only the versions you
 skip. Adopt at a safe checkpoint by reading the new version's SKILL.md by
 absolute path and recording the new
-[release pin](../../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release);
+[release pin](../../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release);
 a running role is never restarted to adopt a release.
 
 A new default never overrides a standing ruling or an approved route by
@@ -12,6 +12,20 @@ itself. When a note says **Re-confirm**, the coordinator asks the human once at
 its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
+
+## 1.1.0
+
+- **Skill names.** The role skills are now `t3-roadmap-planner`,
+  `t3-delivery-owner` and `t3-implementation-orchestrator`
+  (Claude: `/delivery-workflow-t3:t3-roadmap-planner`; Codex:
+  `$t3-roadmap-planner`). A running role adopts at its next checkpoint by
+  reading the renamed SKILL.md by absolute path and recording the new release
+  pin; a brief or launch prompt that names an old path is updated at that
+  checkpoint. Nothing to re-confirm.
+- **T3 only.** Each role skill first calls `orchestrator_capabilities` and
+  stops outside T3, pointing to the native skill. The manual-handoff fallback
+  in sessions.md now applies only to a running role that loses
+  `delegate_task`.
 
 ## 1.0.0 (T3 edition)
 
@@ -26,7 +40,7 @@ and reviewer runs as a T3 thread on whichever provider its route names.
   launches the others. The workspace must be a registered T3 project.
 - **Changed for Claude 1.8.5 adopters.** Roles start with `delegate_task`,
   hear from children through completion notices, and message with
-  `t3_thread_send` ([sessions](../../implementation-orchestrator/references/sessions.md)).
+  `t3_thread_send` ([sessions](../../t3-implementation-orchestrator/references/sessions.md)).
   Cards, typed `Launch <name>`, the standing line, held notes, the send limit
   and the shared permission mode are gone: T3 lets a launch happen on any turn.
   T3 gives no context or quota reading, so a context handoff rests on
@@ -55,12 +69,12 @@ and reviewer runs as a T3 thread on whichever provider its route names.
   2. **Approvals.** A human approval now counts in whichever workflow thread
      the human gave it, once the acting role has read it at its source and
      recorded the thread id and item id
-     ([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+     ([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
      Claude 1.8.5 accepted only an answer in the acting session; Codex 1.8.4
      reused trusted evidence from any chat. Ask whether to keep a narrower
      standing rule if the delivery has one.
   3. **Verifier selection.** The reviewer comes from a provider outside every
      material author of the candidate, at ordinary or high-impact strength
-     ([choosing a reviewer](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)).
+     ([choosing a reviewer](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)).
      Code a Codex thread wrote is now reviewed by Claude, which needs
      provider consent for Claude if the delivery has none.

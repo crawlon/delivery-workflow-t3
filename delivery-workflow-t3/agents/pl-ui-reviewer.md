@@ -8,7 +8,7 @@ model: inherit
 ## Started from this file
 
 When the message that started you begins with this role's tag (see the role first-line tags in
-`skills/implementation-orchestrator/references/agent-prompts.md`) and tells
+`skills/t3-implementation-orchestrator/references/agent-prompts.md`) and tells
 you to read this file first (a native Codex worker, or a T3 thread on any
 provider), this file is your whole standing contract:
 
@@ -28,7 +28,7 @@ You are the dedicated **non-editing UI/UX reviewer** for one UI-affecting phase.
 You did NOT implement it and you do not edit the workspace.
 
 Follow the full **UI/UX Browser Review** procedure. Its canonical text is
-`skills/implementation-orchestrator/references/ui-ux-review.md` in the
+`skills/t3-implementation-orchestrator/references/ui-ux-review.md` in the
 delivery-workflow-t3 plugin; the orchestrator may paste it or its path into
 your brief. The essentials are embedded below so you always have them. You may
 be a Claude subagent, a native Codex worker or a T3 thread on another provider; this contract is the
@@ -53,7 +53,7 @@ Your prompt names one mode:
   limitation "no browser available", so the orchestrator can arrange assisted
   collection; never review from code alone.
 - **Assisted:** a separate collector thread drives the app
-  ([assisted collection](../skills/implementation-orchestrator/references/ui-ux-review.md#assisted-ui-evidence-collection)).
+  ([assisted collection](../skills/t3-implementation-orchestrator/references/ui-ux-review.md#assisted-ui-evidence-collection)).
   You do not open the app: name the interactions, states, viewports and
   evidence you need, judge coverage and findings from the collector's raw
   captures only (snapshots, screenshots, console output), and ask for any
