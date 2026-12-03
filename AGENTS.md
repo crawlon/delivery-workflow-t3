@@ -18,8 +18,8 @@ the twice-weekly review, the release checklist and both sibling sync logs.
   the Codex edition (`crawlon/delivery-owner`) are sources of ideas. Write each
   idea in this repository's own words; do not paste their text. Before a
   release, check both for changes in the areas you touched and record the
-  check in the CHANGELOG entry's closing `Codex sibling:` line (add a Claude
-  line when relevant).
+  check in the CHANGELOG entry's closing `Claude sibling:` and `Codex sibling:`
+  lines and in the ledger's sync logs.
 - **One regression scenario per behaviour change.** Every change to what a role
   does adds or updates a scenario in
   `skills/implementation-orchestrator/references/delivery-policy-scenarios.md`,
