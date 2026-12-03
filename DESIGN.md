@@ -1,0 +1,116 @@
+# delivery-workflow-t3: design decisions
+
+The T3 Code edition of the delivery workflow. One plugin that loads in Claude
+and Codex threads inside T3 Code and coordinates roles and workers on any
+provider T3 offers.
+
+Base text: Claude delivery-workflow 1.8.5 (`crawlon/claude-skills` at
+`7c81677`). Ideas from the Codex edition 1.8.4 (`crawlon/delivery-owner` at
+`d315af5`) are restated in this repository's own words, never copied.
+
+Every rule file must agree with this document. When a rule file and this
+document disagree, this document wins until the rule file is fixed.
+
+## Human decisions (2026-12-03)
+
+| # | Decision | Source |
+| --- | --- | --- |
+| H1 | Separate repository, `~/dev/delivery-workflow-t3`. | human |
+| H2 | Claude 1.8.5 is the base text; Codex ideas are restated, never copied. | human |
+| H3 | Verifier choice merges both editions: the reviewer comes from a provider other than the material author; strength follows the ordinary / high-impact split. | human |
+| H4 | A trusted human approval counts wherever the human gave it, once the acting role has verified it at its source. | human |
+
+Defaults chosen by the author where the human did not decide (each is
+reversible by one edit and listed so a review can challenge it):
+
+| # | Default | Why |
+| --- | --- | --- |
+| A1 | Context handoff: judgement plus compaction count; numeric thresholds only when a usage reading exists. An unchanged PREPARE cannot be deferred twice. Reassess after a compaction before a context-only handoff. | T3 exposes no context reading; both editions' safety rules survive. |
+| A2 | Backstop (scheduled check) only when a role runs unattended for more than a day with no other thread watching. | Claude evidence: backstops are rarely needed and cost turns. |
+| A3 | Planner hands off only on the human's yes. | The planner is the human's thread. |
+| A4 | Provider-domain work (work about a provider's own tooling) goes to that provider's strongest reviewer first. | Generalizes Claude's Fable-first rule. |
+| A5 | Tracker mirror on by default when the repository names a tracker (Claude rule); reconcile before repeating an uncertain tracker write (Codex idea). | Keeps colleagues informed; avoids duplicate writes. |
+| A6 | Quota guard kept as the human's rule, per provider, active only where a reading exists; otherwise `quota=?`. | No quota view in T3. |
+| A7 | Design-review amendments and the milestone chunk-review gate kept (Claude). | Measured savings; catches cross-phase defects. |
+| A8 | Role names `Planner-<key>-g<N>`, `Owner-<key>-g<N>`, `Orchestrator-<plan-key>-g<N>`. | Claude convention. |
+| A9 | Default role models: planner, owner, orchestrator on Claude Opus 5.5 / high; implementers by capability tier (Opus / Sonnet / Haiku); Codex service tier `default` (Standard) unless the human picks another. | Claude edition defaults; T3 lets the human change any row. |
+
+## T3 mechanics (the only harness this edition supports)
+
+| Need | T3 mechanism | Notes |
+| --- | --- | --- |
+| Start a role or worker | `delegate_task` (`mode: async`; `target.projectId`; `target.providerInstanceId`/`model`/`options` from `orchestrator_capabilities`; `isolation: shared` or `worktree`; `title` = canonical name; stable `clientRequestId`) | Retry an unknown outcome with the same `clientRequestId`, never a new one. |
+| Hear that a child ended a turn | Completion notice: T3 wakes the delegating thread. | Proven 2026-12-03. Never poll a delegate. |
+| Read a child's result | `task_status` after the notice, or `t3_thread_read` | Reading a result marks it delivered. |
+| Continue / message a thread | `t3_thread_send` (`mode: auto`) | Proven to resume a child with its context. Messages from agents show `createdBy: agent` and a `senderThreadId`. |
+| Name a thread | `title` at launch; `t3_thread_update` (`rename`) | |
+| Own thread id | `orchestrator_capabilities` → `parentThreadId` | The launcher also states the id in `CONTINUE`. |
+| Check a thread's model | `t3_thread_configure` (read) | Effort is not shown; the launch options are the evidence. |
+| Find threads | `t3_thread_list`, `t3_thread_read` | |
+| Stop a job | `task_cancel` (delegate), `t3_thread_interrupt` (top-level) | |
+| Ask the human | The asking thread's own question tool (Claude `AskUserQuestion`), or end the turn with a first-line question | Proven: a delegated child's question reaches the human in that child's thread. A parent sees it (notice, `t3_pending_request`) and never answers it. |
+| Backstop | `schedule_task` | Only per A2. |
+| Provider catalog | `orchestrator_capabilities` | Replaces `pl-doctor` and every CLI bridge. |
+| UI review | `preview_*` tools | Availability inside child threads must be checked at startup. |
+| Load a role skill | Read `<plugin root>/skills/<role>/SKILL.md` by absolute path | Works on every provider; doubles as the release pin. |
+
+Removed with the Claude desktop harness: `start_session`, side-session notes,
+cards, typed `Launch`, held notes, the send limit, `get_session`,
+`set_session_title`, `get_usage`, `wrap_up`, `propose_branch`, Monitor,
+`bin/pl-codex`, `pl-agy`, `pl-cursor`, `pl-opencode`, `pl-status`,
+`pl-doctor`, and the terminal-CLI fallback.
+
+Known gaps: no context or quota reading (A1, A6); no tool allow-list for a
+read-only worker (use `interactionMode: plan` where the provider honours it,
+the prompt prohibition, and the orchestrator's before/after `git status`
+check); tracker watch hooks exist only for Claude threads (others use
+checkpoint reads).
+
+## Verifier selection (H3)
+
+1. Record the material author of the candidate: the provider that wrote the
+   code (`anthropic`, `openai`, `other`, `human`, `mixed`, `unconfirmed`).
+2. Pick the reviewer's provider outside every material author:
+
+   | Author | Ordinary phase | High-impact phase, its repairs, design reviews |
+   | --- | --- | --- |
+   | Anthropic (Claude) | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
+   | OpenAI (Codex) | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
+   | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
+   | Mixed or unconfirmed | a provider outside every author if one exists; otherwise label `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
+
+3. Provider-domain work goes to that provider's strongest reviewer first (A4).
+4. A disputed finding: first ask the same verifier to clarify (same thread,
+   `t3_thread_send`); if still disputed, one bounded adjudication by a
+   different model, preferably a different provider.
+5. A human-approved cheaper confirmation (`Confirms: sol`) re-checks named
+   fixes only; it never alone clears a high-impact phase.
+6. Separate candidates may be reviewed in parallel; one candidate has one
+   reviewer at a time. No dual review.
+
+## Approvals (H4)
+
+A human approval counts when the acting role verifies it at its source: a
+message the human wrote (not `createdBy: agent`) in a workflow thread, read
+with `t3_thread_read`, that covers the exact action, scope and candidate. An
+agent's relay or quotation is a pointer to that source, never evidence by
+itself. Record the source thread id and item id beside the approval. When the
+source cannot be read or does not cover the candidate, ask again in the acting
+thread. Denials and platform refusals are never worked around through another
+thread.
+
+## Codex ideas restated in this edition
+
+Limited confirmations never clear high-impact work alone; reassess after a
+compaction before a context-only handoff; an unchanged PREPARE cannot defer
+twice; hard limits versus working boundaries; keep the human grant beside a
+platform refusal; message authority separate from delivery; parallel reviews
+of separate candidates; evidence excerpts for reviewers without repository
+access; review-packet size limits; consultant output block and reuse of the
+same consultant for follow-ups; repository-principle classes (requirement,
+approved exception, preference, future target); reconcile before repeating an
+uncertain tracker write; record existing evidence instead of planning
+redundant work; ask the same verifier to clarify before adjudication;
+assisted UI evidence collection (collector plus independent judge); the
+`unconfirmed` authorship label; a successor starts its own usage and
+compaction counts; adopted-release pin passed by every launcher.
