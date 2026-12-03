@@ -1,8 +1,8 @@
 {
-  "name": "delivery-workflow",
-  "description": "Planner-led delivery for Claude Code with three roles: a roadmap planner that owns the plan and starts execution, an optional delivery owner for interacting plans, and an implementation orchestrator that delegates coding to Claude subagents, verifies each phase once (Codex gpt-6.2-sol, or gpt-6.2-astra for high-impact work; Fable or Opus as fallback) with Fable chunk reviews at milestones, and gates commits in gated or autopilot mode. Adapts ideas from the Codex Delivery Workflow.",
-  "version": "1.8.5",
+  "name": "delivery-workflow-t3",
+  "description": "T3 Code edition of the delivery workflow — planner, optional owner and orchestrator as T3 threads on any provider; independent cross-provider verification.",
+  "version": "1.0.0",
   "author": {
-    "name": "jonas"
+    "name": "Jonas Velander"
   }
 }

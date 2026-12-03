@@ -17,7 +17,7 @@ A replaceable brief at the top:
 Target and canonical plan/roadmap revision:
 Accepted, open and uncertain criteria; evidence pointers:
 Last meaningful capability milestone; latest assessment, learning and rationale:
-Now: sessions (name + id + generation), running work, blocker:
+Now: threads (name + thread id + generation), running work, blocker:
 Next observable result/actor, prerequisites, evidence that would change direction:
 Pending gates; authority, exclusions and their sources; recovery route:
 Context (CTX line) and next outcome review:
@@ -32,15 +32,17 @@ append-only history. No-change observation needs no rewrite.
 Record once and update only affected fields:
 
 - Milestone and acceptance criteria; canonical plan paths and revisions.
-- Human authorization: allowed actions, modes, message directions and purposes,
-  session and worktree creation, handoffs, resource bounds, exclusions.
+- Human authorization, each with its source thread id and item id: allowed
+  actions, modes, message directions and purposes, thread and worktree
+  creation, handoffs, resource bounds, exclusions.
 - Planning writers and adopted revisions; planner binding.
 - For progressive roadmaps: the launch policy (human approval per new plan, or
   bounded delegated continuation) and each plan's authorization basis.
 - Maximum active plans (default two), shared-resource owners, the designated
   integration orchestrator and target.
-- A role directory: role, plan key, canonical name, session id, generation,
-  active/retired, predecessor/successor, claim evidence, launcher.
+- A role directory: role, plan key, canonical name, thread id, launch
+  `clientRequestId` and `taskId`, generation, active/retired,
+  predecessor/successor, claim evidence, launcher, release pin.
 
 One row per plan:
 
@@ -64,14 +66,14 @@ restrictions with their reason and source.
 
 ```text
 Assignment ID and revision:
-Owner and orchestrator: name + session id + generation:
-Human authorization references and exact boundaries:
+Owner and orchestrator: name + thread id + generation:
+Human authorization references (source thread id + item id) and exact boundaries:
 Milestone criterion served; next observable result and required evidence:
 Canonical plan path/revision and assigned phase range:
-Skill: delivery-workflow:implementation-orchestrator; coordination: owner-managed;
+Skill: <plugin root>/skills/implementation-orchestrator/SKILL.md at the release pin; coordination: owner-managed;
 execution: gated | autopilot (original mode authority); handoffs: automatic | manual; compactions: 2 | 3; quota: <pct> | off:
-Repository, exact worktree, branch and baseline HEAD:
-Allowed areas/resources, shared interfaces, exclusions:
+T3 project, isolation (shared | worktree), exact worktree, branch and baseline HEAD:
+Allowed areas/resources, shared interfaces, exclusions; hard limits and their sources:
 Security/privacy/compatibility invariants; mandatory restrictions and sources:
 Architecture reference, numbered invariant ids the slices touch, accepted exceptions:
 Delegated technical choices; reserved owner/human decisions; design pointer:
@@ -79,7 +81,7 @@ Planner binding and rationale pointers (if any):
 Dependencies and required revisions/commits/evidence:
 Acceptance checks and integration deliverable:
 Execution profile and capability assessment (or preflight to resolve):
-Role rows: model/effort, fallback, selection source, successor coverage; provider consent:
+Role rows: provider/model/effort (Codex service tier), fallback, selection source, successor coverage; provider consent per provider:
 Commit/continuation, tracker (and which role writes it), messaging and handoff authority:
 Repair/resource bounds and mandatory stops:
 Review policy: design review applicability, early integration check, owner outcome boundary:
@@ -115,9 +117,9 @@ CTX line:
 Pause: required event/decision, next actor, notification result, resume trigger:
 ```
 
-Ordinary GREEN checkpoints stay in the state file; the turn-end note carries a
-one-line status. The orchestrator signals the owner (first line of its turn-end
-note, or `SendMessage`) only for an agreed outcome checkpoint, an owner decision,
+Ordinary GREEN checkpoints stay in the state file; the turn's final message
+(the owner's completion notice) carries a one-line status. The orchestrator
+signals the owner (first line of that message, or `t3_thread_send`) only for an agreed outcome checkpoint, an owner decision,
 awareness of a pending human approval, a dependency delivery, a stop, a material
 human intervention, a handoff or completion.
 
@@ -127,7 +129,7 @@ human intervention, a handoff or completion.
 | --- | --- |
 | RUNNING | Orchestrator executes the next authorized action; no reply needed. |
 | WAITING_OWNER | Owner resolves the named question or performs a due outcome inspection, then sends a concrete continuation. |
-| WAITING_HUMAN | The executing session asks the human directly; the human's answer within scope releases it, with no owner receipt gate. |
+| WAITING_HUMAN | The executing thread asks the human directly; the human's answer within scope releases it, with no owner receipt gate. The owner never answers it for the human. |
 | WAITING_DEPENDENCY | The named producer delivers the revision/evidence to the recipient, which validates it and resumes. |
 | BLOCKED | The named recovery actor resolves a tool, ownership, authority or evidence failure. |
 
@@ -144,26 +146,42 @@ Ask only the actor whose decision or authority is actually missing.
 | --- | --- |
 | Technical choice, caller/test coverage or repair within delegated areas and agreed invariants, with unchanged interfaces, dependencies, order and risk bounds | Orchestrator, with applicable independent review; no owner round trip. |
 | Substantive plan or interface change, changed assignment boundaries, cross-plan dependencies or sequencing inside delegated bounds | Owner adopts; a bound planner writes the planning revision. No human approval merely for a plan revision. |
-| Reserved product choice, changed outcome/acceptance/compatibility obligation, crossed hard limit, new action authority | The executing session asks the human with the exact boundary and source. |
+| Reserved product choice, changed outcome/acceptance/compatibility obligation, crossed hard limit, new action authority | The executing thread asks the human with the exact boundary and source. |
 
 For example, repairing a type lookup to preserve the agreed access model stays
 with execution; changing who can access protected data goes to the owner or human.
-Existing explicit restrictions and exact-file caps stay hard until the human
-changes them. Before WAITING_HUMAN, name the reserved choice or unmet permission
-and its source; if it is only an owner working boundary, use WAITING_OWNER.
+
+Keep **hard limits** apart from **working boundaries**. A hard limit is one the
+human set (an explicit restriction, an exact file or path cap, an approved
+count): record its source, and treat it as fixed until the human changes it —
+never read a cap as an estimate, and never take the lack of a word like
+"exclusive" as permission to go past it. A working boundary is one the owner set
+to organise work (a sequencing choice, a suggested phase size, a default
+capacity); the owner may move it within its delegated bounds. When the same hard
+limit stops work more than once, propose to the human one concrete, bounded
+widening rather than asking case by case. Before WAITING_HUMAN, name the
+reserved choice or unmet permission and its source; if it is only an owner
+working boundary, use WAITING_OWNER.
 
 ## Route by who decides and who executes
 
 - Planning, sequencing, dependencies and drift go to the owner; owner
   coordination is not human approval.
-- Missing human approval is asked in the session that will execute the action:
+- Missing human approval is asked in the thread that will execute the action:
   orchestrators ask for their own commits, scope expansions and external
   transmissions; the owner asks for actions it owns (product decisions, roadmap
-  scope, session creation). Workers never solicit approval.
+  scope, thread creation). Workers never solicit approval.
 - Save each human request under one decision ID with the exact action,
   assignment revision, evidence and risks. Notify the owner for awareness when
   messaging works, then ask the human; a failed notification never delays the
-  question. Reuse applicable human authority wherever it was given.
+  question. Reuse applicable human authority wherever the human gave it, once the
+  acting role has read it at its source (a message the human wrote in a
+  workflow thread, read with `t3_thread_read`, covering the exact action, scope
+  and candidate) and recorded the source thread id and item id beside it. A
+  relay or quotation from another role is a pointer, never the approval; when
+  the source cannot be read or does not cover the candidate, ask again in the
+  acting thread
+  ([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 - Bind every request and response to a decision ID, assignment revision, phase
   and action. Late messages for an old revision or generation never authorize
   current work. If messages contradict, pause the affected action and reconcile.
@@ -172,9 +190,11 @@ and its source; if it is only an owner working boundary, use WAITING_OWNER.
 
 For a hard technical or cross-plan question the owner (for delivery decisions) or
 an orchestrator (within its assignment) commissions a bounded read-only
-consultation (one consultant per question, at most one escalation): a `pl-planner` subagent on `opus`/high, the same on `fable`/high
-for deep or long-lived questions, or `pl-codex plan --model gpt-6.2-astra --effort
-high` for an outside view when the profile allows Codex for planning. The
+consultation (one consultant per question, at most one escalation): a `pl-planner` worker on Claude Opus 5.5 / high, the same on Fable 5.2 / high
+for deep or long-lived questions, or, for an outside view, a read-only thread on
+a provider other than the asking role's (Codex `gpt-6.2-astra` / high for a
+Claude role) delegated with `delegate_task`, when provider consent covers
+planning. The
 implementation orchestrator's `shared-protocol.md` → Choosing a reviewer or
 consultant says which. Use it for
 consequential architecture or shared contracts, competing approaches at a new

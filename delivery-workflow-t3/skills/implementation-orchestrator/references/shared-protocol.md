@@ -5,7 +5,7 @@ setting selects the standalone ownership here or the
 [managed overlay](managed-execution.md); its execution setting selects gated or
 autopilot authority in [execution modes](execution-modes.md). The planner and the
 owner reuse only the sections they link to (context assessment, role profiles,
-provider consent, bounded research, current brief). Workflow selection reads the
+adopted skill release, provider consent, bounded research, current brief). Workflow selection reads the
 [workflow agreement](../../roadmap-planner/references/retained-planning.md).
 
 ## Role contract
@@ -67,8 +67,8 @@ continuation; its advice neither releases a gate nor resets a repair bound.
 ## Handover readiness
 
 Delivery must survive the loss of any session, harness or machine.
-**Handover-ready** means a capable agent in another harness (another Claude
-surface, Codex, Cursor, a cloud or remote session) with only a clone of the
+**Handover-ready** means a capable agent in another harness (another provider
+in T3, a provider's own app or CLI, a cloud or remote session) with only a clone of the
 pushed branch can find, without asking anyone: the fixed goal and remaining
 criteria, the adopted plan revision, the standing working rules, the
 architecture reference, what landed last, what comes next, and what is open or
@@ -92,7 +92,7 @@ Keep this cheap by keeping it in the documents the roles already write:
   without the local folder loses detail, never a decision. The entry names each
   local-only location, what it holds and how a successor obtains it.
 - **Tool-neutral durable text.** Durable documents name roles, files, commits
-  and commands, not session ids or harness-only tools. Session mechanics stay in
+  and commands, not thread ids or harness-only tools. Thread mechanics stay in
   briefs and packets. A rule that only one harness can follow says so and gives
   the plain-git equivalent.
 - **Committed and reachable.** Planning documents are committed when they
@@ -103,10 +103,11 @@ Keep this cheap by keeping it in the documents the roles already write:
 
 **Check at existing boundaries, not every step:** at each outcome checkpoint or
 direction review, before every handoff, and at plan completion or a halt. Run
-`pl-handover-check <entry> [plan] [architecture reference]` (read-only and
+`<plugin root>/bin/pl-handover-check <entry> [plan] [architecture reference]`
+by absolute path (read-only and
 offline; it reports unpushed commits, uncommitted or untracked durable
 documents, links to files outside git, a missing Standing delivery practice,
-and local-only paths and session ids to account for). Fix gaps within your own
+and local-only paths and thread ids to account for). Fix gaps within your own
 authority, send planning-document gaps to the planner, and record
 `Handover: ready | gaps <list> @<sha>` in your brief. A gap never holds a
 commit or a phase: fix it at the next quiet point and keep it visible until
@@ -176,9 +177,11 @@ coordination contract.
 
 Before implementation relies on a novel shared contract, an irreversible
 migration or a similarly consequential design, obtain **one independent
-read-only review of the design** through the approved verifier route
-(`verifier.high_impact`, Astra by default; Claude-domain designs go to Fable
-first, see Choosing a reviewer or consultant; `delegated-jobs.md`) with the Design Review prompt in `agent-prompts.md`. Record
+read-only review of the design** at high-impact strength from a provider
+outside the design's authors (Astra for a Claude-written design, Fable for a
+Codex-written one; provider-domain designs go to that provider's strongest
+reviewer first; see Choosing a reviewer or consultant and `delegated-jobs.md`)
+with the Design Review prompt in `agent-prompts.md`. Record
 the triggering risk, the precise question, the design revision, dependent work
 and required checks. The reviewer must not have authored the design; a planner
 reviewing its own plan is strategic feedback, not this review. Reuse an
@@ -191,8 +194,8 @@ the changed part. Every other blocker with a named fix becomes a design
 amendment, recorded in the phase brief file with the design-review verdict
 path: one of the first items of the implementation step, listed in both the
 implementation and the phase review prompt, so the phase review checks it. A
-Fable-then-Astra review of a high-impact Claude-domain design is one round:
-Astra reads the design with Fable's amendments. A design PASS grants no action
+two-reviewer review of a high-impact provider-domain design is one round: the
+outside reviewer reads the design with the first reviewer's amendments. A design PASS grants no action
 authority and does not replace phase verification. If a triggering risk appears
 later, apply the gate before further dependent work.
 
@@ -228,81 +231,90 @@ instead (see `managed-execution.md`).
 
 One assessment for planners, owners and orchestrators. Check before substantial
 work, after large evidence or repair cycles, at phase and owned-job completion,
-and at the next safe checkpoint after Claude Code compacts the conversation.
+and at the next safe checkpoint after the provider compacts the conversation.
 Replace one line in the role's current brief only when evidence, decision or the
 named boundary changes; keep it within 60 words:
 
 ```text
-CTX <CONTINUE|PREPARE_HANDOFF|HANDOFF_DUE> @<checkpoint> | usage=<pct>%/<compact-at>% <tokens>k|? | compact=<count>/<N> (<source>)|?@<last> | brief=<ok|recovered|gap> | load=<ordinary|raised:reason> | basis=<evidence> | next=<action/safe boundary>
+CTX <CONTINUE|PREPARE_HANDOFF|HANDOFF_DUE> @<checkpoint> | usage=<pct>%/<compact-at>% <tokens>k|? | compact=<count>/<N> (<source>)|?@<last> | quota=<pct>%|? | brief=<ok|recovered|gap> | load=<ordinary|raised:reason> | basis=<evidence> | next=<action/safe boundary>
 ```
+
+T3 gives a role no reading of its own context or quota. So the assessment is a
+judgement from the compaction count, the brief and the load, and numbers are
+used only when a real reading exists.
 
 ### Measure usage
 
-Call `get_usage` with session `"self"` at every check. When it is deferred,
-load it first with ToolSearch `select:mcp__ccd_session_mgmt__get_usage`.
-Record `context.percentUsed`, `context.autoCompactsAtPercent` and
-`context.tokensUsed` (the result also gives `context.contextWindow`), e.g. `usage=62%/92% 248k`. Write `?` only when the tool
-is missing or reports `unavailable` (terminal CLI: use `/context` output the
-human shares); never estimate from feel. The `plan` windows in the same result
-are account quota, a different measure: they never trigger a context handoff
-(the weekly windows drive the [quota guard](#quota-guard)), though a nearly
-spent 5-hour window is worth naming in a stop. An overseer may read a
-live child's usage with `get_usage <child id>` instead of asking it.
+Write `usage=?` unless a reading exists. A reading is a figure the provider
+itself shows for this thread (for example its own context display, or one the
+human copies from the T3 window), with its source in `basis=`. Never estimate
+from feel or from transcript length. A reading is for this thread only: an
+overseer cannot read a child's usage and does not ask for it; the child's CTX
+line in its brief is the record.
 
-Context windows differ between sessions (some 400k, some 1M), so thresholds use
-tokens and percent together, whichever is reached first (for orchestrators, in
-the final [compaction cycle](#compaction-cycles-orchestrators)). "Percent" always means
+When a reading exists, thresholds use tokens and percent together, whichever is
+reached first (for orchestrators, in the final
+[compaction cycle](#compaction-cycles-orchestrators)). "Percent" always means
 the share of the auto-compact point: `percentUsed / autoCompactsAtPercent`, not
 `percentUsed` alone. Worked examples: a 400k window compacting at 92% (368k)
 prepares at about 221k and is due at about 276k; a 1M window prepares at 250k
 and is due at 300k. Per-turn cost grows with tokens used, not with the window.
-Running each cycle up to the compaction point makes the calls between about
-276k and 368k dearer, but a compaction is far cheaper than a new session's
-startup, so cycles cost about the same overall; a compaction point above about
-400k is not worth reaching (see below).
+A compaction is far cheaper than a new thread's startup, so a compaction point
+above about 400k is not worth reaching (see below).
 
 ### Quota guard
 
 The weekly account quota is usually the binding limit, and humans have written
 pause rules for it by hand. The agreement records `quota: <pause %>` (95%
-unless the human sets another; `quota: off` disables the guard). At each
-context check every role reads `plan.windows` from the same `get_usage` result
-and takes the highest `percentUsed` among the weekly windows that apply to it
-(`Weekly · all models` and its own model's weekly window) with that window's
-`resetsAt`. When `plan.status` is not `ok` (API key, gateway, terminal CLI),
-write `quota=?`; the guard is off.
+unless the human sets another; `quota: off` disables the guard). The guard is
+per provider: each role applies it to the quota of the provider its thread
+runs on, and the coordinator applies it to a provider before launching work on
+it.
+
+The guard is active only where a quota reading exists: a figure the provider
+or the human gives for that account, with its reset time. Otherwise write
+`quota=?`; the guard is off for that provider, and the role says so once in its
+startup report. With a reading:
+
 - From 5 points below the pause: start no long new step that cannot finish
   before the pause, and keep the brief, packet and
   [handover check](#handover-readiness) current so the pause needs no extra
   work.
 - At the pause: stop at the next checkpoint (phase committed or work
-  preserved, jobs settled), launch nothing, and end with one line:
-  `BLOCKED: quota <pct>% weekly, resets <time>; handover ready @<sha>`.
+  preserved, jobs settled), launch nothing on that provider, and end with one
+  line: `BLOCKED: quota <provider> <pct>% weekly, resets <time>; handover ready @<sha>`.
   The planner reports it to the human. Resume when the human writes after the
   reset or raises the pause; promise no timed wakeup.
-- Each phase's `Cost:` line adds `quota=+<n>%`: weekly points used during the
-  phase, by all sessions.
+- Each phase's `Cost:` line adds `quota=+<n>%` for each provider with a
+  reading: weekly points used during the phase, by all threads.
 
 ### Compaction cycles (orchestrators)
 
-Claude Code compacts automatically at the auto-compact point; a role cannot
-trigger or prevent it. A compaction resets context about as well as a handoff
-(after it, sessions measured 82–94k tokens, against 120–150k for a fresh
-successor after startup) and costs no new session, claim or launch. So for an
-orchestrator, compaction is the normal reset and a handoff is the exception. After a compaction with a subagent job in flight, apply the
-[lost-notice check](delegated-jobs.md#terminal-lifecycle).
+The provider compacts a thread automatically near its context limit; a role
+cannot trigger or prevent it. In Claude measurements a compaction reset context
+about as well as a handoff (after it, sessions measured 82–94k tokens, against
+120–150k for a fresh successor after startup) and costs no new thread, claim or
+launch. So for an orchestrator, compaction is the normal reset and a handoff is
+the exception.
 
 The brief records `compactions: <N>`, the number of compactions allowed before
-the final cycle: 2 by default, 3 if the human chooses. The session's work splits
+the final cycle: 2 by default, 3 if the human chooses. The thread's work splits
 into cycles, each ending at a compaction:
 
 | Cycle | Rule |
 | --- | --- |
-| before compaction N (compactions observed < N) | `CONTINUE` regardless of tokens. Work until the automatic compaction. |
-| final cycle (compactions observed = N) | The handoff thresholds below apply, so the session hands off before compaction N+1. |
+| before compaction N (compactions observed < N) | `CONTINUE` regardless of size. Work until the automatic compaction. |
+| final cycle (compactions observed = N) | The handoff rules below apply, so the thread hands off before compaction N+1. |
 | compactions observed > N (one long step crossed the final limit) | `HANDOFF_DUE` at the next settled-jobs boundary. |
 
-Final-cycle thresholds:
+**Final cycle without a reading** (the usual case): judge from the brief and the
+load. Record `PREPARE_HANDOFF` at the start of the final cycle, finish the
+current phase, and hand off at its boundary (after its commit or commit gate);
+hand off earlier, before the next evidence-heavy step (verification,
+integration run, repair cycle), when the load is raised or the brief needed a
+reread to stay accurate.
+
+**Final cycle with a reading:**
 
 | Usage | State | Action |
 | --- | --- | --- |
@@ -310,24 +322,31 @@ Final-cycle thresholds:
 | 250k or more, or 60% or more | `PREPARE_HANDOFF` | Make the brief current now. Finish the current phase, then hand off at its boundary (after its commit or commit gate). Hand off earlier only if the rest of the phase would cross the limit below. Never start the next phase first. |
 | 300k or more, or 75% or more of the auto-compact point | `HANDOFF_DUE` | Start no new substantial work. Settle owned handles and hand off at the nearest safe boundary. |
 
-In `PREPARE_HANDOFF`, before each evidence-heavy step of the current phase
-(verification, integration run, repair cycle), estimate its cost from the last
-similar step (with no comparable step, assume 40k for a verification or repair
-cycle) and go on only if usage will stay under the limit (300k and 75%).
-Otherwise hand off before it. If usage reaches `HANDOFF_DUE` mid-phase anyway,
-hand off at the next settled-jobs boundary; do not finish the phase.
+In `PREPARE_HANDOFF` with a reading, before each evidence-heavy step of the
+current phase, estimate its cost from the last similar step (with no comparable
+step, assume 40k for a verification or repair cycle) and go on only if usage
+will stay under the limit (300k and 75%). Otherwise hand off before it. If
+usage reaches `HANDOFF_DUE` mid-phase anyway, hand off at the next
+settled-jobs boundary; do not finish the phase.
+
+**No second deferral.** A `PREPARE_HANDOFF` names the boundary where the
+handoff happens. At that boundary, if nothing in the assessment changed (same
+evidence, same load, no compaction), hand off: an unchanged `PREPARE_HANDOFF`
+cannot be deferred to a later boundary twice.
+
+**Reassess after a compaction.** When a compaction happens after a handoff
+decision made for context alone, reassess before asking for the launch,
+recording relinquishment or launching: the compaction may have reset the
+reason. The cycle table still applies, so a count above N stays `HANDOFF_DUE`.
 
 In any cycle, `HANDOFF_DUE` also applies when brief reconciliation after a
 compaction finds a gap one reread cannot close.
 
-**Large compaction points.** When the auto-compact point is above about 400k
-tokens (a session without the human's 400k `autoCompactWindow` setting), calls
-near it cost too much, so treat every cycle as the final cycle.
+**Large compaction points.** When a reading shows the auto-compact point above
+about 400k tokens, calls near it cost too much, so treat every cycle as the
+final cycle.
 
-When usage is `?`, count compactions instead: in the final cycle, hand off
-before the next evidence-heavy step. An unknown compaction count (`?` or
-`>=N`), or unknown usage with an unknown compaction point, means the final
-cycle.
+An unknown compaction count (`?` or `>=N`) means the final cycle.
 
 ### Compaction
 
@@ -336,30 +355,32 @@ A compaction is harmful only when it loses state, so:
 - **Compaction-safe brief.** Before every evidence-heavy step (verification,
   repair, integration run, commit gate), the brief already holds the gates,
   approvals with their sources, repair counts and the next action. Record each
-  handle (agent id, Codex run directory) right after launching it, before
-  waiting. Write each subagent verdict or finding block to the evidence folder
+  handle (`taskId`, child thread id, or subagent id) right after launching it,
+  before waiting. Write each verdict or finding block to the evidence folder
   as soon as it arrives, before any other step. A compaction at any moment then
   loses nothing that matters. This is the main safeguard now that roles run up
   to the compaction point.
-- **After each compaction:** reread the brief, the role's SKILL.md and the
-  reference sections the next step needs (the [lean startup](context-rollover.md)
-  rule applies), reconcile once (reread the decisive source for a gap, not the
+- **After each compaction:** reread the brief, the role's SKILL.md at its pinned
+  path ([adopted skill release](#adopted-skill-release)) and the reference
+  sections the next step needs (the [lean startup](context-rollover.md) rule
+  applies), reconcile once (reread the decisive source for a gap, not the
   whole history), recount compactions (below) into the CTX line, and continue.
-  - Running jobs keep running: pick them up from the handles in the brief and
-    never start duplicates. Read verdicts and findings from their files, never
-    from the compaction summary.
+  - Running jobs keep running: their completion notices still arrive. Pick them
+    up from the handles in the brief and never start duplicates. Read verdicts
+    and findings from their files, never from the compaction summary.
   - A pending commit gate or decision is presented again from the brief. An
     approval that is not in the brief with its source counts as not given: ask
     again. Before a commit that follows a compaction, rerun `git status` and the
     diff inspection.
   - If the brief records your relinquishment, do no further work: report the
     pending launch only.
-- **Count** compactions from the transcript, never from memory: the compaction
-  summary names your transcript file, and
-  `grep -c '"subtype":"compact_boundary"' <that file>` is the verified total.
-  Write it into the CTX `compact=` field and the brief after each compaction.
-  Without the file, use `>=N since <checkpoint>` from the summaries you have
-  seen, else `?` — never an assumed zero. Keep each session's count separate.
+- **Count** a compaction only where the provider's own context shows one (a
+  compaction summary or notice at the head of your context). Add one to the
+  brief's count for each you see, and write it into the CTX `compact=` field
+  with its source. When you cannot tell whether earlier compactions happened,
+  use `>=N since <checkpoint>` from the ones you have seen, else `?` — never an
+  assumed zero. Each thread keeps its own count: a successor starts at 0 and
+  never inherits the source's counts or usage.
 
 ### Planner and owner
 
@@ -368,14 +389,14 @@ reset with no limit: they have no `compactions: N` and no final cycle. They
 keep a compaction-safe brief and reconcile it once after each compaction; the
 planner keeps its CTX line (with `compact=<count>`, no limit) and the human's
 `handoffs: automatic` words in its notes. A handoff becomes due only when that
-reconciliation finds a gap one reread cannot close, or, when auto-compact is
-off, unknown or above about 400k, at 300k tokens or 75% of the window,
-whichever comes first. With
-usage `?`, only the reread-gap trigger applies.
+reconciliation finds a gap one reread cannot close, or, when a reading shows
+auto-compact off or above about 400k, at 300k tokens or 75% of the window,
+whichever comes first. With usage `?`, only the reread-gap trigger applies. The
+no-second-deferral and reassess-after-compaction rules above apply to them too.
 
 - **Owner:** hands off at the next settled-jobs boundary (no decision
   half-made, jobs settled).
-- **Planner** (the human's own session): never hands itself off on its own
+- **Planner** (the human's own thread): never hands itself off on its own
   judgment. At the owner's points it tells the human once, in its turn's report,
   that a handoff is advisable and why, and hands off only on the human's yes.
 
@@ -394,9 +415,9 @@ usage `?`, only the reread-gap trigger applies.
 
 States, as the table applies them:
 
-- **CONTINUE:** usage is under the thresholds, or the session is before its
-  final cycle, and the brief is accurate. This
-  is context readiness, not execution permission.
+- **CONTINUE:** the thread is before its final cycle, or usage is under the
+  thresholds, and the brief is accurate. This is context readiness, not
+  execution permission.
 - **PREPARE_HANDOFF:** refresh the brief now and finish the current phase; its
   boundary is the handoff point.
 - **HANDOFF_DUE:** settle owned handles and perform the authorized exclusive
@@ -404,7 +425,7 @@ States, as the table applies them:
   permission remains its own blocker; transferring does not resolve it.
 
 Pressure never makes a handle terminal: keep supervising the same worker,
-verifier or Codex run to completion — no abandonment, duplicates or competing
+verifier or child to completion — no abandonment, duplicates or competing
 successor. No routine transcript scans, extra agents, polling or separate ledger
 for this check. If no approved work remains, report completion instead of
 launching an idle successor.
@@ -413,97 +434,135 @@ launching an idle successor.
 
 Use the existing phase approval or autopilot envelope to name targets, allowed
 actions, risks, incidental effects, repair/retry bounds and exclusions. Reuse
-explicit authority from the session: ordinary steps, approved verifier use and
+explicit authority from the thread: ordinary steps, approved verifier use and
 repairs within that boundary need no repeated approval. The gated commit
 approval and the autopilot envelope remain distinct. New authority, material
 scope/risk changes or unexpected partial writes require preservation and the
-appropriate stop. Claude Code permission prompts and sensitive-action gates
-still apply; never ask another session to perform an action this session was
+appropriate stop. T3 and provider permission prompts and sensitive-action gates
+still apply; never ask another thread to perform an action this thread was
 denied.
+
+**Platform refusals.** When T3 or a provider refuses an action the human
+authorized, keep the human's grant and its scope beside the refusal in the
+same authority entry of the brief: the exact action, the refusal text, the
+route, and the recovery it needs. Human authority and platform acceptance are
+separate facts; neither replaces the other. A later request to the human names
+only the missing scope or the refusal and its recovery, not the whole grant
+again. Never work around a refusal through another thread or route. When the
+recovery succeeds, update the entry and keep the earlier evidence link.
 
 ## External provider consent
 
-Sending code, diffs or plans to an external provider (Codex/OpenAI, Cursor,
-OpenCode) shares that content outside Anthropic. Before the first such call,
-confirm that the human approved that provider, content and purpose — approval of
-a profile that names the provider for a role covers that role's calls. Reuse
-valid coverage for planning, review and repair rounds; ask only for missing or
-expanded scope. Exclude secrets, credentials, `.env` files and unrelated private
-data from prompts and delegated file access. Record the consent source, covered
-provider/content/purpose and exclusions in the current brief and carry the
-reference through handoffs. A wrapper-specific consent does not cover a
-different provider or surface.
+Sending code, diffs or plans to a provider other than the one the role thread
+runs on (for example from a Claude thread to Codex/OpenAI, or from a Codex
+thread to Claude/Anthropic) shares that content with that provider. Before the
+first such call, confirm that the human approved that provider, content and
+purpose — approval of a profile that names the provider for a role covers that
+role's calls. Reuse valid coverage for planning, review and repair rounds; ask
+only for missing or expanded scope. Exclude secrets, credentials, `.env` files
+and unrelated private data from prompts, excerpts and delegated file access.
+Record the consent source, covered provider/content/purpose and exclusions in
+the current brief and carry the reference through handoffs. Consent for one
+provider does not cover another.
 
-## Backends and roles
+## Routes and roles
 
 A **role** is one of: `orchestrator`, `planner`, `implementer`, `ui_reviewer`,
-`verifier`, `researcher`. A **backend** is where its model runs:
+`verifier`, `researcher`. A **route** is how its model runs: a native subagent
+of the role thread's own provider (Claude: the Agent tool with
+`subagent_type: "delivery-workflow-t3:pl-<role>"`, or the built-in `Explore` agent
+for research; Codex: its own subagent tool), or a T3 `delegate_task` child on
+any provider `orchestrator_capabilities` lists. See [routes](backends.md) for
+when to use which and for the read-only guards.
 
-- `claude-subagent` — a fresh Agent-tool call with `subagent_type:
-  "delivery-workflow:pl-<role>"` (or the built-in `Explore` agent for research),
-  a `model` (`opus` = Opus 5.5, `sonnet` = Sonnet 5.5, `haiku` = Haiku 5.5,
-  `fable` = Claude Fable, currently 5.2) and optional `effort`.
-- `codex` — `pl-codex` (on PATH from the plugin's `bin/`). The primary verifier
-  runs here; `pl-status` reports whether a run is alive.
-- `cursor`, `opencode` — optional wrappers for custom profiles.
+The mapping is a **profile** JSON in the plugin's `profiles/` folder (beside
+`skills/`, found from the SKILL.md path you read). See `profiles/README.md` for
+the schema. Restate the resolved mapping at startup, resolved against
+`orchestrator_capabilities`, and never change it silently.
 
-The mapping is a **profile** JSON in the plugin's `profiles/` folder
-(`pl-doctor` prints the path). See `backends.md` for transport and harness rules
-and `profiles/README.md` for the schema. Restate the resolved mapping at startup
-and never change it silently. Run `pl-doctor` when the profile names an external
-backend.
-
-The invoking surface qualifies as orchestrator only when it can inspect the
-workspace/diff, run checks, supervise delegated jobs and enforce git gates. A
-Claude Code session with Read/Bash/Agent tools qualifies.
+The invoking thread qualifies as orchestrator only when it can inspect the
+workspace/diff, run checks, start and supervise delegated jobs and enforce git
+gates. A T3 thread on any provider with shell, file and T3 tools qualifies.
 
 ## Role profiles
 
 The workflow's single model/effort specification. Explicit human selections
 override these defaults when capability permits.
 
-| Role | Proposed model / effort | Where it runs |
-| --- | --- | --- |
-| Retained roadmap planner | Opus 5.5 / high | The human's planning session |
-| Delivery owner | Opus 5.5 / high | Own session, started by the planner |
-| Orchestrator (standalone or managed) | Opus 5.5 / high, or the existing approved session model | Own session, or the invoking session |
-| Bounded researcher | built-in `Explore` agent on `sonnet` | Subagent of the commissioning role |
-| Planning editor | `pl-implementer` on `sonnet` for settled edits; `opus` for consequential wording | Subagent of the planner, exclusive custody of named sections |
-| Implementation worker | by assessed tier: `opus`/high, `sonnet`, `haiku` | `pl-implementer` subagent |
-| Bounded technical consultant | `pl-planner` on `opus`/high; `fable`/high for deep questions; Codex `gpt-6.2-astra`/high for an outside view (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) | Subagent / `pl-codex plan` |
-| UI/UX reviewer | `pl-ui-reviewer` on `sonnet` | Subagent with Browser-pane tools |
-| Independent verifier | one review per phase from the profile's verifier chain (default Codex `gpt-6.2-sol`/high, or `gpt-6.2-astra`/high for high-impact phases, their repairs and design reviews → fresh `pl-verifier`: Fable/high for strong-tier or high-impact phases, else Opus 5.5/high) | `pl-codex ask` / `pl-verifier` |
-| Chunk reviewer | `pl-verifier` on Fable/high (`verifier.chunk_review`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | `pl-verifier` |
+| Role | Provider | Model | Effort | Codex service tier | Where it runs |
+| --- | --- | --- | --- | --- | --- |
+| Retained roadmap planner | Claude | Opus 5.5 | high | — | The human's planning thread |
+| Delivery owner | Claude | Opus 5.5 | high | — | Own thread, delegated by the planner |
+| Orchestrator (standalone or managed) | Claude | Opus 5.5, or the existing approved thread model | high | — | Own thread, or the invoking thread |
+| Bounded researcher | Claude | Sonnet 5.5 (`Explore`) | default | — | Subagent of the commissioning role |
+| Planning editor | Claude | Sonnet 5.5 for settled edits; Opus 5.5 for consequential wording | default / high | — | `pl-implementer` route of the planner, exclusive custody of named sections |
+| Implementation worker | by assessed tier | Opus 5.5 / Sonnet 5.5 / Haiku 5.5 | high / default / default | `default` when Codex | `pl-implementer` route |
+| Bounded technical consultant | Claude; Codex for an outside view | Opus 5.5; Fable 5.2 for deep questions; `gpt-6.2-astra` for an outside view | high | `default` | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
+| UI/UX reviewer | Claude | Sonnet 5.5 | default | — | `pl-ui-reviewer` route with T3 `preview_*` tools |
+| Independent verifier | outside every material author | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high | `default` | `pl-verifier` route, usually a delegated child |
+| Chunk reviewer | outside the range's material authors | Codex `gpt-6.2-astra` for a Claude-authored range; Fable 5.2 otherwise (`verifier.chunk_review`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | high | `default` when Codex | `pl-verifier` route |
+
+"Default" effort means the route passes none. Codex rows pass
+`serviceTier: "default"` (Standard) unless the human picked another tier.
 
 Keep one compact row per selected role in the current brief:
-`role | model | effort | permitted fallback or none | selection source | successor coverage`.
+`role | provider instance | model | effort | service tier | permitted fallback or none | selection source | successor coverage`.
 Present missing selections together at startup. Approval of an explicit profile
 covers same-role successors; a suggested default alone is not a human selection.
 Do not migrate a running assignment because these defaults change.
 
-**Launching a session for a role:** `start_session` accepts a `model` and
-`effort` at or below the launcher's own, so a role can only be started on the
-launcher's model or a cheaper one. Pass the approved pair explicitly. If the
-approved model is above the launcher's, use a permitted fallback or ask the human.
+**Launching a thread for a role:** pass the approved provider instance, model
+and options explicitly to `delegate_task`
+([launch a role session](sessions.md#launch-a-role-session)), using only values
+`orchestrator_capabilities` lists. A launcher may start a role on any listed
+model, including a stronger one than its own. If the approved model is not
+listed, use a permitted fallback or ask the human.
 
-**Runtime check:** on startup or adoption, compare the session's actual model and
-effort with the selected pair before role writes or an exclusive claim. Evidence
-is `get_session` on the session (`"self"` for your own) — never prompt text,
-title or skill readback. For Codex calls, the run directory's `status` file
-records the requested model and effort; Codex's JSON stream does not report the
-model that served the call, so record Codex routes as requested, not verified. Record a
+**Runtime check:** on startup or adoption, compare the thread's actual model with
+the selected row before role writes or an exclusive claim. Evidence is
+`t3_thread_configure` (read) on the thread — never prompt text, title or skill
+readback. Effort and service tier are not shown there; the launch options the
+launcher recorded are the evidence, so record them as requested. Record a
 mismatch and resolve it with the human; do not claim verified adoption or start
-a competing session to repair it.
+a competing thread to repair it.
+
+## Adopted skill release
+
+Every role runs one exact release of this plugin, so a cohort never mixes rule
+versions by accident.
+
+- **Record at startup.** Each role records in its brief the absolute path of the
+  SKILL.md it read and the plugin version beside it (`version` in the plugin
+  root's `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json`), for example
+  `Release: /…/delivery-workflow-t3/skills/implementation-orchestrator/SKILL.md @1.0.0`.
+  Relative references resolve from that same plugin root.
+- **Pass it on.** Every launcher (of a role, a successor or a worker that reads
+  a role text) names the absolute path and version in the child's prompt. The
+  child reads that file, checks the version, and records the pin before it
+  claims or acts. If the path is unreadable or the version differs, it stops
+  and reports; it does not pick up another copy.
+- **Change only by adoption.** Only an explicit adoption the human approved
+  changes the pin: the human names the new version (or approves a rollout
+  instruction that names it). A newer copy on disk, a plugin update or an
+  agent's suggestion is not adoption.
+- **On adoption,** at a safe checkpoint, read the
+  [migration notes](../../roadmap-planner/references/migration.md) for each
+  skipped version and apply them (their Re-confirm items included), read the
+  new SKILL.md by absolute path, and record the new pin with the approval's
+  source. A running role is never restarted only to adopt a release; its
+  successor starts on the pin the launcher passes.
 
 ## Bounded research
 
 Each role directly delegates research supporting its own responsibility — no
-other role relays it. Use a fresh read-only `Explore` agent (or `pl-planner` for
-analysis that needs judgment) for source discovery, documentation comparison,
+other role relays it. Use a fresh read-only research route (Claude: the
+`Explore` agent; otherwise a `delegate_task` child with `role: "research"`; a
+`pl-planner` route for analysis that needs judgment) for source discovery, documentation comparison,
 repository mapping or planning drafts when the question, evidence access and
 expected result are bounded. Supply the question, source scope, constraints and
 completion condition; require source pointers, findings and uncertainties. Small
-lookups stay local. The researcher gathers evidence; the commissioning role
+lookups stay local. A research child on another provider is covered by
+[provider consent](#external-provider-consent). The researcher gathers evidence; the commissioning role
 checks decisive sources and owns the judgment. Escalate high-stakes or
 conflicting interpretation to a stronger route before dependent action. Do not
 repeat an unproductive research loop.
@@ -579,7 +638,7 @@ unless the human says yes.
   - With a tracker watch hook in the repository's Claude settings
     (`.claude/settings*.json`), `watch: hook`: the hook delivers new comments
     and state changes after tool calls, and nobody reads on a schedule. A hook
-    watches only issues its session has named in a tracker command and reports
+    watches only issues its thread has named in a tracker command and reports
     only comments newer than that, so the planner lists the comments on each
     mirrored issue once with that command (Linear: `linear issue comment list <id>`):
     after it creates the issues, and at each successor startup.
@@ -612,12 +671,17 @@ shipped `default` profile:
 
 | Assessed tier | Route |
 |---|---|
-| strong (COMPLEX, or any auth/migration/concurrency/production-data risk) | `pl-implementer` on `opus`, effort `high` |
-| routine | `pl-implementer` on `sonnet` |
-| basic (TINY, or a DETAILED low-risk plan) | `pl-implementer` on `haiku` |
+| strong (COMPLEX, or any auth/migration/concurrency/production-data risk) | `pl-implementer` on Claude Opus 5.5, effort `high` |
+| routine | `pl-implementer` on Claude Sonnet 5.5 |
+| basic (TINY, or a DETAILED low-risk plan) | `pl-implementer` on Claude Haiku 5.5 |
 
+A profile may name another provider for a tier (for example a Codex model with
+`serviceTier: "default"`); that route is a delegated child
+([routes](backends.md)), and the implementer's provider becomes the phase's
+material author for the [reviewer choice](#choosing-a-reviewer-or-consultant).
 If a route is unavailable, use the profile's `fallback`, which must meet the
-phase's required capability — move up a tier, never down. Do not call a model to
+phase's required capability — move up a tier, never down — and record the
+reason. Do not call a model to
 choose the route. Retain the same phase brief and acceptance criteria on
 fallback. If no edit-capable implementer is available, stop; never collapse
 implementation into the orchestrator.
@@ -635,8 +699,8 @@ question may still use a bounded `pl-planner` consultation below.
 **Without a retained planner:** delegate one bounded read-only planning job when
 unresolved implementation decisions or risks require substantive exploration,
 or when the capability assessment requires added plan detail — not for a new
-phase, bookkeeping or the drift checkpoint. Default route: a `pl-planner`
-subagent on `opus`/high (`fable`/high for the deep cases in
+phase, bookkeeping or the drift checkpoint. Default route: `pl-planner` on
+Claude Opus 5.5 / high (Fable 5.2 / high for the deep cases in
 [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) with the Planning prompt in `agent-prompts.md`, under
 ponytail-plan. The planner must not edit, mutate the tracker or decide product
 questions. Delegate substantive plan edits to a worker. If every planner route is
@@ -651,145 +715,169 @@ strength:
 
 | Route | What it brings | Cost to watch |
 | --- | --- | --- |
-| Codex `gpt-6.2-sol` / high (`pl-codex`) | The standard reviewer for ordinary phases. A different provider from the Claude implementer and orchestrator. In replays of 10 past reviews it found the same real blockers as Astra, but it also raised false or unreachable ones, so its blockers get the reach check in `delegated-jobs.md`. | Codex quota; about a sixth of Astra per review. |
-| Codex `gpt-6.2-astra` / high (`pl-codex`) | The strongest cross-provider reviewer: high-impact phases and their repairs, consequential design reviews, adjudicating Sol's disputed blockers, outside views. Runs in its own sandbox and can run the code. | Codex quota, not the Claude plan. |
-| Claude Fable (`fable`) / high | The deepest Claude reasoning: long chains, many interacting files, subtle design or correctness arguments. | About 2.5× Opus per token and long turns; it spends the Claude plan fastest. |
-| Claude Opus 5.5 (`opus`) / high | Strong, quick, cheaper. | The default Claude route. |
+| Codex `gpt-6.2-sol` / high | The ordinary-strength reviewer for work Claude or a non-OpenAI author wrote. In replays of 10 past reviews it found the same real blockers as Astra, but it also raised false or unreachable ones, so its blockers get the reach check in `delegated-jobs.md`. | Codex quota; about a sixth of Astra per review. |
+| Codex `gpt-6.2-astra` / high | The strongest OpenAI reviewer: high-impact work by a non-OpenAI author and its repairs, consequential design reviews, adjudicating Sol's disputed blockers, outside views. Can run the code. | Codex quota. |
+| Claude Fable 5.2 / high | The deepest Claude reasoning: long chains, many interacting files, subtle design or correctness arguments. The high-impact reviewer for OpenAI-authored work. | About 2.5× Opus per token and long turns; it spends the Claude quota fastest. |
+| Claude Opus 5.5 / high | Strong, quick, cheaper. The ordinary-strength reviewer for OpenAI-authored work. | The default Claude route. |
 
-**Gemini is not a review route.** Gemini 4 Neon High (`pl-agy`, see
-[backends](backends.md)) was replayed on the same 10 reviews (2026-11-30). It
-raised no false blocker, but it raised only 6 of the 18 real blockers as
-blockers, rated 8 more nonblocking, and passed 3 of the 7 slices that had a
-real blocker. A false PASS is the worst failure for a gate, so never use it as
-a verifier, a fallback tier or an adjudicator. A human may still ask for it as
-an extra outside view, whose findings are advice for the coordinator to check.
+**Gemini is not a review route.** Gemini 4 Neon High was replayed on the same
+10 reviews (2026-11-30). It raised no false blocker, but it raised only 6 of
+the 18 real blockers as blockers, rated 8 more nonblocking, and passed 3 of the
+7 slices that had a real blocker. A false PASS is the worst failure for a gate,
+so never use it as a verifier, a fallback tier or an adjudicator. A human may
+still ask for it as an extra outside view, whose findings are advice for the
+coordinator to check.
 
-**Claude-domain work.** When the phase or question is about Claude itself —
-Claude models and their API behaviour, Claude Code tools, sessions, subagents
-and settings, or skills, plugins, hooks and prompts written for Claude — a
-Claude reviewer knows the domain better than Astra. For such work, Fable is
-the default consultant and the first verification tier, at every phase tier:
-this is the one place Fable reviews routine work, so do not generalise it. It
-needs a Fable verifier route in the profile (`strong_fallback`); without one
-(for example `cost-tiered`) the normal chain applies. The chain is Fable, then
-the phase's Codex tier (Sol, or Astra for high-impact work); Opus only if the
-Agent tool refuses `fable`. A Fable `PASS` is still same-provider:
-high-impact Claude-domain phases still need Astra's `PASS` to green, so they
-are the one case reviewed twice, in sequence: Fable, then Astra. A
-consequential design review of Claude-domain work goes to Fable, and also to
-Astra afterwards only when the design is high-impact. State the
-reason in the startup gate or the phase brief when this rule changes a route.
+**Verification.** One reviewer per candidate, chosen in two steps
+([verification chain](delegated-jobs.md#verification-chain)):
 
-**Codex speed tier.** Every Codex call runs at the Standard tier, whatever
-`~/.codex/config.toml` says; `pl-codex` passes it on each call (a session
-still on a pre-1.8.2 wrapper: see the [1.8.2 migration note](../../roadmap-planner/references/migration.md)). Fast
-(`--tier fast`, about 2.5× the Standard usage) and Ultrafast
-(`--tier ultrafast`, about 8×) are the human's choice only. The human names the
-lane, phase or job it covers. Record it with its source in the brief
-(`Codex tier: fast for <scope> (human, <date>)`), and name the tier in that
-job's record. A coordinator passes it in the orchestrator's assignment, and
-the orchestrator copies it into its own brief. Never pick a faster tier yourself to save time, and never change
-the Codex config to get one.
+1. **Provider from authorship.** Record the candidate's material author
+   (`anthropic`, `openai`, `other`, `human`, `mixed`, `unconfirmed`) and pick a
+   reviewer from a provider outside every material author. Claude-written work
+   goes to Codex; Codex-written work goes to Claude; other or human work goes
+   to Codex. For `mixed` or `unconfirmed` work, use a provider outside every
+   author that could have written it; when none exists, the review is
+   `degraded-independent-verification`.
+2. **Strength from impact.** Ordinary phases get the ordinary-strength reviewer
+   of that provider (Sol, or Opus). High-impact work (the classes listed under
+   the independence rule in `delegated-jobs.md`), every repair of it, and
+   consequential design reviews get the strongest (Astra, or Fable).
 
-**Routes come from the approved profile.** The rules below describe the
+Independence matters more than depth for a GREEN gate; depth across phases
+comes from the chunk review below. A degraded `PASS` never clears high-impact
+work alone.
+
+**Provider-domain work.** When the phase or question is about a provider's own
+tooling — its models and their API behaviour, its agent tools, threads,
+subagents and settings, or skills, plugins, hooks and prompts written for it —
+that provider's reviewers know the domain best. Such work goes first to that
+provider's strongest reviewer (Claude: Fable 5.2 / high; OpenAI: Astra / high),
+at every phase tier: this is the one place the strongest reviewer sees routine
+work, so do not generalise it. When that provider is also an author, its
+`PASS` is degraded: ordinary work may green on it when the report says so, and
+high-impact work then also needs the outside reviewer's `PASS` at high-impact
+strength. That is the one case reviewed twice, in sequence. A consequential
+design review of provider-domain work goes to that provider's strongest
+reviewer, and also to the outside high-impact reviewer afterwards only when the
+design is high-impact. It needs that route in the profile; without one the
+normal choice applies. State the reason in the startup gate or the phase brief
+when this rule changes a route.
+
+**Codex service tier.** Every Codex call passes `serviceTier: "default"`
+(Standard) in `delegate_task`'s options, whatever the provider's own
+configuration says. A faster tier (Fast, about 2.5× the Standard usage;
+Ultrafast, about 8×, where the catalog lists them) is the human's choice only.
+The human names the lane, phase or job it covers. Record it with its source in
+the brief (`Codex tier: fast for <scope> (human, <date>)`), and name the tier
+in that job's record. A coordinator passes it in the orchestrator's
+assignment, and the orchestrator copies it into its own brief. Never pick a
+faster tier yourself to save time, and never change the provider's
+configuration to get one.
+
+**Routes come from the approved profile.** The rules here describe the
 `default` profile. A profile key that is absent means that route does not
-exist: without `verifier.strong_fallback` the chain's own Claude tier is used
-for every phase; without `verifier.high_impact` the chain's first tier also
-reviews high-impact work and design reviews; without
-`verifier.standard_adjudicator` a disputed Sol blocker goes to
-`verifier.adjudicator`; without `verifier.chunk_review` the conformance check
-runs on Fable / high (Opus 5.5 under `cost-tiered`); without `verifier.adjudicator` a
-disputed finding goes to the human; without `consultants`, consultation is the `planner` route only. A
-custom profile whose implementer is Codex keeps the independence rule in
-`delegated-jobs.md` (verify with a Claude tier first).
+exist: without `verifier.high_impact` the ordinary reviewer also reviews
+high-impact work and design reviews; without `verifier.standard_adjudicator` a disputed
+ordinary-strength blocker goes to `verifier.adjudicator`; without
+`verifier.chunk_review` the conformance check runs on Fable / high (Opus 5.5
+under `cost-tiered`), labelled degraded when Claude wrote the range; without `verifier.adjudicator` a disputed finding goes to
+the human; without `consultants`, consultation is the `planner` route only.
 
-**Verification.** One review per phase. The first tier is Codex: `chain[0]`
-(Sol) for ordinary phases; `high_impact` (Astra) for high-impact work (the
-classes listed under the same-provider gate in `delegated-jobs.md`), for every
-repair of such work, and for consequential design reviews. Claude-domain work
-starts with Fable (above). Independence matters more than depth for a GREEN
-gate; depth across phases comes from the chunk review below. When the chain falls back to a Claude
-verifier, use `strong_fallback` (Fable) for strong-tier phases and for
-high-impact work (the classes listed under the same-provider gate in
-`delegated-jobs.md`), and the chain's Claude tier
-(Opus) for the rest. A Fable `PASS` is still `same-provider-verification` and
-never clears high-impact work alone.
-
-**No dual review.** Never run a second reviewer alongside the first on the
-same phase. Over 66 measured dual rounds the second reviewer added one
-serious catch for about $400; on code and UI phases it added almost nothing.
-A profile or brief that still names `verifier.dual_review` gets one review on
-the phase's first tier; tell the human the key is no longer used.
+**No dual review.** Never run a second reviewer alongside the first on the same
+candidate. Over 66 measured dual rounds the second reviewer added one serious
+catch for about $400; on code and UI phases it added almost nothing. A profile
+or brief that still names `verifier.dual_review` gets one review; tell the
+human the key is no longer used. Separate candidates (other phases or lanes,
+each with its own diff) may be reviewed in parallel, one reviewer each.
 
 **Chunk review** (`chunk_review`). Depth comes from reviewing larger chunks:
 the conformance check in `retained-planning.md` → Architecture reference and
 conformance also reviews the range's combined diff for defects that only show
 across phases. It runs at milestones (before acceptance or merge) and every 10
-phase commits, on Fable / high (Opus under `cost-tiered`). Its blockers become
-repair phases verified by the normal chain (`high_impact` when the repair
-touches high-impact work). Before a milestone is accepted or merged, the
+phase commits, on a reviewer outside the range's material authors when the
+profile offers one: Astra / high for a Claude-authored range, Fable / high for
+a range written by Codex or another non-Anthropic author (Opus under
+`cost-tiered`). For a mixed range, pick a provider outside every author if one
+exists; otherwise label it `degraded-independent-verification`. Its blockers become
+repair phases verified by the normal choice (high-impact strength when the
+repair touches high-impact work). Before a milestone is accepted or merged, the
 chunk review must cover its HEAD with no open blocker.
 
-**Disputed findings** (`adjudicator`, `standard_adjudicator`). `BLOCKED` handling in
-`delegated-jobs.md` still holds: never overrule a blocker yourself, never rerun
-a reviewer or switch verifier hoping for a different verdict. The one exception is
-this bounded check, at most once per finding: when you have concrete evidence
-that a specific blocking finding is wrong (including that it is unreachable and
-breaks no stated contract), give the finding, the evidence and the diff to
-the adjudicator with the Adjudication prompt in `agent-prompts.md`: Astra
-(`standard_adjudicator`, `pl-codex ask`) for a blocker raised by `chain[0]`
-(Sol by default), otherwise a fresh `pl-verifier` on `fable`/high. The
-adjudicator is always a different model from the one that raised the finding;
-when `standard_adjudicator` would be that model, use `adjudicator`. It is not a
-phase verdict and changes no other finding. If `standard_adjudicator` is unavailable,
-times out or returns no `ADJUDICATION` block, use `adjudicator`; if
-`adjudicator` fails the same way, go to the human.
+**Disputed findings** (`adjudicator`, `standard_adjudicator`). `BLOCKED`
+handling in `delegated-jobs.md` still holds: never overrule a blocker yourself,
+never rerun a reviewer or switch verifier hoping for a different verdict. When
+you have concrete evidence that a specific blocking finding is wrong (including
+that it is unreachable and breaks no stated contract):
+
+1. **Clarify first.** Send the evidence to the same verifier thread with
+   `t3_thread_send` and ask it to confirm, narrow or withdraw that finding. Its
+   answer settles the finding when it withdraws or you accept it.
+2. **Then adjudicate, once per finding,** if it is still disputed: give the
+   finding, both sides' evidence and the diff to one adjudicator with the
+   Adjudication prompt in `agent-prompts.md`. The adjudicator is never the
+   model that raised the finding, and never from a provider that wrote the
+   code when a model from another provider is available. Defaults: Astra
+   (`standard_adjudicator`) for a Sol finding on Claude-authored work; Fable
+   (`adjudicator`) for an Opus finding on Codex-authored work. For an Astra
+   finding on Claude-authored work, use another listed non-Anthropic model
+   stronger than or equal to Sol when the profile names one; otherwise Fable,
+   with the report saying the adjudicator shares the author's provider. When
+   `standard_adjudicator` would break these rules, use `adjudicator`. It is not a phase verdict and changes no other
+   finding. If `standard_adjudicator` is unavailable, fails or returns no
+   `ADJUDICATION` block, use `adjudicator`; if `adjudicator` fails the same way,
+   go to the human.
 
 Skip adjudication and go to the human when the finding is on high-impact work,
-or when the tier that raised it was Fable (Fable judging Fable adds cost, not
+or when the reviewer that raised it was Fable (Fable judging Fable adds cost, not
 independence).
 
 - `UPHELD`: repair it as a blocker.
-- `REJECTED`: re-run the tier that raised the finding on the same boundary
-  with both reports attached. If it withdraws the finding, continue normally.
-  If it maintains it, raise `DECISION NEEDED` for the human with both reports.
+- `REJECTED`: re-run the reviewer that raised the finding on the same boundary
+  with both reports attached (in its own thread when it is still open). If it
+  withdraws the finding, continue normally. If it maintains it, raise
+  `DECISION NEEDED` for the human with both reports.
 
 **Consultation.** One consultant per question:
 
-- `opus` (`pl-planner`) — the default for bounded technical questions.
-- `fable` (`consultants.deep`) — architecture or shared-contract choices with
+- Opus 5.5 (`pl-planner`) — the default for bounded technical questions.
+- Fable 5.2 (`consultants.deep`) — architecture or shared-contract choices with
   long-lived consequences, root causes still unclear after a repair failed
   (always after two blocked full reviews in a row with new kinds of blocker:
   the root-cause consult in `delegated-jobs.md`), a whole-plan or cross-plan
   consistency review.
-- Astra (`consultants.outside_view`, `pl-codex plan`) — an outside view on a
-  direction the Claude roles already lean toward, or a question best answered
-  by running code in a sandbox.
+- Astra (`consultants.outside_view`) — an outside view on a direction the
+  Claude roles already lean toward, or a question best answered by running
+  code. When the leaning roles run on Codex, the outside view is Fable.
 
 Escalate once to a second consultant when the first left the question
 unresolved (Opus → Fable), or when its answer is decisive for a consequential
-choice and contested by evidence; record both. Never ask Fable and Astra the
-same question by default. A retained planner keeps ownership of planning
-questions, and recorded answers are reused (`contracts.md`,
-`retained-planning.md`).
+choice and contested by evidence; record both. A follow-up question goes to
+the same consultant thread with `t3_thread_send` rather than a new consultant.
+Never ask Fable and Astra the same question by default. A retained planner
+keeps ownership of planning questions, and recorded answers are reused
+(`contracts.md`, `retained-planning.md`).
 
-If the Agent tool refuses `fable`, record that,
-use `opus` (same-provider rules unchanged) and say so in the report. Record the
-route, model and effort of every review and consultation so the reviews can
-compare them.
+If a route is unavailable (the catalog lacks the model, or the call fails),
+record that, use the next route the profile allows (Fable → Opus) with the
+labels unchanged, and say so in the report. Record the route, provider, model
+and effort of every review and consultation so the reviews can compare them.
 
 ## UI/UX review gate
 
 Classify a phase as UI-affecting when it changes a user-visible screen,
 interaction, responsive layout, navigation or user-facing copy/flow. For each
 UI-affecting phase, after functional checks and before the verifier, delegate a
-fresh non-editing review to the profile's `ui_reviewer` (default `pl-ui-reviewer`
-on `sonnet`, driving the Browser pane) following `ui-ux-review.md`. Only Claude
-subagents have Browser-pane tools; if the session has none (terminal CLI), say so
-at startup and agree a waiver or another route. Return findings to a worker and
-re-run affected checks and coverage. Non-UI phases record `UI/UX review: N/A`
-with the reason. A UI-affecting phase cannot be GREEN without the review or an
-explicit user waiver stating the untested scope and risk.
+fresh non-editing review to the profile's `ui_reviewer` (default
+`pl-ui-reviewer` on Claude Sonnet 5.5) following `ui-ux-review.md`. The
+reviewer drives the app through T3's `preview_*` tools (open, navigate,
+snapshot, act, resize, appearance, recording). Those tools may not reach every
+child thread: at startup, check once that the reviewer's route has them (a
+short probe child that calls `preview_status` and reports). If it has none, say
+so in the startup gate and agree another route from `ui-ux-review.md` or a
+waiver. Return findings to a worker and re-run affected checks and coverage.
+Non-UI phases record `UI/UX review: N/A` with the reason. A UI-affecting phase
+cannot be GREEN without the review or an explicit user waiver stating the
+untested scope and risk.
 
 ## Common phase state machine
 
@@ -799,14 +887,17 @@ For each phase:
    later prompts point to it; [write once, point by path](agent-prompts.md); it is
    not the 150-line current brief): objective,
    scope, likely files, constraints, acceptance checks, risks, stop conditions,
-   capability delivered, criterion served, and the architecture invariants the
-   phase touches (passed to its verifiers), and any design amendments with the
-   design-review verdict path. Resolve any required `add plan
+   capability delivered, criterion served, the architecture invariants and
+   other repository principles the phase touches (passed to its verifiers,
+   each marked requirement, approved exception, preference or future target),
+   any design amendments with the design-review verdict path, and the material
+   author once implementation returns. Resolve any required `add plan
    detail` or `use stronger implementer` action first. Satisfy an applicable
    consequential design review before affected implementation.
 2. When substantive planning is needed, use Planning And Replanning and adopt the
    result before implementation. Perform a triggered drift checkpoint directly.
-3. Select and record the implementation backend, model and effort.
+3. Select and record the implementation route, provider, model, effort and
+   any service tier.
 4. Delegate implementation under ponytail/minimal-diff (`pl-implementer` invokes
    `ponytail:ponytail`) and drive it to a terminal result per `delegated-jobs.md`.
 5. Inspect `git status --short` and the actual diff; every changed path belongs to
@@ -857,11 +948,11 @@ and evidence in linked append-only history; history is evidence, not active
 instructions. The orchestrator's brief records:
 
 ```text
-Goal, remaining criteria, adopted plan revision; role, skill path, coordination/execution/handoffs/compactions/quota settings:
-Workspace: host, worktree, branch/HEAD, dirty-path custody:
-Now: phase, running jobs (handles, Codex run dirs), actual blocker:
+Goal, remaining criteria, adopted plan revision; role, own thread id, release pin (SKILL.md path @version), coordination/execution/handoffs/compactions/quota settings:
+Workspace: host, T3 project id, worktree, branch/HEAD, dirty-path custody:
+Now: phase, running jobs (taskId, child thread id or subagent id), material author, actual blocker:
 Next observable result and actor; last outcome checkpoint and next one:
-Profile rows; provider consent; Codex tier (only if not Standard, with source); authority, pending gates and their sources:
+Profile rows; provider consent; Codex tier (only if not Standard, with source); authority, pending gates and their sources (thread id, item id), platform refusals beside their grants:
 Evidence: accepted commits, tests/UI/verifier results, validity conditions:
 Planner binding and review checkpoint/backstop (if any); coordinator binding (if managed):
 Architecture reference (path, invariant ids); conformance every N phase commits; last check (verdict, commit, date):
@@ -873,11 +964,11 @@ At rollover add the transfer generation/claimant, handoff pointer, preserved gat
 and next authorized action. Do not create a second status ledger.
 
 **Size cap.** Keep the brief under about 150 lines, so a successor or a
-compacted session starts small (a target not yet met: under about 100k tokens
-after startup; a bare session starts near 73k and successors have measured
+compacted thread starts small (a target not yet met: under about 100k tokens
+after startup; a bare Claude thread starts near 73k and successors have measured
 120–150k). Always keep the standing items: execution, handoff and compaction settings, the
-architecture reference and last conformance check, the handover and
-efficiency line, standing
+architecture reference and last conformance check, the release pin, the
+handover and efficiency line, standing
 authority and its sources, profile rows, provider consent and any Codex tier, workspace
 identity, planner and coordinator bindings, and repair counts. Beyond those,
 keep only what is open: the current phase, open gates and decisions, running

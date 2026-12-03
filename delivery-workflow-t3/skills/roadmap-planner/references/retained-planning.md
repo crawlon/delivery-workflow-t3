@@ -8,10 +8,14 @@ reuse the recorded agreement.
 
 Record the human's workflow selection and one configuration in the coordinator's
 current brief: owner-managed execution, or standalone orchestration; and
-`retained planner: <name + session id> | none`. The human can start the whole
-workflow once from the planning session ([workflow startup](workflow-startup.md)).
-Adding sessions, messages, worktrees, trackers or scheduled tasks needs the
-human's authority for those actions and their scope.
+`retained planner: <name + thread id> | none`. The human can start the whole
+workflow once from the planning thread ([workflow startup](workflow-startup.md)).
+Adding threads, messages, worktrees, trackers or scheduled tasks needs the
+human's authority for those actions and their scope. A human approval counts
+in whichever workflow thread the human gave it, once the acting role has read
+it at its source and recorded the source thread id and item id; a relayed
+quotation is only a pointer to that source
+([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 
 The **coordinator** is the owner in managed execution and the orchestrator in
 standalone execution. It owns execution adoption and readiness, evidence
@@ -69,15 +73,21 @@ another role is never a relay or approval gate for that work.
 
 | Role | Supporting work it owns |
 | --- | --- |
-| Planner | Research, read-only repository investigation, option and dependency analysis, plan drafts and edits, challenges to planning assumptions, conformance checks. |
+| Planner | Research, read-only repository investigation, option and dependency analysis, plan drafts and edits, challenges to planning assumptions (including an outside-view consultant), conformance checks. |
 | Owner | Delivery and dependency analysis, milestone evidence assessment, bounded advice for owner decisions; progressive planning when no planner is bound. |
 | Orchestrator | Execution investigation, technical consultation within its assignment, implementation workers, checks and independent review. |
 
 Before delegating, reuse current evidence and check the relevant brief for
-overlapping work. Keep small tasks local. Use read-only `Explore` or `pl-planner`
-subagents for research and analysis, and `pl-verifier` for conformance checks (see
+overlapping work. Keep small tasks local. Use read-only research workers or the
+`pl-planner` role for research and analysis, and the `pl-verifier` role for
+conformance checks (see
 [bounded research](../../implementation-orchestrator/references/shared-protocol.md#bounded-research));
 a planner may instead use a planning-only editing subagent under the custody rule.
+Before committing to a consequential plan, the planner may ask one bounded
+read-only consultant, preferably on a provider other than its own
+([choosing a consultant](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)),
+to make the strongest case against it and name the evidence that would settle
+the question; the planner weighs the answer and keeps the judgment.
 The commissioning role checks decisive evidence, owns the judgment, records
 findings in its own state, and settles its own jobs before handoff.
 
@@ -111,11 +121,11 @@ recorded answer. Declining adds no planner-signature gate to valid execution.
 
 Keep the agreement in the coordinator's current brief, not a new ledger: workflow
 version and configuration; original selection and action authority; coordinator
-and planner bindings and profiles; planning writers, adopted revision and note
-paths; delegated decisions, limits and gates; required outcome reviews versus
+and planner bindings (name + thread id) and profiles; the release pin;
+planning writers, adopted revision and note paths; delegated decisions, limits and gates; required outcome reviews versus
 advisory triggers; authorized message purposes and successor scope; any
 scheduled backstop task. Rationale, rejected alternatives and assumptions live in
-the canonical plan or linked planner notes — a session is never the only durable
+the canonical plan or linked planner notes — a thread is never the only durable
 source, and the outcomes reach git
 ([handover readiness](../../implementation-orchestrator/references/shared-protocol.md#handover-readiness)).
 
@@ -134,8 +144,9 @@ recovery route ([backstop](../../implementation-orchestrator/references/sessions
 
 Review when the checkpoint is reached or the interval is due, whichever comes
 first. When the checkpoint coincides with a human commit gate, the commit
-decision comes first; the review is advisory and never holds back the commit. The coordinator surfaces the checkpoint in the first line of its turn-end
-note or with a `SendMessage`. Coalesce coincident triggers and reuse an
+decision comes first; the review is advisory and never holds back the commit. The coordinator surfaces the checkpoint in the first line of its turn's
+final message (which reaches its launcher as a completion notice) or with a
+`t3_thread_send`. Coalesce coincident triggers and reuse an
 equivalent current assessment. Review sooner when assumptions change,
 preparation expands, repairs add no learning, or the next capability keeps being
 postponed. Compare cumulative work with the **last meaningful capability
@@ -146,7 +157,9 @@ milestone**, not only the previous review:
 - Which added prerequisites are needed for this capability to work safely, and
   which belong before broader adoption or release?
 - Is this still the shortest credible route to the fixed goal? What alternative
-  merits consideration, and what evidence would decide?
+  merits consideration, and what evidence would decide? Repairs that were each
+  justified when made can still add up to an inefficient approach; judge their
+  sum, not only the latest one.
 - Does the cumulative work still fit the architecture reference? Use the latest
   [conformance check](#architecture-reference-and-conformance), or commission one
   if it is due.
@@ -198,7 +211,7 @@ job; without a planner, the coordinator does it at its outcome checkpoints.
 **One reference.** At startup or adoption, name one **architecture reference**
 in your notes and send it to the coordinator, which records it in its brief. The
 reference is a tracked file in the repository (never in an
-ignored folder or a session's notes). It states:
+ignored folder or a thread's notes). It states:
 - the current module map and who owns which data;
 - the boundaries and contracts between parts;
 - a short numbered list of **invariants**: rules that must keep holding, such as
@@ -247,8 +260,12 @@ don't run a check just for one ruling.
 
 Coalesce triggers that fall together, and skip the check when the last one
 already covers HEAD. Commission a fresh read-only `pl-verifier` on the
-profile's `verifier.chunk_review` route (Fable / high; Opus 5.5 under
-`cost-tiered`), or on Opus 5.5 when the change since the last check is small. Use the
+profile's `verifier.chunk_review` route, chosen under
+[verifier selection](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
+a provider outside every material author of the range, at high-impact strength
+(Codex `gpt-6.2-astra` / high for Claude-written code, Claude Fable 5.2 / high
+for Codex-written code), or at ordinary strength when the change since the last
+check is small. Use the
 [conformance prompt](../../implementation-orchestrator/references/agent-prompts.md#conformance-check).
 Don't do the review yourself; open only the lines it cites to spot-check. The
 check has three parts:
@@ -289,8 +306,8 @@ slice for an orchestrator. It is not a prerequisite for other work.
 
 ## Events and economical coordination
 
-You are continued by events: a child's turn-end note, a `SendMessage`, the human,
-or an authorized scheduled backstop. At each one, first check what changed in the
+You are continued by events: a child's completion notice, a `t3_thread_send`
+message, the human, or an authorized scheduled backstop (`schedule_task`). At each one, first check what changed in the
 coordinator's brief (checkpoint, binding, gate, blocker, a due conformance
 check). If the assignment waits
 on the same human decision, no relevant evidence changed and no review is due,
@@ -307,10 +324,11 @@ dispatches execution workers nor supervises another role's jobs.
 ## Adoption of existing work
 
 To move a running phase-loop assignment into this workflow, adopt at a safe
-checkpoint after the adopting session settles its own jobs. Record the role
-skill, plugin version, planning and execution writers, and the coordination, execution and handoff settings.
+checkpoint after the adopting thread settles its own jobs. Record the role
+skill's absolute path and release pin, planning and execution writers, and the coordination, execution and handoff settings.
 Preserve workspace/HEAD, dirty ownership, accepted evidence, failed attempts,
-repair bounds, pending approvals, provider consent and the next step. Installing
+repair bounds, pending approvals with their sources, provider consent and the
+next step. Installing
 or renaming a skill neither migrates a running assignment nor adds permissions.
 A role adopting a newer plugin version reads the [migration notes](migration.md)
 for the versions it skips.

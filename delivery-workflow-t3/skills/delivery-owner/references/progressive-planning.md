@@ -10,7 +10,9 @@ for the canonical file). Orchestrators always receive concrete phase plans.
 
 1. Select the earliest actionable roadmap step from the dependency graph and
    record its criterion, unknowns and planning state in the index. Keep distant
-   steps OUTLINED.
+   steps OUTLINED. If evidence already on record meets a step's outcome (for
+   example an integration result from an earlier plan), record that coverage
+   against its criterion instead of planning work to produce it again.
 2. If a consequential question lacks evidence, mark NEEDS_INVESTIGATION with the
    specific question, necessary evidence and stopping condition. The role owning
    the question commissions bounded research. Prototype edits and live calls need
@@ -45,13 +47,13 @@ Record one policy:
 - **Bounded delegated continuation:** requires original human authorization for
   plans created later, naming the covered roadmap steps, allowed implementation
   decisions, repositories, actions and modes, risk exclusions, resource and repair
-  limits, stopping conditions, and session/worktree creation for the evolving
+  limits, stopping conditions, and thread/worktree creation for the evolving
   cohort. Before each dispatch record a short eligibility decision binding the
   new plan to that authority. Missing or ambiguous bounds need the human.
 
-Note that a new orchestrator launched on a turn an automated event started (for
-example right after another session's note) is refused by the app; offer it as a
-card for the human to start, or launch it in a turn the human started.
+T3 accepts a launch on any turn, including one a completion notice began; the
+recorded authority, not the turn that prompted the launch, decides whether a
+new orchestrator may start.
 
 ## Completion
 

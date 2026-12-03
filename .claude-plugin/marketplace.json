@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "delivery-workflow-t3",
+  "description": "Delivery workflow for T3 Code: planner, optional owner and orchestrator as T3 threads on any provider.",
+  "owner": {
+    "name": "Jonas Velander"
+  },
+  "plugins": [
+    {
+      "name": "delivery-workflow-t3",
+      "description": "T3 Code edition of the delivery workflow — planner, optional owner and orchestrator as T3 threads on any provider; independent cross-provider verification.",
+      "category": "workflow",
+      "source": "./delivery-workflow-t3"
+    }
+  ]
+}

@@ -74,7 +74,7 @@ production, or shared-data risk always requires a strong implementer regardless
 of plan detail. A detailed plan reduces uncertainty; it does not erase risk.
 
 If the user requests a basic or low-cost implementer profile (for example a
-`haiku` subagent), show every incompatible phase and the two available remedies:
+Haiku implementer), show every incompatible phase and the two available remedies:
 add enough plan detail, or upgrade that phase's implementer. Do not silently
 upgrade the model, silently downgrade the goal, or begin an incompatible phase.
 Conversely, recommend a simpler implementer for a TINY phase with an ADEQUATE or
@@ -90,6 +90,24 @@ outcome inspection the owner sends a phase above its tier with no reason back to
 the orchestrator, which records the reason or uses the tier's route for the
 phase's remaining attempts and repairs. A finished phase is only noted; a
 running job continues. A planner that sees one tells the coordinator.
+
+**Implementers on any provider.** A tier names a capability, not a vendor. The
+profile maps each tier to a route on any provider `orchestrator_capabilities`
+lists (default Claude Opus 5.5 / Sonnet 5.5 / Haiku 5.5); a Codex, Cursor or
+other route is used when the profile or the human selects it. Judge a non-Claude
+route by the same tier requirements. Record the implementer's provider as the
+phase's material author: it decides the verifier
+([verifier selection](shared-protocol.md#choosing-a-reviewer-or-consultant)).
+
+**A fallback states its reason.** When the selected implementer route cannot run
+(not listed by `orchestrator_capabilities`, launch refused, provider failure or
+quota stop) and the profile permits a fallback, the phase brief's capability
+record and the job record add `Fallback: <used route> for <selected route>:
+<reason>` with the evidence (the refusal text, the missing catalog entry). A
+fallback must still meet the phase's tier; a weaker one needs the remedies above
+(more plan detail or the human's choice). A fallback to another provider changes
+the material author, so re-select the verifier. With no permitted fallback, stop:
+there is no separate implementer.
 
 ## Startup output
 

@@ -1,25 +1,268 @@
 {
   "name": "cost-tiered",
-  "summary": "Cheaper Claude routes: Sonnet plans and handles complex work, Haiku does routine and tiny work; Codex gpt-6.2-sol/high verifies ordinary phases and gpt-6.2-astra/high high-impact phases and design reviews.",
-  "orchestrator": { "backend": "claude-session" },
-  "planner": { "backend": "claude-subagent", "subagent": "pl-planner", "model": "sonnet" },
-  "implementer": {
-    "strong": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "sonnet", "effort": "high" },
-    "routine": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "haiku" },
-    "basic": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "haiku" },
-    "fallback": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "opus" }
+  "summary": "Cheaper workers: Sonnet 5.5 plans and handles strong-tier work, Haiku 5.5 does routine and basic work and UI review; role threads stay on Opus 5.5; reviewed like default (gpt-6.2-sol ordinary, gpt-6.2-astra high-impact for Claude-written work). Opus replaces Fable except where Fable adjudicates.",
+  "roles": {
+    "planner": {
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "options": {
+        "effort": "high"
+      },
+      "template": "roadmap-planner",
+      "readOnly": false
+    },
+    "owner": {
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "options": {
+        "effort": "high"
+      },
+      "template": "delivery-owner",
+      "readOnly": false
+    },
+    "orchestrator": {
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "options": {
+        "effort": "high"
+      },
+      "template": "implementation-orchestrator",
+      "readOnly": false
+    }
   },
-  "ui_reviewer": { "backend": "claude-subagent", "subagent": "pl-ui-reviewer", "model": "haiku" },
+  "planning_worker": {
+    "provider": "claudeAgent",
+    "model": "claude-sonnet-5-5",
+    "options": {},
+    "template": "pl-planner",
+    "readOnly": true
+  },
+  "implementer": {
+    "strong": {
+      "provider": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "options": {
+        "effort": "high"
+      },
+      "template": "pl-implementer",
+      "readOnly": false
+    },
+    "routine": {
+      "provider": "claudeAgent",
+      "model": "claude-haiku-5-5",
+      "options": {},
+      "template": "pl-implementer",
+      "readOnly": false
+    },
+    "basic": {
+      "provider": "claudeAgent",
+      "model": "claude-haiku-5-5",
+      "options": {},
+      "template": "pl-implementer",
+      "readOnly": false
+    },
+    "fallback": {
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "options": {},
+      "template": "pl-implementer",
+      "readOnly": false,
+      "note": "next stronger model"
+    }
+  },
+  "ui_reviewer": {
+    "provider": "claudeAgent",
+    "model": "claude-haiku-5-5",
+    "options": {},
+    "template": "pl-ui-reviewer",
+    "readOnly": true
+  },
   "verifier": {
-    "chain": [
-      { "backend": "codex", "model": "gpt-6.2-sol", "effort": "high", "note": "cross-provider; primary for ordinary phases" },
-      { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "opus", "note": "same-provider-verification" }
-    ],
-    "high_impact": { "backend": "codex", "model": "gpt-6.2-astra", "effort": "high", "note": "cross-provider; replaces chain[0] for high-impact phases, their repairs, and consequential design reviews" },
-    "adjudicator": { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "fable", "effort": "high", "note": "rules on disputed findings only" },
-    "standard_adjudicator": { "backend": "codex", "model": "gpt-6.2-astra", "effort": "high", "note": "rules on a disputed blocker raised by chain[0] only" },
-    "chunk_review": { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "opus", "effort": "high", "note": "conformance check plus cross-phase review at milestones or every 10 phase commits" }
+    "by_author": {
+      "anthropic": {
+        "ordinary": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "options": {
+            "reasoningEffort": "high",
+            "serviceTier": "default"
+          },
+          "template": "pl-verifier",
+          "readOnly": true,
+          "note": "cross-provider; ordinary phases"
+        },
+        "high_impact": {
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "options": {
+            "reasoningEffort": "high",
+            "serviceTier": "default"
+          },
+          "template": "pl-verifier",
+          "readOnly": true,
+          "note": "cross-provider; high-impact phases, their repairs, design reviews"
+        }
+      },
+      "openai": {
+        "ordinary": {
+          "provider": "claudeAgent",
+          "model": "claude-opus-5-5",
+          "options": {
+            "effort": "high"
+          },
+          "template": "pl-verifier",
+          "readOnly": true,
+          "note": "cross-provider; ordinary phases"
+        },
+        "high_impact": {
+          "provider": "claudeAgent",
+          "model": "claude-opus-5-5",
+          "options": {
+            "effort": "high"
+          },
+          "template": "pl-verifier",
+          "readOnly": true,
+          "note": "cross-provider; high-impact phases, their repairs, design reviews"
+        }
+      },
+      "other": {
+        "ordinary": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "options": {
+            "reasoningEffort": "high",
+            "serviceTier": "default"
+          },
+          "template": "pl-verifier",
+          "readOnly": true,
+          "note": "cross-provider; ordinary phases (also human-authored)"
+        },
+        "high_impact": {
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "options": {
+            "reasoningEffort": "high",
+            "serviceTier": "default"
+          },
+          "template": "pl-verifier",
+          "readOnly": true,
+          "note": "cross-provider; high-impact work (also human-authored)"
+        }
+      }
+    },
+    "provider_domain": {
+      "anthropic": {
+        "provider": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "options": {
+          "effort": "high"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "work about Claude's own tooling, reviewed first"
+      },
+      "openai": {
+        "provider": "codex",
+        "model": "gpt-6.2-astra",
+        "options": {
+          "reasoningEffort": "high",
+          "serviceTier": "default"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "work about Codex's own tooling, reviewed first"
+      }
+    },
+    "confirm": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "options": {
+        "reasoningEffort": "high",
+        "serviceTier": "default"
+      },
+      "template": "pl-verifier",
+      "readOnly": true,
+      "note": "human-approved `Confirms: sol` re-check of named fixes only; never alone clears high-impact work"
+    },
+    "adjudicator": {
+      "gpt-6.2-sol": {
+        "provider": "codex",
+        "model": "gpt-6.2-astra",
+        "options": {
+          "reasoningEffort": "high",
+          "serviceTier": "default"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "rules on one disputed finding"
+      },
+      "gpt-6.2-astra": {
+        "provider": "claudeAgent",
+        "model": "claude-fable-5-2",
+        "options": {
+          "effort": "high"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "rules on one disputed finding"
+      },
+      "claude-opus-5-5": {
+        "provider": "claudeAgent",
+        "model": "claude-fable-5-2",
+        "options": {
+          "effort": "high"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "rules on one disputed finding"
+      },
+      "claude-fable-5-2": {
+        "provider": "codex",
+        "model": "gpt-6.2-astra",
+        "options": {
+          "reasoningEffort": "high",
+          "serviceTier": "default"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "rules on one disputed finding"
+      }
+    },
+    "chunk_review": {
+      "anthropic": {
+        "provider": "codex",
+        "model": "gpt-6.2-astra",
+        "options": {
+          "reasoningEffort": "high",
+          "serviceTier": "default"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "conformance check plus cross-phase review at milestones or every 10 phase commits"
+      },
+      "openai": {
+        "provider": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "options": {
+          "effort": "high"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "conformance check plus cross-phase review at milestones or every 10 phase commits"
+      },
+      "other": {
+        "provider": "codex",
+        "model": "gpt-6.2-astra",
+        "options": {
+          "reasoningEffort": "high",
+          "serviceTier": "default"
+        },
+        "template": "pl-verifier",
+        "readOnly": true,
+        "note": "conformance check plus cross-phase review at milestones or every 10 phase commits"
+      }
+    }
   },
   "rollover": "automatic",
-  "notes": "Cheap implementers mean the capability assessment will more often ask for added plan detail or an upgrade to opus for strong-tier phases."
+  "notes": "Cheap implementers mean the capability assessment will more often ask for added plan detail or an upgrade to Opus for strong-tier phases."
 }

@@ -1,104 +1,137 @@
-# Profiles: role → backend → model
+# Profiles: who runs each role, on which provider and model
 
-A profile is a JSON file that maps each **role** to a **backend**, **model**, and
-optional **effort**. The skill reads the profile the user names (e.g. "use the
-cost-tiered profile"), else `default.json`, and restates the resolved mapping in
-its startup gate.
+A profile is a JSON file that maps each role and worker to a **route**: the T3
+provider, model and options a thread is started with, and the template it
+works from.
 
-## Schema
+Profiles are **recommended options, not silent defaults** (DESIGN.md H5). When
+the planner skill is read in, the planner asks the human which models the
+owner, orchestrator, implementers and reviewers use, offering only models
+`orchestrator_capabilities` lists, with a profile (`default.json` unless the
+human names another) as the recommendation. The human's answers, recorded in
+the planner's notes, are the role profile; they override these files, and the
+launch agreement reuses them without asking again.
+
+## Route
 
 ```jsonc
 {
-  "name": "string",
-  "summary": "one line shown in the startup gate",
-  "orchestrator": { "backend": "claude-session" },   // always this session
-  "planner":      ROUTE,
-  "implementer": {
-    "strong":   ROUTE,                                // strong tier
-    "routine":  ROUTE,                                // routine tier
-    "basic":    ROUTE,                                // basic tier
-    "fallback": ROUTE                                 // if the tier route is unavailable
-  },
-  "ui_reviewer": ROUTE,
-  "consultants": {                                    // optional
-    "deep":         ROUTE_OBJECT,                     // hard, long-lived questions
-    "outside_view": ROUTE_OBJECT                      // other-provider view
-  },
-  "verifier": {
-    "chain": [ ROUTE_OBJECT, ... ],                   // tried in order
-    "strong_fallback": ROUTE_OBJECT,                  // optional: replaces the Claude chain
-                                                      // tier for strong-tier/high-impact phases
-    "high_impact": ROUTE_OBJECT,                      // optional: replaces chain[0] for high-impact
-                                                      // phases, their repairs, design reviews
-    "adjudicator": ROUTE_OBJECT,                      // optional: rules on disputed findings
-    "standard_adjudicator": ROUTE_OBJECT,             // optional: rules on disputed chain[0] blockers
-                                                      // (never the model that raised them)
-    "chunk_review": ROUTE_OBJECT                      // optional: conformance check + cross-phase
-                                                      // review at milestones / every 10 commits
-  },
-  "rollover": "automatic" | "manual"                  // context-rollover authority
+  "provider": "claudeAgent",        // T3 providerInstanceId: claudeAgent | codex | cursor | opencode | antigravity
+  "model": "claude-opus-5-5",       // T3 model id, as orchestrator_capabilities lists it
+  "options": { "effort": "high" },  // T3 option ids and values for that model (see below)
+  "template": "pl-verifier",        // what the thread works from (see below)
+  "readOnly": true,                 // the worker must not edit the workspace
+  "note": "optional, shown at startup"
 }
-
-// ROUTE is one ROUTE_OBJECT or { "chain": [ROUTE_OBJECT, ...] }.
-// ROUTE_OBJECT = { "backend": "...", "model": "...", "effort"?: "...",
-//                  "subagent"?: "...", "note"?: "..." }
 ```
 
-### backend values
+- **provider / model / options** go straight into `delegate_task`
+  (`target.providerInstanceId`, `target.model`, `target.options`). Option ids
+  differ by provider: Claude uses `effort`; Codex uses `reasoningEffort` and
+  `serviceTier` (`default` is Codex's Standard tier, the default unless the
+  human picks `priority` or `ultrafast`); Cursor, OpenCode and Antigravity have
+  their own (`reasoning_effort`, `variant`, `thought_level`). Use only values
+  `orchestrator_capabilities` lists. An empty `options` uses the model's
+  default.
+- **template** is a role skill (`roadmap-planner`, `delivery-owner`,
+  `implementation-orchestrator`: the child reads `skills/<template>/SKILL.md`)
+  or a worker template (`pl-implementer`, `pl-planner`, `pl-verifier`,
+  `pl-ui-reviewer`: `agents/<template>.md`). When the calling thread is Claude
+  and the route is `claudeAgent`, the worker may run as the native Claude
+  subagent of that name; otherwise the template's body is the prompt contract
+  sent with `delegate_task`.
+- **readOnly** marks a worker that must not edit. T3 has no tool allow-list for
+  delegated threads, so the launcher enforces it three ways: `interactionMode:
+  plan` where the provider honours it, the template's prohibitions, and a
+  `git status` check before and after the worker runs.
 
-- `claude-session` — the orchestrator (only valid for `orchestrator`).
-- `claude-subagent` — the Agent tool. `"subagent"` is `pl-implementer` |
-  `pl-verifier` | `pl-ui-reviewer` | `pl-planner` (passed as
-  `subagent_type: "delivery-workflow:<subagent>"`). `"model"` is `opus` (Opus 5.5),
-  `sonnet` (Sonnet 5.5), `haiku` (Haiku 5.5), `fable` (Claude Fable, currently 5.2), or `inherit`.
-  `"effort"` is passed as the Agent `effort` (`low`|`medium`|`high`|`xhigh`|`max`);
-  omit it to use the agent's usual effort.
-- `codex` — `bin/pl-codex`; `model` is a Codex model id, `effort` becomes
-  `--effort` (`model_reasoning_effort`).
-- `cursor`, `opencode` — optional external wrappers (`bin/pl-cursor`,
-  `bin/pl-opencode`). No shipped profile uses them; name them in your own
-  profile or per run if you want them.
-- `agy` — `bin/pl-agy` (Gemini via Antigravity), for an outside view the
-  human asks for. Never a profile's verifier, fallback or adjudicator: see
-  the review routes in `shared-protocol.md`.
+## Profile shape
+
+```jsonc
+{
+  "name": "...", "summary": "one line shown at startup",
+  "roles":        { "planner": ROUTE, "owner": ROUTE, "orchestrator": ROUTE },
+  "planning_worker": ROUTE,                                  // pl-planner
+  "implementer":  { "strong": ROUTE, "routine": ROUTE, "basic": ROUTE, "fallback": ROUTE },
+  "ui_reviewer":  ROUTE,
+  "consultants":  { "deep": ROUTE, "outside_view": ROUTE },  // optional
+  "verifier": {
+    "by_author":       { "<author>": { "ordinary": ROUTE, "high_impact": ROUTE } },
+    "provider_domain": { "<provider>": ROUTE },              // work about that provider's own tooling
+    "confirm":         ROUTE,                                // optional: human-approved `Confirms: sol`
+    "adjudicator":     { "<model id of the disputed reviewer>": ROUTE },
+    "chunk_review":    { "<author>": ROUTE }                 // conformance check + cross-phase review
+  },
+  "rollover": "automatic" | "manual",
+  "notes": "..."
+}
+```
+
+`<author>` is the material author of the candidate: `anthropic`, `openai` or
+`other` (`other` also covers human-authored work).
+
+## Choosing the reviewer
+
+The verifier routes encode the binding rule in `DESIGN.md` (verifier
+selection):
+
+1. Record the candidate's material author.
+2. Take `verifier.by_author.<author>`: `high_impact` for high-impact phases,
+   their repairs and design reviews, `ordinary` otherwise. In `default` that
+   gives Claude-written work to Codex (`gpt-6.2-sol` / `gpt-6.2-astra`) and
+   Codex-written work to Claude (Opus 5.5 / Fable 5.2), all at high effort.
+3. **Mixed or unconfirmed** authorship has no row: pick a route whose provider
+   is outside every material author. If none exists, use the closest route and
+   label the result `degraded-independent-verification`; a degraded PASS never
+   clears high-impact work.
+4. Work about a provider's own tooling goes to `provider_domain.<provider>`
+   first.
+5. A disputed finding: ask the same reviewer to clarify in its thread; if still
+   disputed, one bounded ruling from `adjudicator.<reviewer model>`.
+6. `confirm` re-checks named fixes only, and only with the human's approval; it
+   never alone clears a high-impact phase.
+
+One candidate has one reviewer at a time; separate candidates may be reviewed
+in parallel. No dual review.
+
+## Recommended role models
+
+Every shipped profile recommends Claude Opus 5.5 / high for the planner, owner
+and orchestrator threads, implementers by assessed tier, and Codex's Standard
+service tier (`default`). Tiers: `strong`,
+`routine`, `basic` map to Opus, Sonnet and Haiku 5.5 in `default`. The human
+picks every row in the H5 question. The phase capability assessment
+(`phase-capability.md`) maps each phase's complexity and plan detail to a tier.
 
 ## Shipped profiles
 
-- **default** — Opus 5.5 plans; implementation by assessed tier (Opus 5.5 high
-  for strong, Sonnet 5.5 for routine, Haiku 5.5 for basic); Sonnet 5.5 reviews UI
-  in the Browser pane; each phase gets one review: Codex `gpt-6.2-sol`/high, or
-  `gpt-6.2-astra`/high for high-impact phases, their repairs and design
-  reviews, then a fresh Claude subagent as fallback (Fable 5.2 for strong-tier
-  and high-impact phases, Opus 5.5 otherwise). Fable reviews each chunk of work
-  with the conformance check, is the deep consultant and adjudicates disputed
-  findings (Astra adjudicates Sol's); Astra is the outside-view consultant. Work about Claude itself
-  (models, Claude Code, skills, plugins) is reviewed by Fable first.
-- **claude-only** — same Claude routes, no external CLI. A fresh Claude
-  subagent is the only verifier (Fable for strong-tier and high-impact phases,
-  Opus 5.5 otherwise), so high-impact phases stop at the verifier gate.
-- **cost-tiered** — Sonnet plans and implements strong-tier work, Haiku does the
-  rest; verified like `default` (Sol, Astra for high-impact work). No Fable
-  routes except the adjudicator; Opus does the chunk review.
+- **default** — as above. Sonnet 5.5 reviews UI with the T3 preview tools. Fable
+  5.2 is the deep consultant; Codex `gpt-6.2-astra` gives an outside view. Chunk
+  reviews come from outside the author's provider (Astra for Claude-written
+  work).
+- **claude-only** — no Codex. The same Claude roles and implementers; a fresh
+  Claude verifier (Opus ordinary, Fable high-impact) reviews Claude-written
+  work, labelled `degraded-independent-verification`, so high-impact phases
+  stop for the human at the verifier gate.
+- **cost-tiered** — Sonnet 5.5 plans and implements strong-tier work, Haiku 5.5
+  does the rest and reviews UI; role threads stay on Opus 5.5. Reviewed like
+  `default`; Opus replaces Fable except as adjudicator.
 
 All shipped profiles set `"rollover": "automatic"`: approving the profile also
-approves an automatic fresh-orchestrator handoff when context degrades (see
+approves automatic successor launches when a role is due a handoff (see
 `context-rollover.md`). Say "manual handoff" at startup to opt out.
-
-Tier keys match the skill's implementer tiers: `strong`, `routine`, `basic`.
-The phase capability assessment maps each phase's complexity (TINY, ROUTINE,
-COMPLEX) and plan detail to one of these tiers (`phase-capability.md`).
 
 ## Overriding per run
 
-Tell the skill in plain language — "use default but implement strong-tier phases on
-fable", "verify with Opus only", or "Astra for every phase" (sets `chain[0]`
-to `gpt-6.2-astra`). The orchestrator restates the resolved
-mapping before Phase 1 and asks you to approve it. The **phase capability
-assessment** (`phase-capability.md`) then decides, per phase, whether the chosen
-implementer needs a more detailed plan or a stronger model.
+Answer the H5 question, or later give a new answer, in plain language: "use
+default but implement strong-tier work on Fable", "review Claude-written work with Astra for every phase", "Codex at the
+priority tier for this job". The orchestrator restates the resolved mapping
+before Phase 1 and asks for approval.
 
 ## Creating your own
 
-Copy a shipped profile, rename it, edit the mappings. Validate JSON with
-`jq . profiles/yours.json`. Run `bin/pl-doctor` to confirm the CLIs it names are
-installed.
+Copy a shipped profile, rename it, edit the routes. Any provider T3 offers can
+fill any row, including Cursor, OpenCode or Antigravity implementers; keep the
+reviewer outside the implementer's provider. Check it with
+`python3 tests/check-profiles.py` and confirm each model and option in
+`orchestrator_capabilities`.

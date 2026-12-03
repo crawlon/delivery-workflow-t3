@@ -19,6 +19,7 @@ document disagree, this document wins until the rule file is fixed.
 | H2 | Claude 1.8.5 is the base text; Codex ideas are restated, never copied. | human |
 | H3 | Verifier choice merges both editions: the reviewer comes from a provider other than the material author; strength follows the ordinary / high-impact split. | human |
 | H4 | A trusted human approval counts wherever the human gave it, once the acting role has verified it at its source. | human |
+| H5 | When the planner skill is read in (establish, before any plan work), the planner asks the human which models the other roles use: owner, orchestrator, implementers and reviewers. It offers only models `orchestrator_capabilities` lists, with the A9 defaults and the H3 reviewer table as the recommended options, and records the answers as the role profile in its notes. The launch agreement reuses them and does not ask again; a later change is a new human answer. | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -33,7 +34,7 @@ reversible by one edit and listed so a review can challenge it):
 | A6 | Quota guard kept as the human's rule, per provider, active only where a reading exists; otherwise `quota=?`. | No quota view in T3. |
 | A7 | Design-review amendments and the milestone chunk-review gate kept (Claude). | Measured savings; catches cross-phase defects. |
 | A8 | Role names `Planner-<key>-g<N>`, `Owner-<key>-g<N>`, `Orchestrator-<plan-key>-g<N>`. | Claude convention. |
-| A9 | Default role models: planner, owner, orchestrator on Claude Opus 5.5 / high; implementers by capability tier (Opus / Sonnet / Haiku); Codex service tier `default` (Standard) unless the human picks another. | Claude edition defaults; T3 lets the human change any row. |
+| A9 | Recommended options in the H5 question (the human picks): role models: planner, owner, orchestrator on Claude Opus 5.5 / high; implementers by capability tier (Opus / Sonnet / Haiku); Codex service tier `default` (Standard) unless the human picks another. | Claude edition defaults; T3 lets the human change any row. |
 
 ## T3 mechanics (the only harness this edition supports)
 
@@ -81,8 +82,12 @@ checkpoint reads).
 
 3. Provider-domain work goes to that provider's strongest reviewer first (A4).
 4. A disputed finding: first ask the same verifier to clarify (same thread,
-   `t3_thread_send`); if still disputed, one bounded adjudication by a
-   different model, preferably a different provider.
+   `t3_thread_send`); if still disputed, one bounded adjudication by a model
+   that did not raise the finding and whose provider did not write the code
+   (when another provider is available).
+7. Cross-phase chunk and conformance reviews follow the same author rule: a
+   Claude-written range goes to Codex Astra, a Codex-written range to Claude
+   Fable.
 5. A human-approved cheaper confirmation (`Confirms: sol`) re-checks named
    fixes only; it never alone clears a high-impact phase.
 6. Separate candidates may be reviewed in parallel; one candidate has one

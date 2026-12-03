@@ -1,28 +1,32 @@
 # UI/UX Browser Review
 
-Ported from the Codex `$ui-ux-browser-review` skill and adapted to Claude Code. It
-is the canonical procedure for the `ui_reviewer` role in both phase modes. The
-`pl-ui-reviewer` subagent follows it directly; if a custom profile routes the
-review elsewhere, the orchestrator includes this procedure (or its path) in the
-delegated prompt.
+The canonical procedure for the `ui_reviewer` role in both phase modes, on any
+provider. The orchestrator names this file's absolute path in the UI review
+prompt; the reviewer thread reads it and follows it. When the reviewer cannot
+reach the app itself, a collector gathers the evidence and the reviewer judges
+it ([assisted collection](managed-execution.md#assisted-ui-evidence-collection));
+sections 1–2 then bind the collector and sections 3–5 the reviewer.
 
-**Browser control note (Claude-native):** the original relied on a separate
-`control-in-app-browser` skill. Here, first load the
-`anthropic-skills:built-in-browser` skill when it is available (it covers
-sign-ins, tabs, `preview_start`, and site approvals), then use the in-app
-**Browser pane** tools — `mcp__Claude_Browser__preview_start` / `navigate` to open the app,
-`read_page` / `get_page_text` to read structure and text, `computer` to click,
-type, scroll, hover, and screenshot, `find` to locate elements, `resize_window`
-to switch viewports (e.g. `mobile` 375-wide vs `desktop`), and
-`read_console_messages` for errors. Use `browser_batch` to chain predictable
-steps in one round trip, and `preview_list` / `preview_logs` to confirm which dev
-server is serving which worktree. Reset any emulated viewport to `desktop` when
-done. Prefer `read_page`/`get_page_text` over
-screenshots for verifying text and structure.
+**Browser control (T3 preview tools).** Load them with ToolSearch
+(`select:mcp__t3-code__<name>`) and check at startup that they work in your
+thread; if not, report it at once instead of reviewing from code. Use
+`preview_open` with an `environment-port` target (the dev server's port and
+path) or a URL, and `reuseExistingTab: false` so you get your own tab; act only
+on that tab. `preview_snapshot` reads the page state and accessibility tree
+(`includeImage` or `save` when you need to see or keep a screenshot);
+`preview_act` clicks, types, hovers, selects, presses keys and scrolls, targeting
+`aria-ref` locators from the latest snapshot; `preview_wait_for` lets the UI
+settle; `preview_resize` switches viewports (a phone preset such as
+`iphone-se`, then `fill` for desktop); `preview_evaluate` reads console errors or
+values the snapshot caps; `preview_status` and `t3_preview_list` show which tabs
+and server you are on (only `runtime: server` tabs can be driven here);
+`preview_set_appearance` checks light and dark when relevant. Reset the
+viewport to `fill` when done. Prefer snapshot text over screenshots for
+verifying text and structure.
 
 ## Purpose
 
-Use the in-app Browser to judge the experience people actually receive, not only
+Use the preview browser to judge the experience people actually receive, not only
 source code or a static screenshot. Review the intended flow in context, compare
 it with representative existing UI, and make every claim traceable to observed
 state.
@@ -47,7 +51,7 @@ state.
 
 ## 2. Exercise the UI in the Browser
 
-Use the Browser pane tools (see the note above) to drive the app. Test the real
+Use the preview tools (see the note above) to drive the app. Test the real
 user sequence rather than a single resting page. Include the primary task and
 meaningful adjacent states: initial/empty, loading where observable, validation or
 error, success/confirmation, menus or overlays, keyboard focus where relevant, and

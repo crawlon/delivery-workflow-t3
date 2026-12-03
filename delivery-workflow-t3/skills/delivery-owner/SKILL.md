@@ -1,6 +1,6 @@
 ---
 name: delivery-owner
-description: Coordinate delivery across interacting plans and dependencies from its own session — launch and steer orchestrator sessions, adopt plan revisions, decide the next delivery step and accept milestones — with an optional retained planner. Use when a roadmap needs continuing cross-plan ownership, or when a roadmap planner starts this role.
+description: Coordinate delivery across interacting plans and dependencies from its own T3 thread — launch and steer orchestrator threads, adopt plan revisions, decide the next delivery step and accept milestones — with an optional retained planner. Use when a roadmap needs continuing cross-plan ownership, or when a roadmap planner starts this role.
 ---
 
 # Delivery Owner
@@ -19,16 +19,19 @@ second dispatcher. Human decisions stay with the human.
 
 Usually the planner launched you. Read the
 [workflow agreement](../roadmap-planner/references/retained-planning.md) and the
-session mechanics in [sessions](../implementation-orchestrator/references/sessions.md).
+thread mechanics in [sessions](../implementation-orchestrator/references/sessions.md).
 Record whether a planner is bound; without one, plan progressively
 ([progressive planning](references/progressive-planning.md)).
 
-1. Claim your generation, set your title to `Owner-<key>-g<N>` and check it and
-   your model with `get_session "self"`, and use the
-   shared [context assessment](../implementation-orchestrator/references/shared-protocol.md#context-assessment).
+1. Learn your thread id from `orchestrator_capabilities` (`parentThreadId`),
+   claim your generation, confirm your title is `Owner-<key>-g<N>` (set it with
+   `t3_thread_update` if the human started you) and check your model with
+   `t3_thread_configure`, record the release pin your launcher passed
+   ([adopted release](../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)),
+   and use the shared [context assessment](../implementation-orchestrator/references/shared-protocol.md#context-assessment).
    Read repository instructions, the fixed target, the canonical plan and your
    index's [current snapshot](references/contracts.md#owner-index). On a plugin version newer than the one your brief records, read the [migration notes](../roadmap-planner/references/migration.md) and follow them. Reconcile
-   sessions, custody, original authority and pending gates. An observation
+   threads, custody, original authority and pending gates. An observation
    request permits observation and recommendations only.
 2. Assign the next outcome with its security, privacy and compatibility
    invariants, delegated technical choices, resources and reserved decisions.
@@ -37,15 +40,15 @@ Record whether a planner is bound; without one, plan progressively
    and [review policy](references/review-policy.md). Name the next observable
    result, its required evidence, dependencies and review boundary. Start with at
    most two active plans.
-4. Launch each orchestrator yourself (you are its sole launcher, so its notes reach
-   you) under [coordination](references/coordination.md), with `coordination:
+4. Launch each orchestrator yourself (you are its sole launcher, so its
+   completion notices reach you) under [coordination](references/coordination.md), with `coordination:
    owner-managed` and the approved `execution` setting. Verify its acknowledgement,
    then report actual readiness or the pending gate to the planner.
 
 ## Decide the next delivery step
 
-Run this loop on an actionable event (an orchestrator's turn-end note, a message,
-a due outcome inspection). Routine GREEN phases stay with their orchestrators.
+Run this loop on an actionable event (an orchestrator's completion notice, a
+message, a due outcome inspection). Routine GREEN phases stay with their orchestrators.
 
 1. **Establish progress.** Read the snapshot, the affected plan row and the
    changed checkpoint. Compare with the last meaningful capability milestone:
@@ -65,20 +68,21 @@ a due outcome inspection). Routine GREEN phases stay with their orchestrators.
    Use the retained planner for substantial roadmap proposals and direction
    reviews, and a [bounded consultation](references/contracts.md#bounded-consultation)
    for a hard technical question. Route reserved choices or missing permissions to
-   the session that will execute the action.
+   the thread that will execute the action. When a notice reports an
+   orchestrator blocked on a question to the human, leave it for the human:
+   never answer it with `t3_pending_request` or a message.
 4. **Move the responsible actor forward.** Adopt supported revisions, reconcile
    affected dependencies, and get acknowledgement of changed assignments. Send one
    concrete next action and observable result when needed. Informational events
-   need no reply: never answer `NO ACTION`, `ACK` or a status-only note. You send
-   the most messages of any role, so mind the
-   [send limit](../implementation-orchestrator/references/sessions.md#messages):
-   one message per lane per turn, all its decisions together.
+   need no reply: never answer `NO ACTION`, `ACK` or a status-only notice. You send
+   the most messages of any role: one message per lane per turn, all its
+   decisions together ([messages](../implementation-orchestrator/references/sessions.md#messages)).
 
 With a planner, send planning-content changes to it. Without one, you write the
 canonical plan through a worker. Record the decision, evidence limits, next
 result and actor, and next inspection in your snapshot. At a genuine pause, name
 the decision, the resumer and the actual recovery route. Never imply that saved
-state will wake another session.
+state will wake another thread.
 
 **Batch minor rulings.** A ruling that leaves an assignment's scope,
 acceptance, order and authority unchanged (a concurrence, a recorded planner
@@ -109,16 +113,18 @@ HEAD with no open blocker. Keep local verification, commit, integration and huma
 distinct. Reuse valid evidence without repeating whole audits.
 
 Reassess context after large review/repair cycles and before ending substantive
-coordination: call `get_usage` `"self"` (ToolSearch
-`select:mcp__ccd_session_mgmt__get_usage` when deferred). You rely on
-compaction: keep your brief current and under about 150 lines so a compaction
-loses nothing, and reconcile it once after each, with no compaction limit.
-Hand off at the next settled-jobs boundary when one reread cannot close a brief
-gap (or, when auto-compact is off, unknown or above about 400k, at 300k tokens
-or 75% of the window)
+coordination. T3 gives no context reading, so judge from your compaction count
+and the state of your brief. You rely on compaction: keep your brief current
+and under about 150 lines so a compaction loses nothing, and reconcile it once
+after each, with no compaction limit. Hand off at the next settled-jobs
+boundary when one reread cannot close a brief gap, and tell the human in one
+line why
 ([planner and owner](../implementation-orchestrator/references/shared-protocol.md#planner-and-owner)). When a handoff is due, prepare the packet, record your
 relinquishment, and either signal `HANDOFF_DUE` to the current planner (by
-`SendMessage` when it is not your launcher), which launches your successor or, with no planner, launch the successor yourself
+`t3_thread_send` when it is not your launcher), which launches your successor or, with no planner, launch the successor yourself
 ([who launches the successor](../implementation-orchestrator/references/context-rollover.md#who-launches-the-successor)).
-Your orchestrators keep running; the successor rebinds them. Carry pending decisions, approvals, planner binding, the last
+Your orchestrators keep running; the successor rebinds them. The successor must
+read the owner's SKILL.md, the entrypoint matching its role; its overseer checks
+that in its acknowledgement before relying on it. Carry pending decisions,
+approvals with their source thread and item ids, planner binding, the last
 goal assessment and the last `Handover:` result.

@@ -1,195 +1,119 @@
-# Backends: transports for each role's LLM
+# Routes: how each worker and reviewer starts
 
-A role runs on exactly one backend per call:
+A route is how one worker, reviewer or consultant runs for one call. There are
+two kinds:
 
-- **Inside Claude** — the Agent tool (`claude-subagent`). This is how planning,
-  implementation, UI review, consultation, and the fallback verifier run.
-- **Outside Claude** — Bash wrappers in the plugin's `bin/` (on the Bash PATH)
-  that call an external CLI non-interactively. The shipped profiles use only `pl-codex`,
-  for the primary verifier and outside-view consultation. `pl-agy` (Gemini via
-  Antigravity), `pl-cursor` and `pl-opencode` remain available for custom profiles.
+- **Native subagent** — the role thread's own subagent tool, in the same
+  thread. Use it when the worker runs on the role thread's own provider and
+  needs no setting the subagent tool cannot give.
+- **Delegated child** — a T3 `delegate_task` child thread. Use it for any other
+  provider, or when the route needs a model, effort, Codex service tier or
+  interaction mode that the native tool cannot set.
 
-The orchestrator picks the backend, model, and effort from the active profile and
-the phase's capability decision. Never ask a model to choose its own route or to
-run comparison prompts.
+The orchestrator picks the route, model and effort from the approved
+[role profile](shared-protocol.md#role-profiles), the phase's capability
+decision and the [reviewer choice](shared-protocol.md#choosing-a-reviewer-or-consultant).
+Never ask a model to choose its own route or to run comparison prompts.
 
-## claude-subagent (Agent tool)
+The role texts live in the plugin's `agents/` folder: `pl-implementer`
+(edits), `pl-planner`, `pl-ui-reviewer` and `pl-verifier` (no edits). Every
+route uses them, whatever its provider.
 
-Call the Agent tool with `subagent_type: "delivery-workflow:<name>"`, a `model`, and —
-when the profile gives one — an `effort`:
+## Check the catalog at startup
 
-| subagent | role | edits? |
-|---|---|---|
-| `delivery-workflow:pl-implementer` | implementer | yes |
-| `delivery-workflow:pl-planner` | planner | no |
-| `delivery-workflow:pl-ui-reviewer` | UI/UX reviewer (Browser pane) | no |
-| `delivery-workflow:pl-verifier` | verifier | no |
+Call `orchestrator_capabilities` once at startup. It lists the providers, their
+`providerInstanceId`, the models and the options (effort, Codex `serviceTier`)
+that `delegate_task` accepts. Resolve every profile row against it and record
+the exact provider instance, model id and option values in the brief. A row
+whose provider or model is not listed is unavailable: say so in the startup
+gate, not mid-phase. Never substitute another model silently. Use `search`
+when a model is not in the short list.
 
-Models available through the Agent `model` parameter:
+## Native subagent
 
-| alias | model | use in the shipped profiles |
-|---|---|---|
-| `opus` | Claude Opus 5.5 | planner, strong-tier implementer, fallback verifier for routine and basic phases |
-| `sonnet` | Claude Sonnet 5.5 | routine-tier implementer, UI reviewer |
-| `haiku` | Claude Haiku 5.5 | basic-tier implementer |
-| `fable` | Claude Fable (currently 5.2) | deep consultant, chunk reviewer, fallback verifier for strong-tier and high-impact phases, adjudicator for disputed findings (see `shared-protocol.md` → Choosing a reviewer or consultant) |
+**Claude thread.** Call the Agent tool with `subagent_type:
+"delivery-workflow-t3:pl-<role>"`, a `model` (`opus`, `sonnet`, `haiku`, `fable`)
+and, when the profile gives one, an `effort` (`low | medium | high | xhigh |
+max`). Omit `effort` when the route has none. For research, the built-in
+`Explore` agent also qualifies.
 
-`effort` is `low | medium | high | xhigh | max`. The profile is the explicit
-instruction that allows setting it; when a route has no `effort`, omit the
-parameter. Record the alias, the model it resolved to, and the effort in durable
-state.
+**Codex thread.** Use Codex's own subagent tool with the role text: tell the
+subagent to read `<plugin root>/agents/pl-<role>.md` by absolute path first,
+then give it the prompt from `agent-prompts.md`.
 
-Rules specific to this harness:
+Rules for native subagents:
 
-- **Never use a fork** (`subagent_type: "fork"`) for a role. A fork inherits the
-  orchestrator's whole conversation, so it is neither bounded nor independent.
-  Every role gets a fresh agent and a self-contained prompt from
-  `agent-prompts.md`.
-- **Never pass `isolation: "worktree"` to the implementer.** Its edits must land in
-  the phase worktree, where the orchestrator inspects and commits them. Read-only
-  roles also work in the phase worktree.
-- Subagents run in the background; the result arrives as a task notification.
-  Do not predict, summarize, or act on a result before it arrives (see
-  `delegated-jobs.md`). Use `SendMessage` to give the *same* implementer a repair
-  when its context helps; start a fresh agent when independence matters.
+- **Never use a fork** (a subagent that inherits the thread's conversation) for
+  a role. A fork is neither bounded nor independent. Every role gets a fresh
+  agent and a self-contained prompt from `agent-prompts.md`.
+- **Never give the implementer its own worktree.** Its edits must land in the
+  phase workspace, where the orchestrator inspects and commits them. Read-only
+  roles also work in the phase workspace.
+- The result arrives as the subagent's completion. Do not predict, summarize or
+  act on a result before it arrives (see `delegated-jobs.md`). Send a repair to
+  the *same* implementer when its context helps; start a fresh agent when
+  independence matters.
 - A subagent's report is advisory. The orchestrator inspects the real diff.
 
-## codex → `pl-codex` (+ `pl-status`)
+## Delegated child
 
-The plugin's `bin/` is on the Bash PATH: call `pl-codex`, `pl-status`, and
-`pl-doctor` by name. (`${CLAUDE_PLUGIN_ROOT}` is not set in Bash; do not use it.)
+Call `delegate_task` with:
 
-```text
-pl-codex <plan|ask|impl> --model <id> [--effort LEVEL] [--tier standard|fast|ultrafast] [--run-dir DIR] [--cd DIR] [--prompt-file F] "<prompt>"
-pl-codex ask --model gpt-6.2-sol --effort high --run-dir <dir> --cd <worktree> --prompt-file <brief>
-pl-codex ask --model gpt-6.2-astra --effort high --run-dir <dir> --cd <worktree> --prompt-file <brief>   # high-impact
-pl-status <run-dir|latest>
-pl-status --watch <run-dir>
-```
+- `mode: "async"`. The completion notice wakes you; never wait in the turn.
+- `task`: the self-contained prompt from `agent-prompts.md`. Its first line
+  tells the child to read `<plugin root>/agents/pl-<role>.md` by absolute path
+  and to follow it. The child sees nothing of your thread. No secrets.
+- `title`: `<role>-<phase>-<n>` under your canonical name (for example
+  `Orchestrator-auth-g1 P3 verify-1`), and a stable `clientRequestId` (the same
+  string, lowercase). If the outcome of the call is unknown, retry with the
+  **same** `clientRequestId`, never a new one.
+- `role`: `implementation`, `review`, `research` or `design`, to match the job.
+- `target.providerInstanceId`, `target.model`, `target.options` from the
+  resolved profile row. Pass `effort` when the row gives one.
+- `isolation: "shared"`, so the child works in your checkout, which must be the
+  phase workspace. Never `"worktree"` for an implementer.
+- `runtimeMode`: omit it. A narrower mode pauses the child for human approvals;
+  it does not make the child read-only.
 
-What `pl-codex` does for you:
+Record the returned `childThreadId` and `taskId` in the brief right after the
+call, before you end the turn.
 
-- **Clean output.** Codex runs with `--json --ephemeral -o`. Stdout carries only
-  the final message (the verdict block); the event stream goes to
-  `<run>/events.jsonl` and Codex's stderr to `<run>/stderr.log`. Read those only
-  to diagnose a failure, never as routine output.
-- **A run directory per call** (`--run-dir`, else a new dir under
-  `${TMPDIR}/pl-runs`), with a `status` file (`state`, pids, model, effort,
-  tier, start/end, `rc`). Choose `--run-dir` yourself (for example
-  `<scratchpad>/pl-runs/p3-verify-1`) so you know where to look before the job
-  ends, and record it in durable state.
-- Start every command with `pl-codex` / `pl-status` — no `VAR=value` prefix and
-  no `cd … &&` — so the user's allow rules (`Bash(pl-codex *)`) match and no
-  approval prompt interrupts the loop. Use flags instead of env vars.
-- **Deadline:** `PL_MAX_SECONDS` (default 1800 for plan/ask, 3600 for impl) →
-  exit `124`, state `timed_out`.
-- **Stall watchdog:** no new Codex event for `PL_STALL_SECONDS` (default 600) →
-  the Codex process group is stopped, exit `125`, state `stalled`. A hung call
-  therefore ends on its own within about ten minutes of going silent.
-- **Empty final message** → exit `65`, state `failed`.
-- `plan`/`ask` run `-s read-only`, so a verifier may be unable to run tests
-  that create files; the orchestrator's own full run is the evidence for them
-  (see the verification prompt). `impl` runs `-s workspace-write
-  --approve-for-me`. Never pass `--dangerously-bypass-approvals-and-sandbox`.
-  `--effort` sets `model_reasoning_effort`. `PL_CODEX_SKIP_GIT=1` adds
-  `--skip-git-repo-check`.
-- **Standard tier.** Every call runs at Codex's Standard tier, even when fast
-  mode is on in `~/.codex/config.toml`. Pass `--tier fast` or
-  `--tier ultrafast` only when the brief records the human's choice for that
-  job ([speed tier](shared-protocol.md#choosing-a-reviewer-or-consultant)).
-  The run's `status` file records the tier.
+**Codex service tier.** Pass `serviceTier: "default"` (Standard) on every Codex
+route unless the brief records the human's choice of another tier for that
+job ([speed tier](shared-protocol.md#choosing-a-reviewer-or-consultant)). Never
+pick a faster tier yourself, and never rely on the child inheriting one.
 
-How to run and watch it:
+**Read-only workers** (verifier, planner, consultant, UI reviewer). T3 has no
+tool allow-list for a child, so use three guards together:
 
-1. Write the brief to a file in the scratchpad and launch `pl-codex` with Bash
-   `run_in_background: true`. The exit notification is the terminal result.
-2. Right after launching (it waits up to 60 s for the run to appear), arm one
-   **Monitor** with
-   `pl-status --watch --interval 15 <run-dir>` (`timeout_ms` 1800000). It stays
-   silent while the run is healthy and emits a line only when health turns
-   `quiet` or `unknown`, and when the run ends or dies, then exits. Every line
-   wakes you, so a healthy run costs no extra turn. Your overseer receives a note at
-   every turn end, so when a line wakes you and nothing needs deciding, end the
-   turn with one line starting `NO ACTION:` (see [events](sessions.md#events-instead-of-polling)). A `quiet` line is information, not failure:
-   high-effort reasoning can go silent for minutes. The watchdog decides when
-   silence is a stall. If the Monitor expires while the run is still alive,
-   re-arm it once.
-3. Whenever you need to know — the user asks, a `quiet` line arrived, or you are
-   about to decide something that depends on the result — run
-   `pl-status <run-dir>` once. It reads only metadata (elapsed, idle seconds
-   since the last event, event count, last event type), never the prompt or
-   output. Exit codes: `0` running, `1` finished, `2` dead, `3` unknown state
-   (report it; do not treat it as finished).
-4. `health=dead` means the wrapper vanished without a terminal state (for example
-   the session was killed). Treat it as a terminal transport failure: record it,
-   then follow the verifier chain. Never start a second call for the same role
-   while one is `ok` or `quiet`.
-5. Do not loop `sleep` + `pl-status` yourself, and do not read `events.jsonl` to
-   follow progress.
+1. `interactionMode: "plan"` where the provider honours it.
+2. The prompt prohibition in `agent-prompts.md`: no edits, no commits, no
+   writes outside the stated scratch folder.
+3. Run `git status --short` in the phase workspace before launch and after the
+   result arrives. Any new or changed path the child made is an unexpected
+   write: record it, preserve it, and treat the review as tainted (a fresh
+   review is needed after the workspace is restored under the mode's stop
+   rules). Do not run your own edits in between, or the check proves nothing.
 
-A Codex verdict is cross-provider relative to the Claude orchestrator and Claude
-implementers — that is why it is the primary verifier.
+A read-only child that cannot run tests which write files may rely on the
+orchestrator's own full run as evidence (see the verification prompt).
 
-## Optional: Antigravity → `pl-agy`
+**Evidence from the run.** The model you passed is the requested model. Check
+it with `t3_thread_configure` (read, with the child's `threadId`); effort is not
+shown there, so the launch options are the evidence. Record the route as
+requested-and-checked, or as requested only when the read fails.
 
-Wraps the Antigravity CLI (`agy -p`) for a Gemini outside view the human asks
-for. It is [not a review route](shared-protocol.md#choosing-a-reviewer-or-consultant):
-never a profile's verifier, fallback or adjudicator. Same
-run directory, `status` file, deadline, stall watchdog and exit codes
-as `pl-codex`, so `pl-status` and the Monitor steps above apply unchanged.
-Roles: `plan` and `ask` only; there is no `impl`.
+A cross-provider child is how an Anthropic thread gets an OpenAI review and an
+OpenAI thread gets an Anthropic review. That is why delegated children carry
+most verification.
 
-```text
-pl-agy ask --model gemini-4-neon-high --run-dir <dir> --cd <worktree> [--add-dir <folder>]... --prompt-file <brief>
-```
+## Not routes
 
-- **Read-only by construction.** It runs agy's Default mode with `--sandbox`
-  and a session-only rule that allows commands. The OS sandbox makes the
-  workspace and home read-only and blocks the network; only `/tmp` is
-  writable, so a reviewer can run tests that write only there. File edit and
-  write tools still need approval, which headless mode refuses. Plan mode is
-  not used: it writes a plan and waits instead of answering.
-- **A refusal ends the run.** Headless agy stops with no output at the first
-  refused tool. The wrapper puts a short operating note before the prompt and
-  reports any refusal as `failed` with `reason=denied:<actions>`, and an answer
-  cut off early (`finished_reason` set) as `reason=finished:<why>`. Treat it like a
-  transport failure: retry once with the brief made more explicit, then drop
-  the outside view and tell the human. Name every folder the brief reads outside `--cd` with `--add-dir`;
-  reads outside the workspace are refused too.
-- **Sandbox guard.** agy's log (`<run>/agy.log`) must say the terminal sandbox
-  was enabled, and no warning may say it is unavailable; otherwise the run
-  fails with `rc 70` and its output is discarded.
-- **Auth.** A key file (`~/.config/pl-agy/gemini-api-key`, mode 600, written
-  by the human) selects the Gemini API key for that run only (an inherited
-  `GOOGLE_API_KEY` is dropped); without it agy uses its saved sign-in. The
-  reviewer's commands can see the key in their environment: the operating note
-  forbids printing it, and the wrapper redacts the key value from the run
-  folder afterwards. Which account pays, and whether the project's code
-  may go to it, is provider consent the human gives per project.
-- **Models.** Ids carry the effort (`gemini-4-neon-high`); list them with
-  `agy models`. Never substitute another model silently.
-- The final message comes from agy's last `result` event; token usage goes to
-  `<run>/usage`.
+There are no CLI wrappers in this edition. `pl-codex`, `pl-agy`, `pl-cursor`,
+`pl-opencode`, `pl-status` and `pl-doctor` belong to the Claude desktop edition
+and are not used. Gemini, reached as a delegated child when T3 lists it, is
+[not a review route](shared-protocol.md#choosing-a-reviewer-or-consultant):
+only an extra outside view the human asks for.
 
-## Optional: cursor → `bin/pl-cursor`, opencode → `bin/pl-opencode`
-
-Same contract as `pl-codex`. `pl-cursor` wraps `cursor-agent` (`plan`/`ask` are
-read-only; `impl` adds `--force` only when `PL_CURSOR_FORCE=1` and the profile
-authorized the workspace). `pl-opencode` wraps `opencode run` with
-`provider/model[#variant]` ids. Check model ids before use
-(`cursor-agent --list-models`); never silently substitute another model. On macOS,
-`SecItemCopyMatching -50` or `EPERM` before any model request is a Keychain
-permission failure, not a model failure: retry once, then stop with a
-platform-permission gate.
-
-## Common wrapper contract
-
-- First positional arg is the role verb: `plan`, `ask`, or `impl`.
-- `--model <id>` is required. `--cd <dir>` sets the working root (default `$PWD`).
-- The prompt is the final argument, `-` for stdin, or `--prompt-file <path>`.
-- Exit `0` with non-empty stdout = terminal success. Non-zero = terminal
-  failure; `124` = deadline (`PL_MAX_SECONDS`), `125` = stalled (`pl-codex`
-  only). Lifecycle events go to
-  stderr as `PL_EVENT backend=<b> state=started|succeeded|failed|timed_out`.
-- Wrappers are transport only. All role/safety policy lives in the prompt
-  (`agent-prompts.md`) and these references.
+All role and safety policy lives in the prompt (`agent-prompts.md`) and these
+references. A route is transport only.

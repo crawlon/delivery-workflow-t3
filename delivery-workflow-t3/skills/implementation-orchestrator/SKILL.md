@@ -1,14 +1,14 @@
 ---
 name: implementation-orchestrator
-description: Execute an approved multi-phase plan as the orchestrator — delegate implementation to Claude subagents, verify each phase once (Codex gpt-6.2-sol, or gpt-6.2-astra for high-impact work; Fable or Opus as fallback), gate commits, and hand off safely. Supports standalone or owner-managed coordination and gated or explicitly authorized autopilot execution. Use for "phase implementation loop", "run the phase loop", "gated implementation", "autopilot this plan", "implement this plan phase by phase", or when a roadmap planner or delivery owner starts this role.
+description: Execute an approved multi-phase plan as the orchestrator in a T3 Code thread — delegate implementation to worker threads on any provider T3 offers, verify each phase once with a reviewer from a provider other than the code's author (Codex gpt-6.2-sol, or gpt-6.2-astra for high-impact work, when Claude wrote it; Claude Opus 5.5, or Fable for high-impact work, when Codex wrote it), gate commits, and hand off safely. Supports standalone or owner-managed coordination and gated or explicitly authorized autopilot execution. Use for "phase implementation loop", "run the phase loop", "gated implementation", "autopilot this plan", "implement this plan phase by phase", or when a roadmap planner or delivery owner starts this role.
 ---
 
 # Implementation Orchestrator
 
 Own execution toward the approved outcome: route bounded work, inspect actual
 changes and evidence, enforce verification and authority, and advance the next
-eligible step. **This session never implements code itself**: implementation uses
-separate worker subagents, substantive verification uses independent reviewers.
+eligible step. **This thread never implements code itself**: implementation uses
+separate worker threads, substantive verification uses independent reviewers.
 Keep routine work local and report only actionable changes.
 
 ```text
@@ -26,7 +26,8 @@ Record these settings in the current brief (see
 Role: implementation-orchestrator; SKILL.md path and plugin version:
 Coordination: standalone | owner-managed; coordinator binding:
 Execution: gated | autopilot; original approval/envelope source:
-Retained planner: verified session binding | none:
+Own thread id (orchestrator_capabilities parentThreadId); overseer name and id:
+Retained planner: verified thread binding | none:
 Profile rows (role/model/effort/fallback/selection source):
 Workspace/ownership, plan revision, current phase, pending gates, next result:
 ```
@@ -57,30 +58,30 @@ Before delegation read [delegated jobs](references/delegated-jobs.md),
 [backends](references/backends.md) and [prompt contracts](references/agent-prompts.md);
 before a UI review read [UI/UX review](references/ui-ux-review.md). Session
 launch, messaging and claims follow [sessions](references/sessions.md). Verify the
-actual model and effort against the [role profiles](references/shared-protocol.md#role-profiles)
-with `get_session`; loading a skill does not change the model.
+actual model against the [role profiles](references/shared-protocol.md#role-profiles)
+with `t3_thread_configure` (read, your own thread id); it does not show effort,
+so the launch options your overseer recorded are the effort evidence. Reading a
+skill does not change the model.
 
-## Harness integration
+## T3 integration
 
-Use the session's own tools where they exist; fall back to plain chat otherwise.
+T3 tools are deferred: load each with ToolSearch (`select:mcp__t3-code__<name>`)
+before its first call ([sessions](references/sessions.md)).
 
-- **Task list:** make each phase a step in `update_plan` and advance it at gates.
-- **Questions and approvals:** ask startup and stop questions with
-  `AskUserQuestion` (one question, recommended option first). In gated mode ask
-  the per-phase commit approval as one blocked `wrap_up` question that names a
-  single recommended option ("Commit P<N> and continue to P<N+1>?"), with no
-  buttons: the app reserves commit go-ahead buttons for its own `commit` action.
-  Never use that action here: it cannot be limited to the phase's own paths. The
-  human types the answer; a bare "yes" or "approved" means the recommended
-  option, "commit only" means stop after the commit. Only the human's answer in
-  this session counts ([commit and continuation](references/execution-modes.md#commit-and-continuation)).
-- **Branch:** when the launch brief or the human named the plan branch, create it
-  with git; otherwise use `propose_branch` when the session offers it
-  ([standalone startup](references/standalone-startup.md) step 6).
-- **Long jobs:** subagents run in the background; Codex runs as a background Bash
-  job watched by a `pl-status --watch` Monitor. End the turn while they run and
-  continue on their notification. Never poll, except one background wait after
-  a compaction with a subagent job in flight ([delegated jobs](references/delegated-jobs.md)).
+- **Task list:** track phases with your provider's own todo tool when it has one
+  (Claude `TodoWrite`); otherwise the current brief is the only list.
+- **Questions and approvals:** ask one question at a time, recommended option
+  first. In a Claude thread use `AskUserQuestion`; on another provider use its
+  own question tool, or end the turn with the question as the first line. In
+  gated mode the per-phase commit approval names a single recommended option
+  ("Commit P<N> and continue to P<N+1>?"). A bare "yes" or "approved" means the
+  recommended option; "commit only" means stop after the commit. Which answers
+  count is set by [human approvals across threads](references/execution-modes.md#human-approvals-across-threads).
+- **Branch:** create the plan branch with plain git (`git switch -c`), or work
+  in the worktree your launcher gave you ([standalone startup](references/standalone-startup.md) step 6).
+- **Long jobs:** workers and reviewers are delegated threads
+  ([delegated jobs](references/delegated-jobs.md), [backends](references/backends.md)).
+  End the turn while they run; T3's completion notice wakes you. Never poll.
 
 ## Execute and advance
 
@@ -120,16 +121,17 @@ neither holds a commit.
 ## Handoff and completion
 
 Use the shared [context assessment](references/shared-protocol.md#context-assessment)
-before substantial work and at terminal evidence/phase boundaries. Measure, never
-guess: call `get_usage` `"self"` (load it with ToolSearch
-`select:mcp__ccd_session_mgmt__get_usage` when deferred). Compaction is your
+before substantial work and at terminal evidence/phase boundaries. T3 gives no
+context reading, so the assessment is your judgement plus the compaction count;
+numeric thresholds apply only when a usage reading exists. Compaction is your
 normal reset: keep the brief compaction-safe before every evidence-heavy step,
-and work through `compactions: N` automatic compactions (2 by default),
-reconciling the brief once after each. Only in the final cycle, after the Nth
-compaction, do the handoff thresholds apply: at 250k tokens or 60% of the
-auto-compact point (`percentUsed / autoCompactsAtPercent`), finish the current
-phase and hand off at its boundary; hand off by 300k or 75%
+and work through `compactions: N` compactions (2 by default), reconciling the
+brief once after each and reassessing before any handoff made for context alone.
+In the final cycle, after the Nth compaction, finish the current phase and hand
+off at its boundary
 ([compaction cycles](references/shared-protocol.md#compaction-cycles-orchestrators)).
+A `PREPARE_HANDOFF` whose basis has not changed cannot be deferred a second time:
+hand off at the next safe boundary.
 Keep the brief current before every long step and under about 150 lines. When due and
 authorized, use [context rollover](references/context-rollover.md): settle your
 jobs, carry the coordination, execution and handoff settings, original authority, evidence, repair counts and

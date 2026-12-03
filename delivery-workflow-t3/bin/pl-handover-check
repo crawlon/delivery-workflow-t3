@@ -35,8 +35,9 @@ for doc in "$@"; do
            grep -vE '^$|^[a-z]+:|^/|^~' | sort -u)
   n=$(grep -cE '(/Users/|/home/|~/|/private/|/tmp/|Application Support)' "$doc")
   [ "$n" -gt 0 ] && info "$doc has $n line(s) with local-only paths: the entry must say what each holds and how a successor gets it"
-  n=$(grep -cE 'local_[0-9a-f]{8}-' "$doc")
-  [ "$n" -gt 0 ] && info "$doc has $n line(s) with session ids: durable text should name roles and files, not sessions"
+  # T3 thread ids: bare UUIDs and prefixed ids such as thread:delegated-task:... or mcp:launch:...
+  n=$(grep -cE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(thread|mcp):[a-z-]+:[A-Za-z0-9_.:-]+' "$doc")
+  [ "$n" -gt 0 ] && info "$doc has $n line(s) with thread ids: durable text should name roles and files, not threads"
 done
 
 [ "$standing" -eq 1 ] && ok "a 'Standing delivery practice' section exists" ||

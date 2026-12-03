@@ -1,0 +1,7 @@
+interface:
+  display_name: "Delivery Owner (T3)"
+  short_description: "Steer orchestrator threads across interacting plans."
+  default_prompt: "Use $delivery-owner to coordinate this roadmap's orchestrator threads under the approved settings."
+
+policy:
+  allow_implicit_invocation: false

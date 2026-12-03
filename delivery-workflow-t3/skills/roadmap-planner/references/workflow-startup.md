@@ -1,114 +1,140 @@
 # Start The Workflow From The Planner
 
-Use only when the human asks this planning session to start execution of its
+Use only when the human asks this planning thread to start execution of its
 approved plan. Direction review alone never launches anything. The planner stays
-in this session; the human does not invoke skills in the new sessions.
+in this thread; the human does not load skills in the new threads.
 
 ## Choose and launch once
 
 1. Read the approved plan, fixed outcome, acceptance and original action
-   authority. Reconcile existing role sessions (`list_sessions {"linked": true}`)
-   and the exact workspace, branch, HEAD and dirty ownership. Prefer **one
-   standalone orchestrator** for a single execution stream, including a
-   multi-phase plan. Use an **owner** for interacting plans, shared dependencies,
-   or a progressively planned roadmap. Several phases alone do not justify an
-   owner. State the choice in one line.
-2. Reuse the approved execution mode, [role profiles](../../implementation-orchestrator/references/shared-protocol.md#role-profiles),
-   provider consent and permissions. Resolve anything missing in one
+   authority. Reconcile existing role threads (`t3_thread_list`, and any
+   `LAUNCH_PENDING` record in your notes) and the exact workspace, branch, HEAD
+   and dirty ownership. Prefer **one standalone orchestrator** for a single
+   execution stream, including a multi-phase plan. Use an **owner** for
+   interacting plans, shared dependencies, or a progressively planned roadmap.
+   Several phases alone do not justify an owner. State the choice in one line.
+2. Confirm the workspace is a registered T3 project: find the project whose
+   root is the delivery folder (`t3_project_list`) and record its `projectId`.
+   If none matches, ask the human in one line to add the folder as a T3 project,
+   and record the launch as pending until they confirm; do not register it
+   yourself or launch into another project.
+3. Reuse the approved execution mode, the role profile the human chose when
+   you established ([role profiles](../../implementation-orchestrator/references/shared-protocol.md#role-profiles)),
+   provider consent and authority. Resolve anything missing in one
    [bounded agreement](#bounded-coordination-agreement) before launch. Set the
    [planner checkpoint and maximum interval](retained-planning.md#direction-reviews)
    and pass them to the coordinator.
-3. Commit the approved plan revision (planning documents only — the planner's
+4. Commit the approved plan revision (planning documents only — the planner's
    own paths) so the coordinator can bind to a retrievable revision. This is a
    planning commit, not execution; it needs the human's approval of planner
    writes, which the bounded agreement covers. Include a Standing delivery
    practice section (with its `Tracker:` line) and an entry-point pointer, a
    few lines for a short plan, and run the [handover check](../../implementation-orchestrator/references/shared-protocol.md#handover-readiness)
    on them.
-4. Launch under [launch a role session](../../implementation-orchestrator/references/sessions.md#launch-a-role-session)
-   with the child startup prompt below. Record `LAUNCH_PENDING <name> <id>` in your
-   planner notes before relying on the child.
-5. **Standalone:** you launch one orchestrator (`coordination: standalone`).
+5. Launch under [launch a role session](../../implementation-orchestrator/references/sessions.md#launch-a-role-session)
+   with the child startup prompt below: `delegate_task` with `mode: "async"`,
+   the canonical name as `title`, a stable `clientRequestId`, the project's
+   `projectId`, `isolation: "shared"` (the coordinator works in the project
+   checkout), and the approved provider, model and options. Record
+   `LAUNCH_PENDING <name> <childThreadId> <taskId>` in your planner notes before
+   relying on the child. If the call's outcome is unknown, look for the title in
+   `t3_thread_list` and retry only with the same `clientRequestId`. Without
+   `delegate_task`, use [the manual route](../../implementation-orchestrator/references/sessions.md#without-session-tools).
+6. **Standalone:** you launch one orchestrator (`coordination: standalone`).
    **Managed:** you launch one owner; it establishes its index and first
-   assignment and launches the first orchestrator itself. Never launch the managed
-   orchestrator yourself — its notes must reach the owner.
-6. Observe startup ([observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup))
-   until the coordinator acknowledges its role, writer binding, its settings, its
-   verified model/effort, the workspace, the loaded skill and the next observable
-   result or exact pending gate. Then send it the `CONTINUE` message
-   ([observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup)),
-   unless it named a pending human gate. For managed startup, the owner does the
-   same for its orchestrator and reports the result to you. Report a real
-   approval or recovery boundary accurately; never launch a duplicate to escape it.
+   assignment and launches the first orchestrator itself (a parallel lane gets
+   `isolation: "worktree"`). Never launch the managed orchestrator yourself —
+   its completion notices must reach the owner.
+7. Observe startup ([observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup)):
+   the child's first completion notice wakes you. Confirm in its brief that it
+   recorded its role, writer binding, settings, workspace, the skill path and
+   release it read, and the next observable result or exact pending gate; check
+   its model with `t3_thread_configure`. Then send it the `CONTINUE` message
+   with `t3_thread_send`, stating its thread id, unless it named a pending human
+   gate (the human answers that in the child's thread). For managed startup,
+   the owner does the same for its orchestrator and reports the result to you.
+   Report a real approval or recovery boundary accurately; never launch a
+   duplicate to escape it.
 
-| Child role | Skill to invoke | Settings |
+| Child role | Role entrypoint (read by absolute path) | Settings |
 | --- | --- | --- |
-| Standalone orchestrator | `delivery-workflow:implementation-orchestrator` | `coordination: standalone`; approved `execution: gated \| autopilot` |
-| Owner | `delivery-workflow:delivery-owner` | carries each child's approved execution setting into its assignment |
-| Owner's orchestrator (launched by the owner) | `delivery-workflow:implementation-orchestrator` | `coordination: owner-managed`; approved `execution` |
+| Standalone orchestrator | `<plugin root>/skills/implementation-orchestrator/SKILL.md` | `coordination: standalone`; approved `execution: gated \| autopilot` |
+| Owner | `<plugin root>/skills/delivery-owner/SKILL.md` | carries each child's approved execution setting into its assignment |
+| Owner's orchestrator (launched by the owner) | `<plugin root>/skills/implementation-orchestrator/SKILL.md` | `coordination: owner-managed`; approved `execution` |
 
+`<plugin root>` is the absolute folder of the plugin release this thread runs,
+passed unchanged as the [release pin](../../implementation-orchestrator/references/shared-protocol.md#adopted-skill-release).
 Without approved autopilot, select gated execution.
 
 ## Bounded coordination agreement
 
-Use one `AskUserQuestion` (or one concrete message) naming: the plan or roadmap;
-the roles to launch and the launcher of each; each role's model and effort,
-permitted fallbacks and successor coverage; the permission mode all sessions will
-share; the message directions and purposes (for example orchestrator → planner
-for direction questions); provider consent for Codex verification and outside-view consultation; the
+Ask once in this thread (your question tool, such as Claude's
+`AskUserQuestion`, or one concrete message), naming: the plan or roadmap; the
+T3 project and isolation of each role; the roles to launch and the launcher of
+each, on the routes of the recorded role profile (do not ask about models
+again; ask only for a route the profile lacks, offering only values
+`orchestrator_capabilities` lists), with permitted fallbacks and successor
+coverage; the message directions and purposes (for example
+orchestrator → planner for direction questions); provider consent for each
+provider that will receive repository content (role threads, implementers,
+verifiers under [verifier selection](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant),
+and outside-view consultation); the
 [tracker mirror](../../implementation-orchestrator/references/shared-protocol.md#tracker-mirror)
 line (on by default when the repository names a tracker; "no mirror" opts
 out); a scheduled [backstop](../../implementation-orchestrator/references/sessions.md#backstop)
-only when a role will run unattended for more than a day with no other session
+only when a role will run unattended for more than a day with no other thread
 watching (otherwise "no backstop" is the default and recommended answer);
-whether successor handoffs are
-automatic (the default: an overseer starts the successor without asking where
-the app allows it, and otherwise a one-click card appears, or a request
-for a typed `Launch <name>` when the child works in another folder; an owner the planner
-launches offers cards unless the human types one line in its session, which the
-planner hands over at owner startup) or manual
+whether successor handoffs are automatic (the default: an overseer launches
+the successor without asking) or manual (it asks the human before each launch)
 ([automatic handoffs](../../implementation-orchestrator/references/sessions.md#automatic-handoffs));
 how many automatic compactions each orchestrator works through before its
 final cycle (`compactions: 2` by default, or 3; planners and owners have no
 limit); the weekly [quota pause](../../implementation-orchestrator/references/shared-protocol.md#quota-guard)
-(`quota: 95%` unless the human names another);
-and the assignment's end. State which execution grants carry forward and which actions
-still lack authority. Propose coverage for the remaining assignment and its
-verified successors rather than one generation at a time; keep narrower coverage
-if the human chooses it. Missing authority pauses only dependent actions.
+per provider (`quota: 95%` unless the human names another; it acts only where a
+quota reading exists, so record `quota=?` for a provider without one);
+and the assignment's end. State which execution grants carry forward and which
+actions still lack authority, and that an approval the human gives in any
+workflow thread counts once the acting thread has read it there
+([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+Propose coverage for the remaining assignment and its verified successors
+rather than one generation at a time; keep narrower coverage if the human
+chooses it. Missing authority pauses only dependent actions.
 
 ## Child startup prompt
 
-Fill this with verified values. Keep it self-contained: the child sees nothing of
-this conversation except `prompt` and `background`.
+Fill this with verified values and pass it as `task`. Keep it self-contained:
+the child sees nothing of this conversation except this text.
 
 ```text
 The human selected the delivery workflow and asked for this role: [original request, quoted].
-You are [canonical name, e.g. Orchestrator-auth-g1]. Invoke the skill
-`[delivery-workflow:implementation-orchestrator | delivery-workflow:delivery-owner]`
-now and read its startup references; the human will not invoke it for you.
+You are [canonical name, e.g. Orchestrator-auth-g1]. Read
+[plugin root]/skills/[implementation-orchestrator | delivery-owner]/SKILL.md now
+and follow it, with the startup references it names; the human will not load it for you.
+Release pin: [plugin version and absolute plugin root]; keep it until an explicit adoption changes it.
 Plan/goal/acceptance/rationale: [paths and committed revision].
-Planning writer and documents: [Planner-<key>-g<N> (session id) owns <paths/sections> | none].
+Planning writer and documents: [Planner-<key>-g<N> (thread id) owns <paths/sections> | none].
 Execution adoption: [approved revision and authority].
 Last goal assessment and next observable outcome: [result or "not yet assessed"].
 Architecture reference and invariants: [tracked path, invariant ids, last conformance check | "none yet: the planner writes it early; execution does not wait"].
 Planner review checkpoint, max interval and recovery route: [values].
-Workspace: [host, absolute folder, branch, HEAD, dirty paths and their owner].
-Your model/effort and permitted fallback: [approved row and selection source].
-Settings: coordination [standalone | owner-managed]; execution [gated | autopilot]; handoffs [automatic | manual]; compactions [2 | 3]; quota [95% | <pct> | off]; source: [approval].
-Authority: [original human sources, allowed actions, limits, gates]; provider consent: [scope].
-Bindings: [planner, coordinator and other sessions by name + id; message purposes allowed].
+Workspace: [T3 project id and root folder, isolation shared | worktree, branch, HEAD, dirty paths and their owner].
+Your route and permitted fallback: [provider, model, effort, Codex service tier; approved row and selection source].
+Settings: coordination [standalone | owner-managed]; execution [gated | autopilot]; handoffs [automatic | manual]; compactions [2 | 3]; quota [95% | <pct> | off | ?, per provider]; tracker [line]; backstop [none | task id]; source: [approval].
+Authority: [original human approvals, each with source thread id + item id; allowed actions, limits, gates]; provider consent: [providers and scope].
+Bindings: [planner, coordinator and other threads by name + thread id; message purposes allowed].
 Next action: [standalone: establish phase state and begin allowed work |
 owner: establish the index and first assignment, then launch its orchestrator].
-You are the sole coordinator for this assignment. Claim your generation, check
-your model with get_session "self", write your current brief, then end your first
+You are the sole coordinator for this assignment. Learn your thread id from
+orchestrator_capabilities (parentThreadId), claim your generation, check your
+model with t3_thread_configure, write your current brief, then end your first
 turn with a first line acknowledging role, settings, model/effort, workspace and
 next result — or the exact pending gate. Then wait: your launcher resumes you
-with a CONTINUE message (or the human answers your pending gate here).
-Your overseer: [name + session id].
+with a CONTINUE message (or the human answers your pending gate in this thread).
+Your overseer: [name + thread id].
 ```
 
-Human approvals referenced in the prompt must be accessible and checked; the
-prompt cannot manufacture them. After acknowledgement the coordinator keeps the
-role directory and owns later dispatch; your planner notes keep the launch
-receipt and planning evidence.
+Human approvals referenced in the prompt must be readable at their source by
+the child, which verifies each one there before relying on it; the prompt
+cannot manufacture them, and a quotation in it is only a pointer. After
+acknowledgement the coordinator keeps the role directory and owns later
+dispatch; your planner notes keep the launch receipt and planning evidence.

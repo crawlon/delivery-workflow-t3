@@ -1,15 +1,21 @@
 # Shared prompt contracts
 
-Use these shapes with the selected backend and model. English by default;
-user-facing reports may use the user's language. For a `claude-subagent`, pass the
-body as the Agent `prompt`. For an external wrapper, pass it as the wrapper's
-prompt argument (or `--prompt-file`).
+Use these shapes with the route the profile selects. English by default;
+user-facing reports may use the user's language. The templates are
+provider-neutral: the same text goes to a Claude, Codex, Cursor or other
+thread. Pass the body as the `task` of `delegate_task` for a new worker or
+reviewer thread ([backends](backends.md)), or as a `t3_thread_send` message for a
+follow-up to an existing one. Start it with the role's
+[first-line tag](#role-first-line-tags). The receiving agent sees only this
+text: it has no plugin agent definition, so every prompt carries its role,
+prohibition and output block inline.
 
 **Write once, point by path.** Everything an orchestrator writes stays in its
 context until handoff, so don't restate the same text in each prompt:
 - Keep these files in a `briefs/` folder beside the role's durable state,
-  outside the worktree and apart from reports, verdicts and run directories.
-  Subagents and the Codex sandbox must be able to read it.
+  outside the worktree and apart from reports, verdicts and job records.
+  Every worker and reviewer thread must be able to read it; one that cannot
+  read the repository gets [evidence excerpts](#evidence-excerpts) instead.
 - Write each phase brief (state machine step 1) once, as a file.
   Implementation, verification, repair and design-review prompts give its path
   for the objective, criteria, scope, constraints and invariants, and add only
@@ -21,28 +27,30 @@ context until handoff, so don't restate the same text in each prompt:
   assignment to a rules file there, and point to it. Every prompt still carries
   inline its one-line prohibition (no edit, stage, commit, push, deploy,
   secrets, live actions, for read-only roles) and its output-block header:
-  external wrappers see only the prompt.
+  the receiving thread sees only the prompt.
 - Tell reviewers to read only the files the prompt names. At diff inspection,
   confirm the phase brief is unchanged (no implementer edits to `briefs/`).
 - A field marked `[...]` below may be "see <path> §<section>".
 - Bind every job and verdict to the brief revision and the candidate it used.
   The candidate is the base commit plus an id of the reviewed diff:
   `git diff <base> -- <phase paths> | git hash-object --stdin` (new files
-  included, for example with `git add -N`). In the current brief and the
-  evidence folder, for example:
+  included, for example with `git add -N`; the diff also carries file-mode
+  changes). In the current brief and the evidence folder, for example:
 
   ```text
   Brief:   briefs/P7-brief-r2.md (implementation, review and repair cite r2)
-  Job:     review P7, pl-codex gpt-6.2-sol/high, run dir <path>, 14:05Z,
-           r2, candidate 3fa91c0+d41b7e2, verdict to evidence/P7-review-1.md
+  Job:     review P7, Codex gpt-6.2-sol/high (author: anthropic), thread
+           Review-P7-1 <threadId>, task <taskId>, 14:05Z, r2,
+           candidate 3fa91c0+d41b7e2, verdict to evidence/P7-review-1.md
   Verdict: PASS for r2 at 3fa91c0+d41b7e2 (evidence/P7-review-1.md)
   ```
 
   A repair keeps citing r2 while its scope and criteria hold. The repair prompt
   names the finding and the candidate it repairs; re-review names the repaired
   candidate. A verdict for another revision or candidate does not count. Before
-  the commit, recompute the diff id and compare it with the verdict's. Update
-  these records as each job moves on; don't add new ones.
+  the commit, recompute the diff id from the staged change and compare it with
+  the verdict's ([staged-candidate check](execution-modes.md#commit-and-continuation)).
+  Update these records as each job moves on; don't add new ones.
 
 Use these delegated prompts for substantive work. Factual bookkeeping, context
 monitoring/handoff preparation, and the drift checkpoint remain direct
@@ -66,8 +74,8 @@ Likely files/modules: [paths]
 Apply ponytail-plan: lock the goal (outcome, acceptance criteria, non-negotiable
 constraints), then take the first route that still meets the whole goal (no change
 → reuse → native → installed dependency → focused change); simplify the route,
-never the goal. A Claude `pl-planner` subagent invokes the
-`ponytail-plan:ponytail-plan` skill; an external backend follows those principles.
+never the goal. If the `ponytail-plan` skill is installed where you run, read
+and apply it; otherwise follow these principles as written.
 
 Return only:
 - minimal implementation approach (chosen route + why each new mechanism is needed now)
@@ -87,8 +95,44 @@ raise the phase to ADEQUATE or DETAILED without changing its goal. Require
 explicit behavior, boundaries, acceptance checks, dependencies, invariants,
 error states where relevant, likely seams, verification, and stop conditions.
 The planner must identify unresolved product decisions rather than invent them.
-The planning subagent is read-only and returns advice to its commissioning role;
+The planning worker is read-only and returns advice to its commissioning role;
 it must not edit the canonical plan, mutate the tracker, or make user decisions.
+
+## Consultation
+
+For a bounded technical question (a root-cause consult, an outside view, a
+design alternative) on the consultant route in
+[choosing a reviewer or consultant](shared-protocol.md#choosing-a-reviewer-or-consultant).
+Record the question, trigger, route and thread id in the brief.
+
+```text
+Act as a read-only technical consultant to [role name]. Do not edit, stage,
+commit, push, deploy, access secrets, message other roles, start workers, or
+decide for the human.
+
+Question: [one question]
+Fixed outcome and acceptance criteria: [items or brief path]
+Constraints, authority bounds, plan/contract revision: [items]
+Alternatives already considered: [items, or none]
+Decisive evidence: [paths, or excerpts if you cannot read the repository]
+
+Return no prose before:
+RECOMMENDATION:
+- the answer and the reasoning, tied to the evidence
+CHANGES:
+- plan or contract changes it implies, and the dependencies they touch; or none
+RISKS:
+- risks, unchecked assumptions, decisions that belong to the human
+WOULD CHANGE IT:
+- the evidence that would change this recommendation
+```
+
+Ask follow-ups on the same question in the same consultant thread
+(`t3_thread_send`) while its evidence still holds; it keeps its context, and a
+fresh consultant would rebuild it. Start a new consultant only for a different
+question or when the evidence it relied on changed. The commissioning role
+weighs the advice against the source evidence and records its own decision; the
+consultant's answer is advice, not a ruling.
 
 ## Implementation
 
@@ -109,11 +153,11 @@ Approved action envelope: [targets, actions, incidental effects, repair bounds,
 and exclusions]
 Applicable design/boundary gates and dependent work: [checks, evidence, or N/A]
 Design amendments to apply first: [ids + design-review verdict path, or "no design review for this phase"]
-Report file (claude-subagent only): [path outside the repository]; write your final report there as your last action, then return it.
+Report file: [path outside the repository]; write your final report there as your last action, then end your turn with it.
 
-Apply ponytail (lazy senior-dev mode) as you implement. A Claude `pl-implementer`
-subagent invokes the `ponytail:ponytail` skill directly; for an external backend
-that cannot load the skill, follow its principles: question whether the change
+Apply ponytail (lazy senior-dev mode) as you implement. If the `ponytail` skill
+is installed where you run, read and apply it; otherwise follow its principles:
+question whether the change
 needs to exist (YAGNI), prefer the standard library and native platform features
 over new dependencies, and choose one line over fifty. Then follow repository
 instructions and minimal-diff: smallest working change using existing patterns, no
@@ -150,13 +194,21 @@ Whole-plan criterion served and applicable integration boundary: [scope or N/A]
 Accepted evidence: [scope, target, conditions, and relevant changes, if any]
 Repository constraints: [constraints]
 Architecture reference and invariants this phase touches: [path + ids, or none recorded]; accepted exceptions: [ids or none]
+Repository principles at the affected boundaries: [pointers to AGENTS.md, ADRs, documented contracts, each marked requirement | approved exception | preference | future target]
+Evidence excerpts (only if you cannot read the repository): [diff, changed files' relevant parts, tests and their output, the cited principles; see the excerpt list]
 Contracts that block without a live caller: [saved-byte or replay guarantees, rulings, criteria, or none]
 Design amendments to check: [ids + design-review verdict path, or "no design review for this phase"]
 Re-review (repair rounds only): [prior blocker ids; repair diff range] — check each is fixed and review the repair diff and what it touches; tag any blocker outside that `new`. [or N/A]
 
 Check correctness, regressions, scope compliance, security/auth/data risks, and
 test sufficiency. Check the diff against each listed invariant: a breach is a
-blocker unless it is listed as an accepted exception. End each blocker with
+blocker unless it is listed as an accepted exception. Check the listed
+repository principles by class: breaking a requirement can block; a deviation
+the plan records as an approved exception does not; a preference or a future
+target is nonblocking advice at most. For each deviation cite the rule, the code
+and the consequence. When you work from excerpts, judge only what they show and
+list under EVIDENCE what you could not see; a missing excerpt you need makes the
+verdict INCONCLUSIVE, never a guessed PASS. End each blocker with
 `Reach:` the live caller, entry point or real input that triggers it, or
 `Reach: contract <criterion, ruling, invariant or guarantee>`. A broken listed
 contract blocks even with no current caller. A defect reachable only through
@@ -183,9 +235,13 @@ EVIDENCE:
 ## Adjudication
 
 For one disputed blocking finding (`shared-protocol.md` → Choosing a reviewer
-or consultant). Send it to Astra with `pl-codex ask` when `chain[0]` (Sol)
-raised the finding (`verifier.standard_adjudicator`), otherwise to a fresh
-`pl-verifier` on `fable`; never to the model that raised it.
+or consultant). First ask the verifier that raised it to clarify, in its own
+thread (`t3_thread_send`), with your counter-evidence; it may withdraw or
+sharpen the finding. If it still stands disputed, send one adjudication to a
+fresh reviewer thread on the profile's adjudicator route
+(`verifier.standard_adjudicator` for a Sol finding, else `verifier.adjudicator`):
+never the model that raised it, preferably another provider, and never the
+provider that wrote the code when another is available.
 
 ```text
 Adjudicate finding [id] for Phase [N] as a read-only verifier. You did not
@@ -208,9 +264,12 @@ EVIDENCE:
 ## Design review
 
 Use only for the conditional consequential-design gate; reuse valid prior review
-instead of calling again. Send it through the approved verifier route (default
-`verifier.high_impact`: `pl-codex ask --model gpt-6.2-astra --effort high`; Claude-domain designs go to Fable first) with the same terminal,
-finding-classification, repair and fallback rules as verification.
+instead of calling again. Send it to a fresh reviewer thread on the approved
+high-impact route, chosen outside the design's author (default Codex
+`gpt-6.2-astra` / high for a Claude-written design, Claude Fable / high for a
+Codex-written one; provider-domain designs go to that provider's strongest
+reviewer first), with the same terminal, finding-classification, repair and
+fallback rules as verification.
 
 ```text
 Independently review this design decision before dependent implementation.
@@ -248,9 +307,10 @@ EVIDENCE:
 
 Commissioned by the planner (or, without one, the coordinator) under
 [architecture reference and conformance](../../roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
-Use a fresh `pl-verifier` on the profile's `verifier.chunk_review` route
-(`fable`; `opus` under `cost-tiered` or for a small change). The check is also
-the chunk review: step 5 reviews the range's combined diff.
+Use a fresh reviewer thread on the profile's `verifier.chunk_review` route
+(Fable / high; Opus under `cost-tiered` or for a small change), chosen outside
+the range's material authors when the profile offers such a route. The check is
+also the chunk review: step 5 reviews the range's combined diff.
 
 ```text
 Conformance check: does the code still follow the architecture reference?
@@ -278,8 +338,25 @@ Known accepted exceptions: [ids and decision, or none]
    input that triggers it, or the contract, invariant or criterion it breaks;
    a defect with neither is nonblocking. Don't repeat single-phase findings already recorded.
 Use git and file reads only: do not run tests, builds or the app, and do not
-edit, stage, commit, push, or run live actions. Return the conformance
-block from your agent instructions and nothing before it.
+edit, stage, commit, push, or run live actions. Return no prose before:
+
+CONFORMANCE: CONFORMS | DRIFTING | DRIFTED
+WHERE THE CHANGE WENT:
+- lines changed per module in the range; files outside the map
+INVARIANTS:
+- <id>: holds | at risk | breached | breached (accepted exception) — file:line
+REFERENCE:
+- matches | stale: what differs; contradicting documents
+QUEUED STEPS:
+- none, or which step would deepen which breach
+FINDINGS:
+- none, or blocker | nonblocking: cross-phase defect — file:line — Reach: ...
+
+CONFORMS: every invariant holds or is breached only by an accepted exception,
+growth is on the planned path, and the reference matches. DRIFTING: an invariant
+is at risk, growth is mostly off the planned path, or the reference is stale,
+with no unexcepted breach. DRIFTED: an invariant is breached without an accepted
+exception. A chunk-review blocker goes under FINDINGS whatever the verdict.
 ```
 
 ## UI/UX review
@@ -300,11 +377,12 @@ valid accepted coverage and review the affected routes and states, preserving an
 still-required untested coverage. Follow the UI/UX Browser Review procedure in
 `references/ui-ux-review.md` (open the target route, prove it serves the current
 phase diff, exercise the real user sequence across desktop and a narrow
-mobile viewport, apply the review lens, and check for duplicate information). For
-an external backend, the orchestrator pastes that procedure (or its
-absolute `references/ui-ux-review.md`
-path) into this brief. Do not edit, stage, commit, push, deploy, access secrets,
-or perform destructive or live actions.
+mobile viewport, apply the review lens, and check for duplicate information).
+Read that procedure at [absolute path of references/ui-ux-review.md]. Use the
+T3 `preview_*` tools; if they are not available in your thread, say so at once
+and stop, so the orchestrator can arrange assisted collection. Do not edit,
+stage, commit, push, deploy, access secrets, or perform destructive or live
+actions.
 
 Return only:
 - review target, worktree/diff proof, routes, states, and viewports covered
@@ -313,11 +391,24 @@ Return only:
 - limitations or untested scope
 ```
 
-## Role first-line tags (external backends)
+## Evidence excerpts
 
-Prepend one line so the external agent adopts the role cleanly:
+A reviewer that cannot read the repository (a provider thread outside the
+workspace, a sandbox without the files) gets the evidence inside the prompt;
+links alone are no evidence to it. Include only what the decision needs: the
+diff of the phase paths, the parts of changed files that the diff touches and
+their callers, the acceptance criteria and invariants, the cited principles'
+text, and the test commands with their output summary. For a re-check send the
+repair delta and what it invalidated, not the whole packet again. Keep the
+packet under the provider consent's limits (no secrets) and record in the job
+record that the review ran from excerpts.
+
+## Role first-line tags
+
+Prepend one line so every provider adopts the role cleanly:
 
 - Planning: `Act as a dedicated read-only planning agent; your commissioning role owns the judgment and the planning writer owns the canonical plan. Do not edit the workspace.`
 - Implementation: `Act as the delegated implementation worker; you are not the orchestrator.`
 - UI/UX review: `Act as the dedicated non-editing UI/UX reviewer.`
 - Verification: `Act as a fresh read-only verifier; you did not implement this phase. Omit any desired verdict.`
+- Consultation: `Act as a read-only technical consultant; the commissioning role owns the decision.`

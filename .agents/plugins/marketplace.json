@@ -1,0 +1,20 @@
+{
+  "name": "delivery-workflow-t3",
+  "interface": {
+    "displayName": "Delivery Workflow (T3)"
+  },
+  "plugins": [
+    {
+      "name": "delivery-workflow-t3",
+      "source": {
+        "source": "local",
+        "path": "./delivery-workflow-t3"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

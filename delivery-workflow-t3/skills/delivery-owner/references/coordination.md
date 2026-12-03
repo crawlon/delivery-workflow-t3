@@ -1,19 +1,25 @@
 # Owner Coordination
 
-Owner-specific use of the shared [session mechanics](../../implementation-orchestrator/references/sessions.md).
+Owner-specific use of the shared [thread mechanics](../../implementation-orchestrator/references/sessions.md).
 
 ## Launch only the authorized cohort
 
-Launch an orchestrator session only when its assignment is READY, the human's
+Launch an orchestrator thread only when its assignment is READY, the human's
 authority covers that launch, and capacity allows (default at most two active
 plans). Use [launch a role session](../../implementation-orchestrator/references/sessions.md#launch-a-role-session)
 with the orchestrator startup prompt (the planner's
 [child startup prompt](../../roadmap-planner/references/workflow-startup.md#child-startup-prompt),
-filled from the assignment, with `coordination: owner-managed`). Parallel plans
-get separate worktrees (`use_worktree: true` with a `branch_name`) and disjoint
-owned paths. Record `LAUNCH_PENDING` in the role directory, observe startup, and
-record the acknowledgement before dependent dispatch. Reuse a suitable existing
-session instead of launching another.
+filled from the assignment, with `coordination: owner-managed` and your own
+release pin): `delegate_task` with `mode: "async"`, the canonical name as
+`title`, a stable `clientRequestId`, the assignment's `target.projectId` and
+the approved provider, model and options. Parallel plans get
+`isolation: "worktree"` and disjoint owned paths; the child's checkout starts
+from your current commit, so commit what it must see first, and record the
+worktree path and branch it reports. Record `LAUNCH_PENDING` in the role
+directory, observe startup, and record the acknowledgement before dependent
+dispatch. Reuse a suitable existing thread instead of launching another; after
+an unknown launch outcome, check `t3_thread_list` and retry only with the same
+`clientRequestId`.
 
 ## Readiness and parallel work
 
@@ -25,20 +31,28 @@ other; route a cycle to a decision once.
 
 ## Events
 
-Your orchestrators' turn-end notes continue you automatically. On each note:
-read its first line; if it is routine (`PHASE n GREEN`), update the plan row only
-if the index needs it and end your turn quietly. Act on `ACK`, `DECISION NEEDED`,
-`WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`, `HANDOFF_DUE`, `CONFORMANCE DUE` and completion. For
-anything you need from a session you did not launch (the planner), use
-`SendMessage`. Never poll.
+Your orchestrators' completion notices continue you automatically. On each
+notice: read its first line; if it is routine (`PHASE n GREEN`, `NO ACTION:`),
+update the plan row only if the index needs it and end your turn quietly. Act on
+`ACK`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
+`HANDOFF_DUE`, `CONFORMANCE DUE` and completion. For anything you need from a
+thread you did not launch (the planner), use `t3_thread_send`. Never poll.
+
+When a notice reports an orchestrator blocked on a question to the human, the
+question is the human's: read it if you need to know what is pending, record
+the lane as WAITING_HUMAN, and never answer it with `t3_pending_request` or a
+message. An approval you see there counts for your own actions only after you
+verify it at its source
+([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 
 When the planner is bound, relay to it only direction-relevant events: a reached
 planner review checkpoint, drift triggers, a due conformance check, a completed
-milestone, or a planning conflict. While the planner that launched you is the current planner, your turn-end notes
-reach it, so keep their first line meaningful for it too. If your brief records a
-different current planner (the planner was replaced), send every planner-bound
-event — including `HANDOFF_DUE` — to it by `SendMessage`, because your notes still
-go to the retired session.
+milestone, or a planning conflict. While the planner that launched you is the
+current planner, your completion notices reach it, so keep their first line
+meaningful for it too. If your brief records a different current planner (the
+planner was replaced), send every planner-bound event — including
+`HANDOFF_DUE` — to it with `t3_thread_send`, because your notices still go to
+the retired thread.
 
 ## Integration and completion
 
@@ -57,22 +71,26 @@ their own authority.
 Owner handoff: settle your own jobs, write the packet and record your
 relinquishment ([context rollover](../../implementation-orchestrator/references/context-rollover.md#who-launches-the-successor),
 steps 1–4). With a planner, signal `HANDOFF_DUE` to the current planner — in your
-turn-end note if it is your launcher, otherwise by `SendMessage` — so it launches
-your successor. With no planner (the human started you), launch your
-successor yourself. Your orchestrators keep running. The successor claims the
-next generation and rebinds each active orchestrator: it sends its name and id,
-and the orchestrator acknowledges in its brief. Until each orchestrator hands
-off, its actionable events arrive as messages, because its notes still reach the
-retired session. Record the binding change in the role directory.
+turn's final message if it is your launcher, otherwise with `t3_thread_send` —
+so it launches your successor. With no planner (the human started you), launch
+your successor yourself. Your orchestrators keep running. The successor reads
+the owner's SKILL.md (its launcher confirms that in the acknowledgement),
+claims the next generation and rebinds each active orchestrator: it sends its
+name and thread id with `t3_thread_send`, and the orchestrator acknowledges in
+its brief. Until each orchestrator hands off, its actionable events arrive as
+messages, because its completion notices still reach the retired thread.
+Record the binding change in the role directory.
 
-Orchestrator handoff: when an orchestrator signals `HANDOFF_DUE` (note or
+Orchestrator handoff: when an orchestrator signals `HANDOFF_DUE` (notice or
 message), you, as its current overseer, launch its successor from its packet —
-automatically only if the brief records `handoffs: automatic` and the human
-started you or typed the standing line in this session; otherwise offer the card
-(automatic; for a lane in another folder ask for a typed `Launch <name>`) or ask the human (manual) ([automatic handoffs](../../implementation-orchestrator/references/sessions.md#automatic-handoffs)).
-That makes you the successor's launcher, so its notes reach you — even if the
-retiring orchestrator was launched by a previous owner.
+without asking if the brief records `handoffs: automatic`, otherwise after the
+human's yes in your thread (`manual`)
+([automatic handoffs](../../implementation-orchestrator/references/sessions.md#automatic-handoffs)).
+That makes you the successor's launcher, so its notices reach you — even if
+the retiring orchestrator was launched by a previous owner. Confirm in its
+acknowledgement that it read the orchestrator's SKILL.md at the recorded
+release pin.
 
-If the owner session is unavailable, orchestrators continue unaffected authorized
+If the owner thread is unavailable, orchestrators continue unaffected authorized
 work, and the human or planner may recover coordination by launching a successor
 from the last snapshot.
