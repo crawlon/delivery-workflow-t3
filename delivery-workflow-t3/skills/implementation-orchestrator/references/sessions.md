@@ -118,7 +118,8 @@ thread, and never retry the refused call unchanged.
 
 A starting role (first launch or successor) works in this order:
 
-1. Verify read-only: workspace, role and settings, skill path and release, its
+1. Verify read-only: its own thread id (`orchestrator_capabilities` →
+   `parentThreadId`), workspace, role and settings, skill path and release, its
    own model ([runtime check](shared-protocol.md#role-profiles)) and its own
    interaction mode.
 2. Create its [exclusive claim](#exclusive-claims).
@@ -137,12 +138,18 @@ passed at launch are the evidence only for fields it omits. Only then record
 the launch as running. Creation success alone is not running execution.
 
 The acknowledgement wakes you, not the child; a successor after a handoff
-waits the same way. After verifying it, send the child one
+waits the same way. **`CONTINUE` rule** (the one statement of it): send
+`CONTINUE` exactly once per startup, and only for a verified acknowledgement
+that is ready (it names its next action and no pending human gate): one
 `t3_thread_send` (`mode: "auto"`) whose first line is `CONTINUE <name>: startup
 verified, proceed with <next action>` and which states the child's own thread
-id. That message resumes it with its context. If the acknowledgement named a
-pending human gate, send no continuation: the human answers in the child's
-thread.
+id. That message resumes it with its context. Withhold it while the
+acknowledgement names a pending human gate: the human answers in the child's
+thread, and that answer is the child's go-ahead. Never send `CONTINUE`, or any
+reply, in answer to routine status, a `NO ACTION:` line or any later
+acknowledgement (for example of a rebinding). In a manual handoff with no
+launcher ([without session tools](#without-session-tools)) the human's typed
+`continue` in the successor's thread takes its place.
 
 ## Events instead of polling
 
@@ -250,6 +257,8 @@ A Codex thread that finds no ToolSearch has not failed to load: it uses Codex's
 own deferred-tool mechanism first. Fall back to manual
 handoffs: write the child startup prompt to a file in the role's state folder,
 tell the human the exact folder and to open a new thread there with that file's
-contents, and record the launch as pending until the human confirms. The
-coordinator then learns about progress only when the human relays it; say so
-in the startup agreement.
+contents, and record the launch as pending until the human confirms. Nobody can
+send that thread `CONTINUE`: after its acknowledgement it waits until the human
+types `continue` in it ([observe startup](#observe-startup)). The coordinator
+then learns about progress only when the human relays it; say so in the
+startup agreement.

@@ -107,14 +107,19 @@ current one. The child's next successor is launched by the new overseer with
   prompt. When the source ran in its own worktree (a parallel lane), the
   overseer still launches the successor with `isolation: "shared"` (never a new
   worktree) and puts the exact absolute worktree path in the continuation
-  prompt; the successor works only in that path. No human-opened thread is
+  prompt; the successor works only in that path. Its own checkout is then not
+  the lane, so it passes that exact lane path to every worker and reviewer it
+  launches, and every writing worker checks the lane before its first edit
+  ([lane workspace](backends.md#delegated-child)). No human-opened thread is
   needed, and the successor stays the overseer's child.
 - A created child that has not yet reported is not a confirmed claim. A launch
   with an unknown outcome is retried only with the same `clientRequestId`.
 - When `delegate_task` is unavailable, rollover is manual: complete steps 0–4,
   give the human the packet path and the continuation prompt to paste into a
   new thread in the recorded workspace, and stop. That is a manual handoff, not
-  a transfer; do not claim success.
+  a transfer; do not claim success. No launcher can send that successor
+  `CONTINUE`: tell the human it proceeds once they type `continue` in its
+  thread ([without session tools](sessions.md#without-session-tools)).
 - If no route can give the successor the recorded workspace, stop without
   workspace mutation.
 
@@ -155,11 +160,10 @@ step needs. Open plan sections, history, evidence and other references only when
 a step needs them, and don't reread what the packet says is settled. Authority
 and ownership checks are never skipped as settled. Reconcile the workspace with
 short commands (`git status --short`, `git log --oneline -3`, the claim file),
-not full diffs. A planner successor uses `watch: hook` only when its own thread
-runs the hook (a Claude thread with the hook loaded) and then lists the
-comments on each mirrored issue once; any other successor uses
-`watch: checkpoints`, whatever the source recorded
-([tracker mirror](shared-protocol.md#tracker-mirror)).
+not full diffs. Carry the recorded `watch:` value: `watch: off` stays off.
+Only when reading is on does the successor choose between `hook` (its own
+thread loaded the hook) and `checkpoints`
+([tracker mirror](shared-protocol.md#tracker-mirror), how reading happens).
 Keep the first turn after the claim small; when a usage reading exists, record
 it in the CTX line's `basis=` field so the next packet can be tuned.
 
@@ -203,7 +207,7 @@ Read [absolute handoff path] and [absolute current-status/canonical-plan paths].
 Source thread/approval evidence: [thread ids and item ids, or exact available evidence].
 Host and exact workspace (the absolute worktree path for a lane): [host/path]; branch/HEAD: [recorded identity].
 Transfer generation/token and exclusive-claim location: [generation/token/path].
-Role and settings: [the recorded role: delivery-workflow-t3:implementation-orchestrator | roadmap-planner | delivery-owner]; coordination/execution/handoffs/compactions/quota; Role profile: [all resolved rows and their source].
+Role and settings: [the recorded role: delivery-workflow-t3:implementation-orchestrator | roadmap-planner | delivery-owner]; coordination/execution/handoffs/compactions/quota; Role profile: snapshot [absolute path of <planning-dir>/role-profile.json]; source: [H5 answer receipt: thread id + item id].
 Architecture reference, invariant ids and last conformance check: [path, ids, verdict/commit | none recorded].
 Preserved gate and next authorized action: [gate/action].
 
@@ -215,9 +219,12 @@ generation using your own thread id before other mutations; then write your
 brief. Stop if already claimed or exclusivity cannot be established. Start your
 own compaction count and CTX line. End your first turn with the
 acknowledgement as its first line (role, thread id, brief's absolute path) and
-wait for `CONTINUE` from your launcher before the next action. Use the exact
-workspace path above for every command; do not substitute a default checkout
-or the launcher's checkout. Preserve pending approvals
+wait for `CONTINUE` from your launcher before the next action (in a manual
+handoff with no launcher: until the human types `continue` in this thread).
+Use the exact workspace path above for every command; do not substitute a
+default checkout or the launcher's checkout. Pass that path to every worker
+and reviewer you launch; each writing worker confirms
+`git rev-parse --show-toplevel` and the branch match it before its first edit. Preserve pending approvals
 and all exclusions, reuse still-valid evidence, and continue only authorized
 work.
 ```

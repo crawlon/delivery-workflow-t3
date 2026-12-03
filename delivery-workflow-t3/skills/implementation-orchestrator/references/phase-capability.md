@@ -102,12 +102,11 @@ confirmed, the author is `unconfirmed`. The author decides the verifier
 ([verifier selection](shared-protocol.md#choosing-a-reviewer-or-consultant)).
 
 **A fallback states its reason.** First classify why the selected implementer
-route did not run. A permission or policy denial (the human, the host or the
-provider refused the launch or the action) stops that action: never work
-around it through another route, provider or thread; report it with the
-human's grant beside the refusal text. Only an availability or execution
-failure (not listed by `orchestrator_capabilities`, model unavailable, provider
-crash or error, quota stop) may use a fallback the profile permits; the phase
+route did not run, was cancelled or failed, under
+[refusals and failures](execution-modes.md#refusals-and-failures): a denial or
+a human cancellation stops that action. Only an availability or execution
+failure (for example a route `orchestrator_capabilities` does not list) may use
+a fallback the profile permits; the phase
 brief's capability record and the job record then add `Fallback: <used route>
 for <selected route>: <reason>` with the evidence (the error text, the missing
 catalog entry). A fallback must still meet the phase's tier; a weaker one needs

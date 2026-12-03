@@ -10,16 +10,19 @@ plans). Use [launch a role session](../../implementation-orchestrator/references
 with the orchestrator startup prompt (the planner's
 [child startup prompt](../../roadmap-planner/references/workflow-startup.md#child-startup-prompt),
 filled from the assignment, with `coordination: owner-managed`, your own
-release pin and the `Role profile:` line copied from your own startup prompt):
+release pin, the same role-profile snapshot path and H5 receipt as your own
+`Role profile:` line, and the receipts of the grants the orchestrator relies on):
 `delegate_task` with `mode: "async"`, the canonical name as
 `title`, a stable `clientRequestId`, the assignment's `target.projectId`,
 `interactionMode: "default"` and the approved provider, model and options. Parallel plans get
 `isolation: "worktree"` and disjoint owned paths; the child's checkout starts
 from your current commit, so commit what it must see first, and record the
 worktree path and branch it reports. Record `LAUNCH_PENDING` in the role
-directory and observe startup: the acknowledgement names its brief path; check
-the brief and its model, send `CONTINUE`, and record the acknowledgement before
-dependent dispatch. Reuse a suitable existing thread instead of launching another; after
+directory and [observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup): the acknowledgement names its brief
+path; check the brief and its model, then send `CONTINUE` exactly once for that
+verified ready acknowledgement (withheld while it names a pending human gate,
+never in reply to a routine status or `NO ACTION` turn), and record the
+acknowledgement before dependent dispatch. Reuse a suitable existing thread instead of launching another; after
 an unknown launch outcome, check `t3_thread_list` and retry only with the same
 `clientRequestId`.
 
@@ -96,7 +99,8 @@ naming the lane's exact absolute worktree path from the role directory, where
 the successor runs every command and works only. The successor acknowledges
 with its brief path and waits. Confirm in its acknowledgement and brief that it
 read the orchestrator's SKILL.md at the recorded release pin and works in the
-recorded workspace, then send `CONTINUE`.
+recorded workspace, then send `CONTINUE` once
+([observe startup](../../implementation-orchestrator/references/sessions.md#observe-startup)).
 
 If the owner thread is unavailable, orchestrators continue unaffected authorized
 work, and the human or planner may recover coordination by launching a successor

@@ -8,9 +8,13 @@ Profiles are **recommended options, not silent defaults** (DESIGN.md H5). When
 the planner skill is read in, the planner asks the human which models the
 owner, orchestrator, implementers and reviewers use, offering only models
 `orchestrator_capabilities` lists, with a profile (`default.json` unless the
-human names another) as the recommendation. The human's answers, recorded in
-the planner's notes, are the role profile; they override these files, and the
-launch agreement reuses them without asking again.
+human names another) as the recommendation. The planner writes the human's
+answers as a complete resolved profile, in this file's shape with every key
+`default.json` uses, to a snapshot file in its planning state (for example
+`<planning-dir>/role-profile.json`), committed with its planning documents.
+That snapshot is the role profile: it overrides these files, every launch
+passes its path, and the launch agreement reuses it without asking again
+([roadmap planner, establish](../skills/roadmap-planner/SKILL.md#establish-or-resume)).
 
 ## Route
 
@@ -83,15 +87,27 @@ selection):
    The author is the provider of the model that actually ran (Cursor serving a
    Claude model is `anthropic`). A missing row for the needed strength is a
    stop, never a fall back to the `ordinary` row.
-3. **Mixed or unconfirmed** authorship has no row: pick a route whose provider
-   is outside every material author. If none exists, use the closest route and
-   label the result `degraded-independent-verification`; a degraded PASS never
-   clears high-impact work.
+3. **Mixed or unconfirmed** authorship has no row of its own. First resolve,
+   from the approved rows, a route whose provider is outside every material
+   author: any `by_author.*.ordinary` or `.high_impact` route of the needed
+   strength qualifies. Only when no approved route qualifies, use the closest
+   route and label the result `degraded-independent-verification`; a degraded
+   PASS never clears high-impact work. The missing-row stop in step 2 applies
+   only when no approved route can be resolved at all.
 4. Work about a provider's own tooling goes to `provider_domain.<provider>`
    first.
 5. A disputed finding: ask the same reviewer to clarify in its thread; if still
    disputed, one bounded ruling from `adjudicator.<raising model id>`, also for
-   high-impact work.
+   high-impact work. Each adjudicator row must pass two checks against every
+   author whose work that raising model reviews in the profile: it is not the
+   raising model, and its provider is outside that author's provider. In
+   `default` and `cost-tiered`: a Sol or Astra finding (Claude- or
+   other-written work) goes to the other Codex model (Astra or Sol); an Opus
+   or Fable finding (Codex-written work) goes to the other Claude model (Fable
+   or Opus), so a Fable finding on Codex-written work goes to Claude Opus, never
+   to Astra. In `claude-only` every route shares the Claude author's provider,
+   so the ruling is degraded like its verdicts. `tests/check-profiles.py`
+   enforces both checks.
 6. Chunk and conformance reviews use `chunk_review.<author>`: outside the
    range's authors, with no cheaper route for small changes.
 7. `confirm` re-checks named fixes only, and only with the human's approval; it
@@ -133,9 +149,9 @@ approves automatic successor launches when a role is due a handoff (see
 
 Answer the H5 question, or later give a new answer, in plain language: "use
 default but implement strong-tier work on Fable", "review Claude-written work with Astra for every phase", "Codex at the
-priority tier for this job". The launcher passes every resolved row, with its
-source (H5 answer, date, planner notes path), in the child's `Role profile:`
-startup line. The owner and orchestrator restate that mapping for visibility
+priority tier for this job". The planner rewrites the snapshot file and
+commits it; every launcher passes the snapshot's path and the H5 source
+receipt (thread id, item id) in the child's `Role profile:` startup line. The owner and orchestrator restate that mapping for visibility
 before Phase 1 and ask only for a row that is missing or a change they
 propose; they never ask the human to re-approve rows already answered.
 

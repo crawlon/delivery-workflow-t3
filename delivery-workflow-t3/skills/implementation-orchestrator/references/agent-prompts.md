@@ -5,8 +5,8 @@ user-facing reports may use the user's language. The templates are
 provider-neutral: the same text goes to a Claude, Codex, Cursor or other
 thread. Pass the body as the `task` of `delegate_task` for a new worker or
 reviewer thread ([backends](backends.md)), or as a `t3_thread_send` message for a
-follow-up to an existing one. Start it with the role's
-[first-line tag](#role-first-line-tags). The receiving agent sees only this
+follow-up to an existing one. Start every new worker's or reviewer's prompt,
+on every route, with the [two-line header](#role-first-line-tags). The receiving agent sees only this
 text: it has no plugin agent definition, so every prompt carries its role,
 prohibition and output block inline.
 
@@ -139,6 +139,10 @@ consultant's answer is advice, not a ruling.
 ```text
 Implement Phase [N]: [title] as the delegated implementation worker.
 
+Workspace: [absolute lane or checkout path]; branch: [branch]. Work only in
+that path. Before your first edit, run `git rev-parse --show-toplevel` and
+`git branch --show-current` there; if either differs from these values, stop
+without editing and report it.
 Objective: [objective]
 In scope: [items]
 Out of scope: [items]
@@ -236,17 +240,11 @@ EVIDENCE:
 
 ## Adjudication
 
-For one disputed blocking finding (`shared-protocol.md` → Choosing a reviewer
-or consultant). First ask the verifier that raised it to clarify, in its own
-thread (`t3_thread_send`), with your counter-evidence; it may withdraw or
-sharpen the finding. If it still stands disputed, send one adjudication to a
-fresh reviewer thread on the profile's route
-`verifier.adjudicator.<raising model id>` (for example
-`verifier.adjudicator.gpt-6.2-sol` for a Sol finding): never the model that
-raised it, preferably another provider, and never the provider that wrote the
-code when another is available. This also holds for high-impact work and for
-findings Fable raised. A missing row is a stop for the human, not a fallback.
-Still disputed after the ruling: the human decides.
+For one disputed blocking finding that the raising verifier's clarification
+did not settle. The clarification step, the adjudicator's resolution (against
+both the raising model and the material authors) and what follows the ruling
+are in [disputed findings](shared-protocol.md#choosing-a-reviewer-or-consultant);
+send this prompt to a fresh reviewer thread on the route resolved there.
 
 ```text
 Adjudicate finding [id] for Phase [N] as a read-only verifier. You did not
@@ -388,11 +386,12 @@ still-required untested coverage. Follow the UI/UX Browser Review procedure in
 `references/ui-ux-review.md` (open the target route, prove it serves the current
 phase diff, exercise the real user sequence across desktop and a narrow
 mobile viewport, apply the review lens, and check for duplicate information).
-Read that procedure at [absolute path of references/ui-ux-review.md]. Use the
-T3 `preview_*` tools; if they are not available in your thread, say so at once
-and stop, so the orchestrator can arrange assisted collection. In assisted mode
-do not open the app: list the coverage you need and judge only the collector's
-raw captures (the procedure's assisted-collection section). Do not edit,
+Read that procedure at [absolute path of references/ui-ux-review.md].
+Direct mode only: use the T3 `preview_*` tools; if they are not available in
+your thread, say so at once and stop, so the orchestrator can arrange assisted
+collection. Assisted mode: do not open the app or check for browser tools;
+list the coverage you need and judge only the collector's raw captures (the
+procedure's assisted-collection section). Do not edit,
 stage, commit, push, deploy, access secrets, or perform destructive or live
 actions.
 
@@ -417,7 +416,14 @@ record that the review ran from excerpts.
 
 ## Role first-line tags
 
-Prepend one line so every provider adopts the role cleanly:
+Every new worker or reviewer prompt, on every route (`delegate_task`'s `task`,
+a native Codex `spawn_agent` message, a native Claude subagent prompt), begins
+with two lines, before the template text:
+
+1. The role's tag below.
+2. `First read [absolute <plugin root>/agents/pl-<role>.md] and follow it; the rest of this message is your task.`
+
+Tags, so every provider adopts the role cleanly:
 
 - Planning: `Act as a dedicated read-only planning agent; your commissioning role owns the judgment and the planning writer owns the canonical plan. Do not edit the workspace.`
 - Implementation: `Act as the delegated implementation worker; you are not the orchestrator.`

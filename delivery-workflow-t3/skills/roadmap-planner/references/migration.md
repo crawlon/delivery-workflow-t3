@@ -50,7 +50,8 @@ and reviewer runs as a T3 thread on whichever provider its route names.
      is the planner's role-profile question set
      ([establish or resume](../SKILL.md#establish-or-resume)): it lists the
      current routes beside the recommended ones, and the answer becomes the
-     recorded role profile that later launches reuse without asking again.
+     committed role-profile snapshot whose path later launches pass without
+     asking again.
   2. **Approvals.** A human approval now counts in whichever workflow thread
      the human gave it, once the acting role has read it at its source and
      recorded the thread id and item id

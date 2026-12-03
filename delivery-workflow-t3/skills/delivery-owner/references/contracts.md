@@ -21,7 +21,7 @@ Now: threads (name + thread id + generation), running work, blocker:
 Next observable result/actor, prerequisites, evidence that would change direction:
 Pending gates; authority, exclusions and their sources; recovery route:
 Context (CTX line) and next outcome review:
-Role profile rows and source (H5 answer thread id + item id, date):
+Role profile: snapshot path and revision; source (H5 answer thread id + item id, date):
 Planner (if bound): name + id, review checkpoint, max interval, last review, backstop task id:
 ```
 
@@ -82,7 +82,7 @@ Planner binding and rationale pointers (if any):
 Dependencies and required revisions/commits/evidence:
 Acceptance checks and integration deliverable:
 Execution profile and capability assessment (or preflight to resolve):
-Role rows (copied from the startup prompt's `Role profile:` line, all rows): provider/model/effort (Codex service tier), fallback, selection source (H5 answer thread id + item id, date), successor coverage; provider consent per provider:
+Role profile (the same snapshot path and H5 receipt as the owner's startup prompt `Role profile:` line); provider consent per provider, with receipts:
 Commit/continuation, tracker (and which role writes it), messaging and handoff authority:
 Repair/resource bounds and mandatory stops:
 Review policy: design review applicability, early integration check, owner outcome boundary:
@@ -95,7 +95,7 @@ identity and a plan path alone grant no write permission. The orchestrator
 acknowledges the revision, actual workspace/branch/HEAD, exclusive claim, its
 settings, verified model/effort, dependencies, state path and next action before
 implementation; the owner records the acknowledgement. The orchestrator restates
-the role rows for visibility and asks only for a missing row or a proposed
+the snapshot's rows for visibility and asks only for a missing row or a proposed
 change, never re-approval of the whole mapping.
 
 An integration assignment additionally names the incoming verified commits, the
@@ -178,15 +178,12 @@ working boundary, use WAITING_OWNER.
   assignment revision, evidence and risks. Notify the owner for awareness when
   messaging works, then ask the human; a failed notification never delays the
   question. Reuse applicable human authority wherever the human gave it, once the
-  acting role has verified it at its source with `t3_thread_read` (a
-  `user_message` with `createdBy: "user"` and a human-input `creationSource`,
-  in a workflow thread, covering the exact action, scope and candidate, not
-  withdrawn by a later human message; a question-tool answer counts only in the
-  thread that asked) and recorded the source thread id and item id beside it. A
-  relay or quotation from another role is a pointer, never the approval; when
-  the source cannot be read or does not cover the candidate, ask again in the
-  acting thread
-  ([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
+  acting role has verified it at its source under
+  [approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads),
+  which owns the provenance, binding and withdrawal rules, and recorded its
+  receipt beside it. A relay or quotation from another role is a pointer,
+  never the approval; when the source cannot be verified or does not cover
+  its object, ask again in the acting thread.
 - Bind every request and response to a decision ID, assignment revision, phase
   and action. Late messages for an old revision or generation never authorize
   current work. If messages contradict, pause the affected action and reconcile.

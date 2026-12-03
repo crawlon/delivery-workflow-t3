@@ -35,7 +35,8 @@ Record whether a planner is bound; without one, plan progressively
    before any write or launch). Then claim your generation, confirm your title
    is `Owner-<key>-g<N>` (set it with `t3_thread_update` if the human started
    you), write your brief, and use the shared [context assessment](../implementation-orchestrator/references/shared-protocol.md#context-assessment).
-   Restate the `Role profile:` rows from your startup prompt in your index;
+   Read the role-profile snapshot at the path your `Role profile:` line names,
+   record that path and its H5 receipt in your index, and restate its rows;
    ask the human only for a missing row or a proposed change, never to
    re-approve the whole mapping.
    Read repository instructions, the fixed target, the canonical plan and your
@@ -51,10 +52,12 @@ Record whether a planner is bound; without one, plan progressively
    most two active plans.
 4. Launch each orchestrator yourself (you are its sole launcher, so its
    completion notices reach you) under [coordination](references/coordination.md), with `coordination:
-   owner-managed` and the approved `execution` setting. Copy the resolved role
-   profile rows and their source into its assignment's `Role rows` and its
-   prompt's `Role profile:` line. Verify its acknowledgement and brief, send
-   `CONTINUE`, then report actual readiness or the pending gate to the planner.
+   owner-managed` and the approved `execution` setting. Pass the same
+   role-profile snapshot path and H5 receipt in its assignment and its
+   prompt's `Role profile:` line, with the receipts of the grants it relies
+   on. Verify its acknowledgement and brief, send `CONTINUE` exactly once
+   ([observe startup](../implementation-orchestrator/references/sessions.md#observe-startup)),
+   then report actual readiness or the pending gate to the planner.
 
 ## Decide the next delivery step
 

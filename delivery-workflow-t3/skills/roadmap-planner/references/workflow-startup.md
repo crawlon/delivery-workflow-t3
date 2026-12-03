@@ -18,11 +18,12 @@ in this thread; the human does not load skills in the new threads.
    If none matches, ask the human in one line to add the folder as a T3 project,
    and record the launch as pending until they confirm; do not register it
    yourself or launch into another project.
-3. Reuse the approved execution mode, the role profile the human chose when
-   you established ([role profiles](../../implementation-orchestrator/references/shared-protocol.md#role-profiles)),
-   provider consent and authority. Every launch carries all resolved profile
-   rows and their source in the prompt's `Role profile:` line; ask only for a
-   row the profile lacks. Resolve anything missing in one
+3. Reuse the approved execution mode, the role-profile snapshot the human's
+   answers produced when you established ([establish](../SKILL.md#establish-or-resume);
+   [role profiles](../../implementation-orchestrator/references/shared-protocol.md#role-profiles)),
+   provider consent and authority. Every launch passes the snapshot's committed
+   path and its H5 source receipt in the prompt's `Role profile:` line; ask
+   only for a row the snapshot lacks. Resolve anything missing in one
    [bounded agreement](#bounded-coordination-agreement) before launch. Set the
    [planner checkpoint and maximum interval](retained-planning.md#direction-reviews)
    and pass them to the coordinator.
@@ -57,9 +58,11 @@ in this thread; the human does not load skills in the new threads.
    its acknowledgement names and confirm that it recorded its role, writer
    binding, settings, role profile, workspace, the skill path and release it
    read, and the next observable result or exact pending gate; check its model
-   with `t3_thread_configure` (model and every option it returns). Then send it the `CONTINUE` message
-   with `t3_thread_send`, stating its thread id, unless it named a pending human
-   gate (the human answers that in the child's thread). For managed startup,
+   with `t3_thread_configure` (model and every option it returns). Send the
+   `CONTINUE` message with `t3_thread_send`, stating its thread id, exactly
+   once, for that verified ready acknowledgement; withhold it while the child
+   names a pending human gate (the human answers that in the child's thread),
+   and never send it in reply to a routine status or `NO ACTION` turn. For managed startup,
    the owner does the same for its orchestrator and reports the result to you.
    Report a real approval or recovery boundary accurately; never launch a
    duplicate to escape it.
@@ -77,7 +80,15 @@ Without approved autopilot, select gated execution.
 ## Bounded coordination agreement
 
 Ask once in this thread (your question tool, such as Claude's
-`AskUserQuestion`, or one concrete message), naming: the plan or roadmap; the
+`AskUserQuestion`, or one concrete message). Every grant in it is one other
+roles will rely on (launch, provider consent, messaging, the autopilot
+envelope, planner writes and their commits), so each counts only when
+confirmed by a typed human message, or by a question answer that passes the
+provenance test of
+[approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads);
+if you cannot verify an answer's provenance, ask the human to confirm it with
+a typed message. Record each grant's receipt (thread id, item id, and the
+question's item id for a bare "yes") for the child prompt. The question names: the plan or roadmap; the
 T3 project and isolation of each role; the roles to launch and the launcher of
 each, on the routes of the recorded role profile (do not ask about models
 again; ask only for a route the profile lacks, offering only values
@@ -105,8 +116,7 @@ quota reading exists, so record `quota=?` for a provider without one);
 and the assignment's end. State which execution grants carry forward and which
 actions still lack authority, and that an approval the human gives in any
 workflow thread counts once the acting thread has verified it at its source
-(a human-written message, covering that exact action, not withdrawn since) and
-recorded its thread id and item id
+and recorded its receipt
 ([approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 Propose coverage for the remaining assignment and its verified successors
 rather than one generation at a time; keep narrower coverage if the human
@@ -131,9 +141,9 @@ Architecture reference and invariants: [tracked path, invariant ids, last confor
 Planner review checkpoint, max interval and recovery route: [values].
 Workspace: [T3 project id and root folder, isolation shared | worktree, branch, HEAD, dirty paths and their owner].
 Your route and permitted fallback: [provider, model, effort, Codex service tier; approved row and selection source].
-Role profile: [every resolved row: roles.owner, roles.orchestrator; implementer.strong/routine/basic/fallback; verifier.by_author.<author>.ordinary/high_impact; verifier.adjudicator.<raising model>; verifier.chunk_review.<author>; planning_worker — each provider, model, effort, Codex service tier]; source: [H5 answer thread id + item id, date, planner notes path]. Restate it for visibility; ask only for a missing row or a proposed change, never re-approve the mapping. An owner copies these rows into each assignment.
+Role profile: snapshot [absolute path of <planning-dir>/role-profile.json, committed revision]; source: [H5 answer receipt: thread id + item id, date]. Read it; it holds every resolved row (roles, implementer tiers, planning_worker, ui_reviewer, consultants, verifier by_author / provider_domain / confirm / adjudicator / chunk_review, rollover). Restate it for visibility; ask only for a missing row or a proposed change, never re-approve the mapping. An owner passes the same path into each assignment and prompt.
 Settings: coordination [standalone | owner-managed]; execution [gated | autopilot]; handoffs [automatic | manual]; compactions [2 | 3]; quota [95% | <pct> | off | ?, per provider]; tracker [line]; backstop [none | task id]; source: [approval].
-Authority: [original human approvals, each with source thread id + item id; allowed actions, limits, gates]; provider consent: [providers and scope].
+Authority: [each grant you rely on — launch, provider consent, messaging, autopilot envelope, planner writes — with its receipt: source thread id + item id (+ question item id for a bare "yes"); allowed actions, limits, gates]; provider consent: [providers and scope, with receipts].
 Bindings: [planner, coordinator and other threads by name + thread id; message purposes allowed].
 Next action: [standalone: establish phase state and begin allowed work |
 owner: establish the index and first assignment, then launch its orchestrator].
@@ -151,8 +161,10 @@ with a CONTINUE message (or the human answers your pending gate in this thread).
 Your overseer: [name + thread id].
 ```
 
-Human approvals referenced in the prompt must be readable at their source by
-the child, which verifies each one there before relying on it; the prompt
-cannot manufacture them, and a quotation in it is only a pointer. After
+Every grant in the prompt travels as its receipt (thread id, item id). The
+child reads each receipt at its source and verifies it under
+[approvals](../../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)
+before relying on it; the prompt cannot manufacture a grant, and a quotation in
+it is only a pointer. After
 acknowledgement the coordinator keeps the role directory and owns later
 dispatch; your planner notes keep the launch receipt and planning evidence.

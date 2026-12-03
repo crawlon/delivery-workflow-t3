@@ -19,7 +19,7 @@ document disagree, this document wins until the rule file is fixed.
 | H2 | Claude 1.8.5 is the base text; Codex ideas are restated, never copied. | human |
 | H3 | Verifier choice merges both editions: the reviewer comes from a provider other than the material author; strength follows the ordinary / high-impact split. | human |
 | H4 | A trusted human approval counts wherever the human gave it, once the acting role has verified it at its source. | human |
-| H5 | When the planner skill is read in (establish, before any plan work), the planner asks the human which models the other roles use: owner, orchestrator, implementers and reviewers. It offers only models `orchestrator_capabilities` lists, with the A9 defaults and the H3 reviewer table as the recommended options, and records the answers as the role profile in its notes. The launch agreement reuses them and does not ask again; a later change is a new human answer. | human |
+| H5 | When the planner skill is read in (establish, before any plan work), the planner asks the human which models the other roles use: owner, orchestrator, implementers and reviewers. It offers only models `orchestrator_capabilities` lists, with the A9 defaults and the H3 reviewer table as the recommended options, and records the answers as the complete resolved role profile in a snapshot file in its planning state, passed by path to every role. The launch agreement reuses them and does not ask again; a later change is a new human answer. | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -107,8 +107,12 @@ checkpoint reads).
    fixes only; it never alone clears a high-impact phase.
 9. Separate candidates may be reviewed in parallel; one candidate has one
    reviewer at a time. No dual review.
-10. A missing required route (for example no high-impact row for the author)
-    is a stop, never a silent fallback to the ordinary reviewer.
+10. Mixed or unconfirmed authorship: first resolve an approved route whose
+    provider is outside every author; only when none exists apply the degraded
+    rules. A missing required route that cannot be resolved this way is a
+    stop, never a silent fallback to the ordinary reviewer.
+11. The adjudicator is resolved against both the raising model and the
+    material authors.
 
 ## Approvals (H4)
 
@@ -119,9 +123,10 @@ it at its source with `t3_thread_read`:
   `createdBy: "user"` and a human-input `creationSource` (for example `web`),
   `visibility: local`, in a workflow thread. `createdBy: "agent"`, `system`,
   missing values, `creationSource: "mcp"`/`provider`/scheduled, and context
-  transfers never count. Answers to a question tool are not cross-thread
-  evidence (a peer could have answered through `t3_pending_request`); they
-  count only in the thread that asked.
+  transfers never count. The same test applies in the asking thread: a
+  question-tool answer counts only when its item shows that human provenance
+  (a peer could answer through `t3_pending_request`); otherwise ask the human
+  to confirm with a typed message.
 - **Covers what it is used for.** A commit approval covers the exact candidate
   (base commit plus diff id) and "commit only" or "commit and continue". Other
   grants (provider consent, messaging purpose, launch, an autopilot envelope)
@@ -131,7 +136,11 @@ it at its source with `t3_thread_read`:
 - **Not withdrawn.** Before acting on a saved grant, read the later human
   messages in the bound workflow threads; a withdrawal or narrower scope wins.
 - **Recorded.** Store the source `threadId` and `itemId` (and the question's
-  `itemId` for a bare "yes").
+  `itemId` for a bare "yes"). Grants that other roles will rely on are passed
+  to them as these receipts in the startup prompt.
+- **Commit binding.** The commit approval and the verifier's verdict both bind
+  to base commit plus diff id; both are compared with the staged candidate
+  before the commit. A HEAD alone never identifies a candidate.
 
 An agent's relay or quotation is a pointer to that source, never evidence by
 itself. When provenance cannot be verified, ask the human directly in the

@@ -96,21 +96,26 @@ Classify terminal results:
 - Non-empty review without the contract: unstructured evidence, not route
   failure. Extract findings and make a disclosed orchestrator verdict at reduced
   formatting confidence.
-- An error, a cancellation, or an empty or whitespace-only result:
-  transport/provider failure. Before fallback, record provider, model,
-  `taskId` or agent id, child thread id, the error text and the result's byte
-  count.
-- `INCONCLUSIVE`: usable but cannot green the phase. Resolve the stated gap or
-  continue down the chain.
+- An error, a cancellation, or an empty or whitespace-only result: record
+  provider, model, `taskId` or agent id, child thread id, the error text or
+  cancellation reason and the result's byte count, then classify its cause
+  under [refusals and failures](execution-modes.md#refusals-and-failures)
+  before any fallback: a denial or a human cancellation stops.
+- `INCONCLUSIVE`: usable but cannot green the phase. Classify its stated cause
+  the same way: close an evidence gap and re-run; only an availability or
+  execution limit continues down the chain.
 - `BLOCKED`: acceptance, correctness, or safety remains blocked. Repair under
   Finding And Repair Scope below, then re-check over the affected boundary on
   the **same** approved route and strength: the repair diff, what it touches
   and the blockers it fixes (the re-review line in the
   [verification prompt](agent-prompts.md#verification)). A repaired candidate
-  is a changed candidate, so the re-check is a fresh `delegate_task` (or fresh
-  native subagent) on that route, given the prior findings and the repair
-  delta. Only clarification of an unchanged candidate goes to the existing
-  reviewer thread with `t3_thread_send`. A planner ruling may narrow the
+  is a changed candidate, so the re-check is always a fresh `delegate_task`
+  child on that route (never a native subagent), given the prior findings and
+  the repair delta. Only clarification of an unchanged candidate goes to the
+  existing reviewer, over its own transport: a T3 reviewer thread with
+  `t3_thread_send`; a native Codex reviewer with `followup_task`, then Codex's
+  own wait tool in the same turn; a native Claude reviewer with its
+  continuation tool. A planner ruling may narrow the
   re-check to named items, never change its strength (the chain's fallback on a
   transport failure is not a strength change). One exception, set only by the
   human: a Standing delivery practice line `Confirms: sol (human, <date>)` lets a
@@ -219,23 +224,26 @@ in parallel.
    | Anthropic (Claude) | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
    | OpenAI (Codex) | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
    | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-   | Mixed or unconfirmed | a provider outside every author if one exists; otherwise label `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
+   | Mixed or unconfirmed | an approved route outside every author (below); otherwise `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
    The profile rows are `verifier.by_author.<author>.ordinary` and
-   `.high_impact` (`other` covers human authors). A missing required route (for
-   example no `high_impact` row for the author) is a stop, never a silent
-   fallback to the ordinary reviewer. Provider-domain work gets that provider's
+   `.high_impact` (`other` covers human authors). **Mixed or unconfirmed**
+   authorship has no row of its own: first resolve, from the approved rows,
+   any `verifier.by_author.<a>` route at the phase's strength whose provider is
+   outside every author. Only when none exists apply the degraded rule (step 4).
+   A missing required route is a stop only when no approved route can be
+   resolved this way (for example no `high_impact` row for a single author);
+   never a silent fallback to the ordinary reviewer. Provider-domain work gets that provider's
    strongest reviewer as a first review (see `shared-protocol.md` → Choosing a
    reviewer or consultant). The profile's `verifier` keys may change these rows
    only with the human's approval.
 3. **Run it** on its route (`backends.md`), read-only. A cross-provider
    reviewer is always a delegated child when the role thread runs on the
    author's provider.
-4. **Fallback** only after a documented availability or execution failure
-   (model unavailable, quota, crash, empty result) or `INCONCLUSIVE`. A
-   permission or policy denial (the human, the host or the provider said no)
-   stops that action; never work around it through another route or provider.
-   The fallback is the next reviewer outside every author at the same strength
+4. **Fallback** only after the failure's cause is classified under
+   [refusals and failures](execution-modes.md#refusals-and-failures) as an
+   availability or execution failure; a denial or a human cancellation stops
+   that action. The fallback is the next reviewer outside every author at the same strength
    (for Anthropic-authored work, Astra for Sol; for OpenAI-authored work, Fable
    for Opus). When no reviewer outside every author remains, a fresh reviewer
    from an author's provider (a model and context that did not write the

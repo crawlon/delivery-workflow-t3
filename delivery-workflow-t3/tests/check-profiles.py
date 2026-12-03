@@ -30,5 +30,19 @@ for f in sorted((root / 'profiles').glob('*.json')):
             errs.append('read-only template on a writable route')
         for e in errs:
             print(f'{path}: {e}'); bad += 1
+    # Adjudicator independence: never the raising model, and outside the provider
+    # of every author whose work that model reviews (unless that review route is
+    # itself same-provider, i.e. already degraded, as in claude-only).
+    author_provider = {'anthropic': 'claudeAgent', 'openai': 'codex'}
+    v = prof.get('verifier', {})
+    reviews = [(a, r) for a, rows in v.get('by_author', {}).items() for r in rows.values()]
+    reviews += list(v.get('chunk_review', {}).items())
+    for raiser, adj in v.get('adjudicator', {}).items():
+        if adj['model'] == raiser:
+            print(f'{f.stem}.verifier.adjudicator.{raiser}: adjudicator is the raising model'); bad += 1
+        for a, r in reviews:
+            ap = author_provider.get(a)
+            if r['model'] == raiser and ap and r['provider'] != ap and adj['provider'] == ap:
+                print(f'{f.stem}.verifier.adjudicator.{raiser}: shares the {a} author\'s provider'); bad += 1
 print('profiles ok' if not bad else f'{bad} profile problems')
 sys.exit(1 if bad else 0)

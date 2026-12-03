@@ -47,28 +47,36 @@ to planning and direction review.
    `t3_thread_configure`; if it is `"plan"`, ask the human in one line to
    switch the thread out of plan mode, because a plan-mode thread cannot
    commit or launch.
-2. Choose the role models before any plan work. Unless your notes already hold
-   a role profile (from you or an earlier generation, which a successor inherits
-   without asking), call `orchestrator_capabilities` and ask the human one
-   question set (your question tool, such as Claude's `AskUserQuestion`, or a
-   plain first-line question) choosing the route for each other role: owner,
-   orchestrator, implementers by capability tier (strong / routine / basic, and
-   a fallback), the planning worker, and reviewers by the author → reviewer
-   table of
+2. Choose the role models before any plan work. Unless your planning state
+   already holds a role-profile snapshot (from you or an earlier generation,
+   which a successor inherits without asking), call `orchestrator_capabilities`
+   and ask the human one question set (your question tool, such as Claude's
+   `AskUserQuestion`, or a plain first-line question) choosing the route for
+   each other role: owner, orchestrator, implementers by capability tier
+   (strong / routine / basic, and a fallback), the planning worker, the UI
+   reviewer, consultants, and reviewers by the author → reviewer table of
    [verifier selection](../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)
-   (ordinary and high-impact per author, adjudicators, chunk review).
+   (ordinary and high-impact per author, provider-domain, confirmation,
+   adjudicators, chunk review), plus automatic or manual rollover.
    Offer only models the catalog lists, each with its effort and, for Codex,
    service tier; mark as "(Recommended)" Claude Opus 5.5 / high for owner and
    orchestrator, Opus / Sonnet / Haiku for the strong / routine / basic tiers,
    the verifier-selection table for reviewers, and Codex tier `default`
-   (Standard). Record the answers with date and source (thread id and item id)
-   as the role profile in your notes, under the profile keys `roles.owner`,
-   `roles.orchestrator`, `implementer.{strong,routine,basic,fallback}`,
-   `planning_worker`, `verifier.by_author.<author>.{ordinary,high_impact}`,
-   `verifier.adjudicator.<raising model id>` and `verifier.chunk_review.<author>`
-   ([role profiles](../implementation-orchestrator/references/shared-protocol.md#role-profiles)).
-   Every launch passes all of these rows in its `Role profile:` line. Only a
-   new human answer changes the profile.
+   (Standard). Other roles rely on this answer, so it counts only under
+   [approvals](../implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads):
+   a question answer whose item you cannot verify there is confirmed by a
+   typed human message. Write the answers as the **complete resolved profile**
+   — every key `profiles/default.json` uses, in the
+   [profile shape](../../profiles/README.md#profile-shape) (`roles`,
+   `planning_worker`, `implementer`, `ui_reviewer`, `consultants`,
+   `verifier.by_author`, `verifier.provider_domain`, `verifier.confirm`,
+   `verifier.adjudicator`, `verifier.chunk_review`, `rollover`), a row the
+   human removed left absent — with the date and the H5 source receipt
+   (thread id, item id), to a snapshot file in your planning state (for
+   example `<planning-dir>/role-profile.json`), and commit it with your
+   planning documents before any launch. Every launch passes that path and
+   receipt in its `Role profile:` line. Only a new human answer changes the
+   profile; then rewrite and commit the snapshot and tell each coordinator.
 3. Identify the coordinator. It adopts your revisions for execution and dispatches
    work; you own planning content. Read the fixed goal, criteria, plan and
    rationale, the coordinator's [current brief](../implementation-orchestrator/references/shared-protocol.md#current-brief)

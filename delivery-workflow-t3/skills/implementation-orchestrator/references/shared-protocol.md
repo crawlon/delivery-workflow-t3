@@ -443,11 +443,8 @@ appropriate stop. T3 and provider permission prompts and sensitive-action gates
 still apply; never ask another thread to perform an action this thread was
 denied.
 
-**Refusals.** Classify a refused or failed action first. A permission or
-policy denial (the human, the host or the provider said no) stops that action:
-never work around it through another thread, route or provider. Only an
-availability or execution failure (model unavailable, quota, crash) may use an
-approved fallback route.
+**Refusals.** Classify every refused, failed, cancelled or `INCONCLUSIVE`
+result first under [refusals and failures](execution-modes.md#refusals-and-failures).
 
 **Platform refusals.** When T3 or a provider refuses an action the human
 authorized, keep the human's grant and its scope beside the refusal in the
@@ -514,8 +511,11 @@ override these defaults when capability permits.
 
 Keep one compact row per selected role in the current brief:
 `role | provider instance | model | effort | service tier | permitted fallback or none | selection source | successor coverage`.
-Take the rows from the `Role profile:` line of your startup prompt or
-assignment (the human's H5 answers the planner recorded). Restate the resolved
+Take the rows from the role-profile snapshot that the `Role profile:` line of
+your startup prompt or assignment names: the committed
+`<planning-dir>/role-profile.json` path with the human's H5 answer receipt
+(`threadId`, `itemId`). Read the snapshot; pass the same path on to any
+successor. Restate the resolved
 mapping once for visibility, and ask the human only for a missing row or a
 change you propose, all such questions together; never ask for approval of the
 whole mapping again. Approval of an explicit profile covers same-role
@@ -531,9 +531,7 @@ listed, use a permitted fallback or ask the human.
 
 **Runtime check:** on startup or adoption, compare the thread's actual model with
 the selected row read-only, before the exclusive claim and before any role
-write (startup order: verify workspace, role, release and model; then claim;
-then write the brief; then acknowledge —
-[observe startup](sessions.md#observe-startup)). Evidence is
+write ([startup order](sessions.md#observe-startup)). Evidence is
 `t3_thread_configure` (read) on the thread — never prompt text, title or skill
 readback. Compare `modelSelection.model` and every option it returns (Codex
 shows `reasoningEffort` and `serviceTier`) with the row; the launch options the
@@ -649,7 +647,8 @@ unless the human says yes.
   read (`watch: off`). The planner reruns the author check at each direction
   review, and turns reading on when a new author appears or a write's response
   shows someone else's comment.
-- **How reading happens.**
+- **How reading happens** (only when reading is on; `watch: off` stays off
+  across handoffs and successors until the author check turns reading on).
   - `watch: hook` only for a thread that actually runs a tracker watch hook: a
     Claude thread with the hook from the repository's Claude settings
     (`.claude/settings*.json`) loaded. A hook file in the repository is not
@@ -659,9 +658,9 @@ unless the human says yes.
     that, so the planner lists the comments on each mirrored issue once with
     that command (Linear: `linear issue comment list <id>`): after it creates
     the issues, and at each successor startup.
-  - Every other thread (Codex, other providers, or a Claude thread without the
-    hook loaded), including a successor after a handoff, uses
-    `watch: checkpoints`: at phase start the tracker writer reads
+  - Every other thread with reading on (Codex, other providers, or a Claude
+    thread without the hook loaded), including a successor after a handoff,
+    uses `watch: checkpoints`: at phase start the tracker writer reads
     new comments on that phase's issue and passes anything from others to the
     planner; the planner reads all mirrored issues at each direction review. No
     polling in between.
@@ -756,15 +755,15 @@ coordinator to check.
    provider instance, and every provider whose edits remain after a fallback.
    Pick a reviewer from a provider outside every material author. Claude-written work
    goes to Codex; Codex-written work goes to Claude; other or human work goes
-   to Codex. For `mixed` or `unconfirmed` work, use a provider outside every
-   author that could have written it; when none exists, the review is
-   `degraded-independent-verification`.
+   to Codex. `mixed` or `unconfirmed` work resolves an approved route outside
+   every author first, and only then the degraded rules
+   ([verification chain](delegated-jobs.md#verification-chain) step 2).
 2. **Strength from impact.** Ordinary phases get the ordinary-strength reviewer
    of that provider (Sol, or Opus). High-impact work (the classes listed under
    the independence rule in `delegated-jobs.md`), every repair of it, and
    consequential design reviews get the strongest (Astra, or Fable). The route
-   is `verifier.by_author.<author>.ordinary` or `.high_impact`; a missing
-   required row is a stop, never a fallback to the ordinary reviewer.
+   is `verifier.by_author.<author>.ordinary` or `.high_impact`; when it cannot
+   be resolved, the missing-route stop below applies.
 
 Independence matters more than depth for a GREEN gate; depth across phases
 comes from the chunk review below. A degraded `PASS` never clears high-impact
@@ -804,7 +803,10 @@ configuration to get one.
 `default` profile; the keys are those in `profiles/*.json`. A profile key that
 is absent means that route does not exist. A missing required review route —
 `verifier.by_author.<author>.ordinary` or `.high_impact` for the candidate's
-author, or `verifier.chunk_review.<author>` for a range's author — is a stop:
+author, or `verifier.chunk_review.<author>` for a range's author — is a stop
+when no approved route can be resolved for it (for `mixed` or `unconfirmed`
+authors, first any approved route outside every author:
+[verification chain](delegated-jobs.md#verification-chain) step 2):
 say so in the startup gate (or at once when found later) and ask the human,
 never fall back silently to the ordinary reviewer or to the author's provider.
 Without `verifier.adjudicator.<raising model id>` a disputed finding goes to
@@ -827,8 +829,10 @@ phase commits, on a reviewer outside the range's material authors
 (`verifier.chunk_review.<author>`): Astra / high for a range written by
 Claude, another provider or a human; Fable / high for a Codex-written range.
 There is no ordinary-strength exception for a small change; a human-approved
-override is recorded by name. For a mixed range, pick a provider outside every
-author if one exists; otherwise label it `degraded-independent-verification`. Its blockers become
+override is recorded by name. A mixed or unconfirmed range resolves an
+approved `chunk_review` route outside every author first, then the degraded
+rules, as for a candidate
+([verification chain](delegated-jobs.md#verification-chain) step 2). Its blockers become
 repair phases verified by the normal choice (high-impact strength when the
 repair touches high-impact work). Before a milestone is accepted or merged, the
 chunk review must cover its HEAD with no open blocker.
@@ -839,20 +843,21 @@ never rerun a reviewer or switch verifier hoping for a different verdict. When
 you have concrete evidence that a specific blocking finding is wrong (including
 that it is unreachable and breaks no stated contract):
 
-1. **Clarify first.** Send the evidence to the same verifier thread with
-   `t3_thread_send` and ask it to confirm, narrow or withdraw that finding. Its
-   answer settles the finding when it withdraws or you accept it.
+1. **Clarify first.** Send the evidence to the same verifier, over its own
+   transport ([clarification](delegated-jobs.md#verifier-contract), `BLOCKED`),
+   and ask it to confirm, narrow or withdraw that finding. Its answer settles
+   the finding when it withdraws or you accept it.
 2. **Then adjudicate, once per finding,** if it is still disputed, also on
    high-impact work and for a finding Fable raised: give the finding, both
    sides' evidence and the diff to one adjudicator with the Adjudication prompt
-   in `agent-prompts.md`, on the route `verifier.adjudicator.<raising model
-   id>`. The adjudicator is never the model that raised the finding, and avoids
-   the code author's provider when another is available. Defaults: Astra for a
-   Sol finding; Fable for an Astra or Opus finding; Astra for a Fable finding.
-   When the row's model shares the author's provider (an Astra finding on
-   Claude-written work goes to Fable) and no other listed provider has a model
-   at least as strong as Sol, use it and say in the report that the
-   adjudicator shares the author's provider. It is not a
+   in `agent-prompts.md`. **Resolve the adjudicator against both the raising
+   model and the material authors:** the route is
+   `verifier.adjudicator.<raising model id>` (defaults: Sol → Astra,
+   Astra → Sol, Opus → Fable, Fable → Opus, so a Fable finding on Codex-written
+   work goes to Claude Opus 5.5 / high). It is never the raising model and
+   never on a material author's provider. When the row would be (for example
+   on mixed work), use another approved route in the profile that is neither;
+   when none exists, the human decides. It is not a
    phase verdict and changes no other finding. If the adjudicator is
    unavailable, fails or returns no `ADJUDICATION` block, or no route exists,
    go to the human.
@@ -860,7 +865,7 @@ that it is unreachable and breaks no stated contract):
 
 - `UPHELD`: repair it as a blocker.
 - `REJECTED`: re-run the reviewer that raised the finding on the same boundary
-  with both reports attached (in its own thread when it is still open). If it
+  with both reports attached (over its own transport when it is still open: [delegated jobs](delegated-jobs.md#verifier-contract)). If it
   withdraws the finding, continue normally. If it maintains it, raise
   `DECISION NEEDED` for the human with both reports.
 
@@ -885,8 +890,9 @@ Never ask Fable and Astra the same question by default. A retained planner
 keeps ownership of planning questions, and recorded answers are reused
 (`contracts.md`, `retained-planning.md`).
 
-If a route is unavailable (the catalog lacks the model, or the call fails;
-a permission or policy denial is a stop, not unavailability), record that, use the next route the profile allows (Fable → Opus) with the
+If a route is unavailable (classified under
+[refusals and failures](execution-modes.md#refusals-and-failures); a denial or
+a human cancellation is a stop, not unavailability), record that, use the next route the profile allows (Fable → Opus) with the
 labels unchanged, and say so in the report. Record the route, provider, model
 and effort of every review and consultation so the reviews can compare them.
 

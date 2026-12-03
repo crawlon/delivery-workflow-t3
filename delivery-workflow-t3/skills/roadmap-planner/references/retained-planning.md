@@ -263,12 +263,12 @@ Coalesce triggers that fall together, and skip the check when the last one
 already covers HEAD. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
-a provider outside every material author of the range, at high-impact strength
-(Codex `gpt-6.2-astra` / high for Claude-written code, Claude Fable 5.2 / high
-for Codex-written code), whatever the size of the change. There is no
-ordinary-strength exception; a cheaper route counts only as a human-approved
-override recorded by name. A missing `verifier.chunk_review.<author>` row is a
-stop, never a fallback to another reviewer. Use the
+a provider outside every material author of the range, at high-impact strength,
+whatever the size of the change; a cheaper route counts only as a
+human-approved override recorded by name. For a mixed or unconfirmed range,
+first resolve an approved route outside every author; only when none exists
+apply the degraded rules, and only when no approved route can be resolved is
+it a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-the-reviewer)). Use the
 [conformance prompt](../../implementation-orchestrator/references/agent-prompts.md#conformance-check).
 Don't do the review yourself; open only the lines it cites to spot-check. The
 check has three parts:

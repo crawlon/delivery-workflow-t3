@@ -63,9 +63,11 @@ Run the implementation orchestrator on this plan (standalone, gated).
 When the planner skill is read in, it asks you which models the owner,
 orchestrator, implementers and reviewers use, offering only models T3 lists.
 The [profiles](profiles/README.md) are the recommended answers, not silent
-defaults; your answers, recorded in the planner's notes, win. Each launch
-carries them in a `Role profile:` line; the owner and orchestrator restate the
-mapping and ask you only about a missing row or a change they propose.
+defaults; your answers win. The planner writes them as a complete role-profile
+snapshot file in its planning state, committed with the plan; each launch
+passes that file's path and your answer's receipt in a `Role profile:` line,
+and the owner and orchestrator restate the mapping and ask you only about a
+missing row or a change they propose.
 
 New work is gated unless you explicitly authorize autopilot; the word
 "autopilot", an owner request or a handoff never enables it.
@@ -90,9 +92,12 @@ you ── planning thread (roadmap-planner)
   `t3_thread_send` carries decisions, changed assignments, stops and handoffs
   between threads, never routine progress.
 - A child's question to you appears in that child's thread; its launcher never
-  answers it. An approval you typed in one thread counts in another only after
-  the acting role reads it at its source and confirms it is your own message
-  (`createdBy: "user"`), covers that exact action and was not withdrawn later.
+  answers it. An approval counts, in any workflow thread, only after the
+  acting role reads it at its source and confirms it is your own input
+  (`createdBy: "user"`, a human-input source), covers that exact action and
+  was not withdrawn later; a question answer it cannot verify that way is
+  confirmed by a typed message
+  ([approvals](skills/implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
   A refusal (yours, the host's or a provider's) is never worked around through
   another thread or provider; only an outage or failure may use a fallback.
 - Exclusive claim files keep one live thread per role. Successors are launched
@@ -115,15 +120,17 @@ high-impact work:
 | Claude | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
 | Codex | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
 | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-| Mixed or unconfirmed | a provider outside every author, else `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
+| Mixed or unconfirmed | an approved route outside every author, else `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
 Work about a provider's own tooling goes to that provider's strongest reviewer
 first. A disputed finding goes back to the same reviewer to clarify, then to
-one bounded adjudication. At milestones or every 10 phase commits the planner
+one bounded adjudication by a model that is neither the one that raised it nor
+on the code author's provider (a Fable finding on Codex-written work goes to
+Opus). At milestones or every 10 phase commits the planner
 commissions a conformance check and chunk review against the plan's
 architecture reference, also from outside the range's authors (Astra for
-Claude-written code, Fable for Codex-written). A missing required route stops
-for you instead of falling back to a weaker reviewer. No dual review.
+Claude-written code, Fable for Codex-written). When no approved route can be
+resolved, it stops for you instead of falling back to a weaker reviewer. No dual review.
 
 ## Recommended models (default profile)
 

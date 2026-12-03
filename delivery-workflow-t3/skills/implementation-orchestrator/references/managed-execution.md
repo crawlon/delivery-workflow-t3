@@ -40,18 +40,25 @@ did not implement the work, and the owner cannot fill their place.
 
 The owner launched you; it is your coordinator and receives your completion
 notices.
-Before acknowledging, verify repository instructions, the exact assigned
-worktree (not the project's default checkout), branch/HEAD, dirty-path
-ownership, original human authority, provider consent, dependencies, profile,
-required tools and access to the plan and your state file. Claim your generation
-([exclusive claims](sessions.md#exclusive-claims)) with the thread id
-`orchestrator_capabilities` reports as `parentThreadId`, and check your model
-with `t3_thread_configure` (read, that id).
+Work in the [startup order](sessions.md#observe-startup):
 
-Acknowledge by writing your current brief and ending the turn with a first line
-like `ACK Orchestrator-<key>-g<N>: rev <r>, <worktree>@<HEAD>, gated, Opus 5.5/high,
-next: P1 <result>` — or the exact pending gate. Then wait for the owner's
-`CONTINUE` message before implementation (or the human's answer to the gate). Reuse the assigned capability
+1. **Read-only checks:** your own thread id (`orchestrator_capabilities` →
+   `parentThreadId`), repository instructions, the exact assigned worktree
+   (not the project's default checkout), branch/HEAD, dirty-path ownership,
+   role and settings, skill path and release, your model
+   (`t3_thread_configure`, read, that id) and interaction mode, original human
+   authority, provider consent, dependencies, profile, required tools and
+   access to the plan and your state file.
+2. **Claim** your generation ([exclusive claims](sessions.md#exclusive-claims))
+   with that thread id.
+3. **Brief:** write your current brief.
+4. **Acknowledge:** end the turn with a first line like
+   `ACK Orchestrator-<key>-g<N>: rev <r>, <worktree>@<HEAD>, gated, Opus 5.5/high,
+   next: P1 <result>` — or the exact pending gate.
+
+Then wait for the owner's single `CONTINUE` before implementation, or, when the
+acknowledgement named a pending human gate, for the human's answer
+([observe startup](sessions.md#observe-startup)). Reuse the assigned capability
 assessment if valid; resolve incompatible restrictions or model choices with the
 owner before implementation. Do not downgrade risky phases to save cost.
 

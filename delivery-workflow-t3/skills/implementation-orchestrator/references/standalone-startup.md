@@ -13,9 +13,10 @@ checkpoint rather than repeating Phase 1 startup.
    implementation only after an authorized update and re-read prove
    synchronization.
 3. Run the [capability assessment](phase-capability.md). Take the role
-   profile from the `Role profile:` line of your startup prompt (the human's H5
-   answer, with its source); a human-started thread without one reads the
-   planner's notes, else asks the human the H5 question once. Restate the
+   profile from the snapshot your startup prompt's `Role profile:` line names
+   ([role profiles](shared-protocol.md#role-profiles)); a human-started thread
+   without one reads the planner's `<planning-dir>/role-profile.json`, else
+   asks the human the H5 question once. Restate the
    resolved mapping for visibility and ask only for a missing row or a change
    the assessment needs; never ask the human to re-approve rows already
    answered. From it build one compact execution profile: implementers per phase, permitted fallbacks,
@@ -65,10 +66,10 @@ Execution profile (profile: default)  coordination: standalone  execution: gated
 - Planning: retained planner <name> <threadId> | planning worker on Opus 5.5 / high
 - Implementation by tier (any provider the profile names): strong Opus 5.5 / high, routine Sonnet 5.5, basic Haiku 5.5; fallback <route> | none
 - UI/UX review: UI reviewer thread on Sonnet 5.5 with the T3 preview tools (assisted collection if its thread lacks them)
-- Role profile: from the startup prompt (H5 answer <date>, <planner notes path>) | asked here: <missing rows>
-- Verification, one review per phase, from a provider other than the code's author (the provider of the model that actually ran): Claude-written -> Codex gpt-6.2-sol / high, gpt-6.2-astra / high for high-impact phases, their repairs and design reviews; Codex-written -> Claude Opus 5.5 / high, Fable / high for high-impact; other or human -> as Claude-written; mixed -> outside every author or degraded-independent-verification; provider-domain work -> that provider's strongest reviewer first; a missing route stops; Codex service tier default (Standard)
+- Role profile: snapshot <planning-dir>/role-profile.json (H5 receipt threadId <id> itemId <id>, <date>) | asked here: <missing rows>
+- Verification, one review per phase, from a provider other than the code's author (the provider of the model that actually ran): Claude-written -> Codex gpt-6.2-sol / high, gpt-6.2-astra / high for high-impact phases, their repairs and design reviews; Codex-written -> Claude Opus 5.5 / high, Fable / high for high-impact; other or human -> as Claude-written; mixed or unconfirmed -> an approved route outside every author, else degraded-independent-verification; provider-domain work -> that provider's strongest reviewer first; a missing route stops; Codex service tier default (Standard)
 - Consultation: Opus 5.5 / high; Fable / high for deep questions; Astra for an outside view; follow-ups in the same consultant thread
-- Disputed findings: the raising verifier clarifies first; then one ruling from verifier.adjudicator.<raising model> (Astra for Sol's, Fable for Astra's and Opus's, Astra for Fable's), also for high-impact work; still disputed -> you
+- Disputed findings: the raising verifier clarifies first; then one ruling from verifier.adjudicator.<raising model> (Sol -> Astra, Astra -> Sol, Opus -> Fable, Fable -> Opus; never the raising model or an author's provider), also for high-impact work; still disputed -> you
 - Provider consent: each reviewer provider receives diffs and briefs (or excerpts) for verification and consultation; no secrets
 - Quota: quota=? unless a provider gives a reading
 - Architecture reference: <tracked path> with invariants I1–In | none yet (the planner, or this thread without one, writes it early; execution does not wait, and short plans may skip it)

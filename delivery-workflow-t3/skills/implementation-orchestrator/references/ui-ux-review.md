@@ -54,7 +54,7 @@ The reviewer runs in one of two modes, named in its prompt:
 
 - **Direct:** it opens the app itself and follows sections 1–5.
 - **Assisted:** it does not open the app. It names its coverage list (the orchestrator relays it to the collector),
-  list, judges coverage and findings from the collector's raw captures only
+  judges coverage and findings from the collector's raw captures only
   (sections 3–5), may ask for missing captures, and records in its verdict that
   collection was assisted and what the captures could not show. The lack of
   its own browser is then not a limitation.
