@@ -13,6 +13,11 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.4.1
+
+- **Recovery rebinding** added to re-establishment after a stop. Nothing to
+  re-confirm.
+
 ## 1.4.0
 
 - **Send launcher lines.** From the next turn, a role sends every line its

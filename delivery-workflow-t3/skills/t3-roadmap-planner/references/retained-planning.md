@@ -351,6 +351,12 @@ rollover packet. The new thread takes over this way:
    `task_status`). Confirm each is stopped or idle; a role still running is
    not abandoned: ask the human whether it keeps running. Then take the
    planning claim as `Planner-<key>-g<N+1>`.
+   **Rebind the roles that keep running.** Send each of them (the owner, or a
+   standalone orchestrator) one message naming you as its current planner
+   (canonical name and thread id). It records you in its brief and from then
+   on sends its planner-bound lines (`HUMAN NEEDED`, checkpoints,
+   `HANDOFF_DUE`, completion) to you; its completion notices still go to the
+   stopped thread ([rebinding](../../t3-implementation-orchestrator/references/sessions.md#overseer-and-launcher)).
 2. **Grants again.** A stop withdraws the stopped generation's grants
    (launch, messaging, provider consent, planner writes, an autopilot
    envelope) and every unused commit approval. Ask for them again in one

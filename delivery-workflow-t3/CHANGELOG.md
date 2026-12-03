@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.1 — 2026-12-03
+
+- **Recovery rebinds running roles.** A planner taking over after a human stop
+  tells each role that keeps running that it is the current planner, so their
+  lines reach it instead of the stopped thread (retained-planning.md).
+- The owner sends every planner-bound event with `t3_thread_send`, never
+  relying on its notices (coordination.md; follows 1.4.0).
+- Scenario.
+
+Claude sibling: not consulted; T3 recovery only (sync log unchanged).
+Codex sibling: not consulted; same reason (sync log unchanged).
+
 ## 1.4.0 — 2026-12-03
 
 From the round-2 smoke test (`dw3-smoke`, roadmap complete at `2b39eb1`).

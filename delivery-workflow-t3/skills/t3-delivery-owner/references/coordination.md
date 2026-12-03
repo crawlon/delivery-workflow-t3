@@ -60,12 +60,10 @@ verify it at its source
 
 When the planner is bound, relay to it only direction-relevant events: a reached
 planner review checkpoint, drift triggers, a due conformance check, a completed
-milestone, or a planning conflict. While the planner that launched you is the
-current planner, your completion notices reach it, so keep their first line
-meaningful for it too. If your brief records a different current planner (the
-planner was replaced), send every planner-bound event — including
-`HANDOFF_DUE` — to it with `t3_thread_send`, because your notices still go to
-the retired thread.
+milestone, or a planning conflict. Send every planner-bound event, including
+`HANDOFF_DUE`, to the current planner in your brief with `t3_thread_send`;
+your completion notices may not reach it (they do not chain, and after a
+planner is replaced they go to the retired thread).
 
 ## Integration and completion
 
