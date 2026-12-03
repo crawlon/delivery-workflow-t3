@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# pl-status: report whether a pl-codex or pl-agy run is alive and making progress.
+# Reads only the run directory's status file and event metadata, never the
+# prompt or model output. Usage:
+#   pl-status <run-dir|latest>            one line, then exit
+#   pl-status --watch [--interval N] <run-dir|latest>
+#       wait up to PL_STATUS_WAIT_SECONDS (60) for the run to appear, stay silent while healthy, print a line when health turns quiet or unknown and at the end;
+#       exit when the run is terminal. Meant as a Monitor command.
+# Health: ok | quiet (no event for PL_QUIET_SECONDS, default 120) |
+#         dead (process gone without a terminal state) | done | unknown (unrecognized state).
+# Exit codes (one-shot): 0 running, 1 terminal, 2 dead, 3 unknown, 64 usage, 66 no run.
+set -uo pipefail
+: "${TMPDIR:=/tmp}"
+
+# Parse the whole file before running, so editing it mid-run cannot break a call.
+main() {
+
+die() { printf 'pl-status: %s\n' "$1" >&2; exit "${2:-64}"; }
+# ps, not kill -0: a probe the OS refuses must not read as a dead process.
+alive() { [ -n "$1" ] && ps -p "$1" >/dev/null 2>&1; }
+is_terminal() { case "$1" in succeeded|failed|timed_out|stalled|cancelled) return 0;; esac; return 1; }
+mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || date +%s; }
+
+watch=0; interval=10
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --watch) watch=1; shift;;
+    --interval) interval="${2:?}"; shift 2;;
+    -*) die "unknown option: $1";;
+    *) break;;
+  esac
+done
+[ $# -eq 1 ] || die "usage: pl-status [--watch [--interval N]] <run-dir|latest>"
+
+target="$1"; root="${PL_RUN_ROOT:-${TMPDIR%/}/pl-runs}"
+resolve() {
+  run="$target"
+  if [ "$run" = latest ]; then run="$(ls -1dt "$root"/*/ 2>/dev/null | head -n 1)"; run="${run%/}"; fi
+}
+resolve
+# A watcher may start before pl-codex has created the run; wait for it.
+if [ "$watch" -eq 1 ]; then
+  for _ in $(seq 1 "${PL_STATUS_WAIT_SECONDS:-60}"); do
+    [ -n "$run" ] && [ -f "$run/status" ] && break
+    sleep 1; resolve
+  done
+fi
+[ -n "$run" ] || die "no runs under $root" 66
+[ -f "$run/status" ] || die "no status file in: $run" 66
+quiet_s="${PL_QUIET_SECONDS:-120}"
+
+field() { sed -n "s/^$1=//p" "$run/status" | head -n 1; }
+
+snapshot() { # sets: line health terminal
+  local state pid started now elapsed ev idle last
+  # The wrapper owns the watchdog and the final status; if it is gone, the run is dead.
+  state="$(field state)"; pid="$(field wrapper_pid)"; started="$(field started)"
+  now=$(date +%s); elapsed=$(( now - ${started:-$now} ))
+  ev=$({ wc -l < "$run/events.jsonl"; } 2>/dev/null | tr -d ' '); ev="${ev:-0}"
+  if [ "$ev" -gt 0 ]; then idle=$(( now - $(mtime "$run/events.jsonl") )); else idle=$elapsed; fi
+  last="$(tail -n 1 "$run/events.jsonl" 2>/dev/null | grep -o '"type":"[^"]*"' | head -n 2 \
+          | sed 's/"type":"//; s/"$//' | paste -sd/ -)"
+  terminal=0
+  if is_terminal "$state"; then
+    health=done; terminal=1
+  elif [ "$state" = starting ] || [ "$state" = running ]; then
+    if alive "$pid"; then
+      if [ "$idle" -ge "$quiet_s" ]; then health=quiet; else health=ok; fi
+    else
+      sleep 1; state="$(field state)"
+      if is_terminal "$state"; then health=done; else health=dead; fi
+      terminal=1
+    fi
+  else
+    health=unknown   # unrecognized state: report it, keep watching
+  fi
+  line="health=$health state=$state elapsed=${elapsed}s idle=${idle}s events=$ev last=${last:-none} role=$(field role) model=$(field model) rc=$(field rc) run=$run"
+}
+
+if [ "$watch" -eq 0 ]; then
+  snapshot; echo "$line"
+  case "$health" in dead) exit 2;; unknown) exit 3;; esac
+  exit "$terminal"
+fi
+
+# Speak only when something needs attention: a non-ok health change
+# (quiet/unknown) or the end of the run. Every emitted line wakes the session
+# watching it, so a healthy start or recovery stays silent.
+prev="ok"
+while :; do
+  snapshot
+  if [ "$terminal" -eq 1 ] || { [ "$health" != "$prev" ] && [ "$health" != ok ]; }; then echo "$line"; fi
+  prev="$health"
+  [ "$terminal" -eq 1 ] && exit 0
+  sleep "$interval"
+done
+}
+main "$@"

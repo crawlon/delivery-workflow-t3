@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Fake `codex` for pl-codex tests. Behaviour from FAKE_CODEX_MODE:
+#   ok (default) | hang | slow | fail | empty
+out=""; prev=""
+for a in "$@"; do [ "$prev" = "-o" ] && out="$a"; prev="$a"; done
+mode="${FAKE_CODEX_MODE:-ok}"
+[ -n "${FAKE_CODEX_ARGS:-}" ] && printf '%s\n' "$@" > "$FAKE_CODEX_ARGS"
+echo '{"type":"thread.started","thread_id":"t1"}'
+echo '{"type":"turn.started"}'
+case "$mode" in
+  hang) sleep 300;;
+  slow) for i in 1 2 3 4; do sleep 1; echo '{"type":"item.completed","item":{"type":"reasoning"}}'; done;;
+  fail) echo 'boom: auth expired' >&2; exit 3;;
+  empty) echo '{"type":"turn.completed"}'; exit 0;;
+esac
+echo '{"type":"item.completed","item":{"type":"agent_message","text":"VERDICT: PASS"}}'
+echo '{"type":"turn.completed"}'
+[ -n "$out" ] && printf 'VERDICT: PASS\nFINDINGS:\n- none\n' > "$out"
+exit 0

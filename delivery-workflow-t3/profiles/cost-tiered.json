@@ -1,0 +1,25 @@
+{
+  "name": "cost-tiered",
+  "summary": "Cheaper Claude routes: Sonnet plans and handles complex work, Haiku does routine and tiny work; Codex gpt-6.2-sol/high verifies ordinary phases and gpt-6.2-astra/high high-impact phases and design reviews.",
+  "orchestrator": { "backend": "claude-session" },
+  "planner": { "backend": "claude-subagent", "subagent": "pl-planner", "model": "sonnet" },
+  "implementer": {
+    "strong": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "sonnet", "effort": "high" },
+    "routine": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "haiku" },
+    "basic": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "haiku" },
+    "fallback": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "opus" }
+  },
+  "ui_reviewer": { "backend": "claude-subagent", "subagent": "pl-ui-reviewer", "model": "haiku" },
+  "verifier": {
+    "chain": [
+      { "backend": "codex", "model": "gpt-6.2-sol", "effort": "high", "note": "cross-provider; primary for ordinary phases" },
+      { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "opus", "note": "same-provider-verification" }
+    ],
+    "high_impact": { "backend": "codex", "model": "gpt-6.2-astra", "effort": "high", "note": "cross-provider; replaces chain[0] for high-impact phases, their repairs, and consequential design reviews" },
+    "adjudicator": { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "fable", "effort": "high", "note": "rules on disputed findings only" },
+    "standard_adjudicator": { "backend": "codex", "model": "gpt-6.2-astra", "effort": "high", "note": "rules on a disputed blocker raised by chain[0] only" },
+    "chunk_review": { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "opus", "effort": "high", "note": "conformance check plus cross-phase review at milestones or every 10 phase commits" }
+  },
+  "rollover": "automatic",
+  "notes": "Cheap implementers mean the capability assessment will more often ask for added plan detail or an upgrade to opus for strong-tier phases."
+}

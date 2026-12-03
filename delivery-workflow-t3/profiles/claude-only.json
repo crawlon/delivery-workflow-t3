@@ -1,0 +1,26 @@
+{
+  "name": "claude-only",
+  "summary": "No external CLIs. Same Claude routes as default; a fresh Claude subagent is the only verifier (Fable for strong-tier and high-impact phases, Opus 5.5 otherwise), so every PASS is same-provider-verification.",
+  "orchestrator": { "backend": "claude-session" },
+  "planner": { "backend": "claude-subagent", "subagent": "pl-planner", "model": "opus", "effort": "high" },
+  "implementer": {
+    "strong": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "opus", "effort": "high" },
+    "routine": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "sonnet" },
+    "basic": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "haiku" },
+    "fallback": { "backend": "claude-subagent", "subagent": "pl-implementer", "model": "opus" }
+  },
+  "ui_reviewer": { "backend": "claude-subagent", "subagent": "pl-ui-reviewer", "model": "sonnet" },
+  "consultants": {
+    "deep": { "backend": "claude-subagent", "subagent": "pl-planner", "model": "fable", "effort": "high", "note": "deep or long-lived questions" }
+  },
+  "verifier": {
+    "chain": [
+      { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "opus", "effort": "high", "note": "same-provider-verification" }
+    ],
+    "strong_fallback": { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "fable", "effort": "high", "note": "same-provider-verification; strong-tier and high-impact phases" },
+    "adjudicator": { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "fable", "effort": "high", "note": "rules on disputed findings only" },
+    "chunk_review": { "backend": "claude-subagent", "subagent": "pl-verifier", "model": "fable", "effort": "high", "note": "conformance check plus cross-phase review at milestones or every 10 phase commits" }
+  },
+  "rollover": "automatic",
+  "notes": "Use when Codex is unavailable. High-impact phases (auth, credentials, destructive, live migration, production data) stop for the operator at the verifier gate."
+}

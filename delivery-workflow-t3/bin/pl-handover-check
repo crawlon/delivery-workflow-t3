@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# pl-handover-check: can an agent with only a clone of the pushed branch continue?
+# Usage: pl-handover-check <entry.md> [durable-doc.md ...]
+# Read-only and offline (uses the last fetch). Exit 0 ready, 1 gaps, 2 usage/not a repo.
+set -u
+[ $# -ge 1 ] || { echo "usage: pl-handover-check <entry.md> [durable-doc.md ...]" >&2; exit 2; }
+git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "not inside a git repository" >&2; exit 2; }
+gaps=0
+gap()  { echo "GAP  $*"; gaps=$((gaps+1)); }
+ok()   { echo "ok   $*"; }
+info() { echo "info $*"; }
+
+branch=$(git rev-parse --abbrev-ref HEAD); head=$(git rev-parse --short HEAD)
+echo "repo=$(git rev-parse --show-toplevel) branch=$branch head=$head"
+
+if up=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null); then
+  ahead=$(git rev-list --count '@{u}..HEAD')
+  if [ "$ahead" -eq 0 ]; then ok "HEAD is on $up (as of last fetch)"
+  else gap "$ahead commit(s) not pushed to $up"; fi
+else
+  gap "branch $branch has no upstream: nothing here is reachable from another machine"
+fi
+
+standing=0
+for doc in "$@"; do
+  if [ ! -f "$doc" ]; then gap "$doc does not exist"; continue; fi
+  if ! git ls-files --error-unmatch -- "$doc" >/dev/null 2>&1; then gap "$doc is not tracked by git"; continue; fi
+  if [ -n "$(git status --porcelain -- "$doc")" ]; then gap "$doc has uncommitted changes"; else ok "$doc committed"; fi
+  grep -qiE '^#+ .*standing delivery practice' "$doc" && standing=1
+  dir=$(dirname "$doc")
+  # Relative links must reach tracked files (strip #anchors and :line suffixes).
+  while read -r t; do
+    [ -n "$(git -C "$dir" ls-files -- "$t" 2>/dev/null | head -n1)" ] || gap "$doc links to $t, which is not in git"
+  done < <(grep -oE '\]\([^)[:space:]]+\)' "$doc" | sed -E 's/^\]\(//; s/\)$//; s/#.*$//; s/:[0-9]+$//' |
+           grep -vE '^$|^[a-z]+:|^/|^~' | sort -u)
+  n=$(grep -cE '(/Users/|/home/|~/|/private/|/tmp/|Application Support)' "$doc")
+  [ "$n" -gt 0 ] && info "$doc has $n line(s) with local-only paths: the entry must say what each holds and how a successor gets it"
+  n=$(grep -cE 'local_[0-9a-f]{8}-' "$doc")
+  [ "$n" -gt 0 ] && info "$doc has $n line(s) with session ids: durable text should name roles and files, not sessions"
+done
+
+[ "$standing" -eq 1 ] && ok "a 'Standing delivery practice' section exists" ||
+  gap "no 'Standing delivery practice' heading in the given documents"
+dirty=$(git status --porcelain | wc -l | tr -d ' ')
+[ "$dirty" -gt 0 ] && info "$dirty uncommitted path(s) in the worktree: each needs an owner in some role's brief"
+
+[ "$gaps" -eq 0 ] && { echo "handover=ready head=$head"; exit 0; }
+echo "handover=gaps count=$gaps head=$head"; exit 1
