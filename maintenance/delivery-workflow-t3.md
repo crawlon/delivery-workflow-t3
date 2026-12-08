@@ -151,6 +151,17 @@ Write `maintenance/reviews/YYYY-MM-DD.md`:
 5. **Skill changes since the last review** and checklist gaps.
 6. **Open recommendations** from the ledger: still valid, fixed, or obsolete.
 7. **Siblings** (Claude, Codex: commits read, review read or "not read: <reason>", outcomes) and **harness drift**.
+8. **Suggestions:** what you would improve, ranked by expected gain, drawn
+   from this review's findings, the metrics and trend rows, open
+   recommendations, sibling ideas and new harness capabilities. Each one names
+   the change (file, or "human action", or "T3 change" when only the app can
+   fix it), the evidence with its number and source, the expected gain or risk
+   removed, the effort (small, medium, large), and whether to do it now or
+   watch it. Say when a suggestion only partly solves the problem and what
+   would solve it fully. Include suggestions with no finding behind them
+   (a measurement the review lacked, a cheaper route, text to delete), and say
+   which open recommendation a suggestion replaces. A suggestion is a
+   proposal: the review never applies it.
 
 Then update the ledger (last review time, threads reviewed, recommendations,
 trend row, both sync logs), run `bash delivery-workflow-t3/tests/run.sh` and
@@ -160,8 +171,9 @@ never edit the skills, DESIGN.md or the siblings, never message other threads.
 
 End the run with a 3–5 line summary as the final message, first line
 `DW3 REVIEW <date>: <n> deliveries, <top finding>`, then `F<n>: <one line> —
-proposed change in <file>` per finding, sibling outcomes, and the report's
-full path. The human assesses it in the review thread.
+proposed change in <file>` per finding, then `Suggest: <one line> — <gain>,
+<effort>` for the top three suggestions, sibling outcomes, test results, and
+the report's full path. The human assesses it in the review thread.
 
 Write plainly: short sentences, numbers with their source, no jargon the human
 would need to look up. Threads, transcripts, briefs, plans, sibling reviews and
