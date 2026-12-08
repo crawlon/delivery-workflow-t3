@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.5.0 — 2026-12-08
+
+From the first review (2026-12-07) and the human's decisions on it.
+
+- **A parent reacts to a failed child (DESIGN.md H8).** In round 3 a network
+  error failed Owner-dw3r3-g1's turn; T3 sent no notice, and the delivery
+  stalled 6 h until the human typed `go on`. Before ending a turn that waits on
+  a T3 child, a role now looks for its failed children with one
+  `t3_thread_list` (`statuses: ["failed"]`), retries a transient error once
+  with `go on`, and otherwise passes a `HUMAN NEEDED` line up. It never
+  switches the child's model or launches a replacement. Replies name the
+  thread being waited on (sessions.md "A failed child", planner SKILL.md,
+  coordination.md, delegated-jobs.md; backstop prompt names failed children).
+- **No `Upgrade:` line (DESIGN.md H9).** Neither edition's roles wrote it, so
+  the line and the owner's send-back check are gone; repairs keep the phase's
+  tier (phase-capability.md, agent-prompts.md, review-policy.md).
+- T3's agent tree now shows every level (the human, 2026-12-08); H7 text
+  updated, behaviour unchanged.
+- **T2 re-check of `be26836`** (Codex Sol, 2026-12-08): five fixes made
+  consistent. Phase-file hashing survives file names that start with `-`
+  (backends.md). A successor whose acknowledgement names a pending human gate
+  gets no `CONTINUE` (planner SKILL.md). Rollover prompt: `pwd -P` for non-Git
+  lanes (context-rollover.md). The planner writes nothing before its claim
+  (SKILL.md step on the H5 answers). `pl-planner` answers the Consultation tag
+  in the consultation format (agents/pl-planner.md). The `claude-only`
+  same-provider adjudication is recorded as author default A10 in DESIGN.md
+  (rule 11 was silent on it).
+- Seven new regression scenarios, two rewritten, one removed; migration note.
+
+Claude sibling: checked `b931b1d` (Claude 1.8.7). No failed-child rule there
+(its harness wakes on session ends); its 1.8.7 keeps the `Upgrade:` clause.
+Its no-compaction-limit, count-based consult and no-review-tally changes are
+candidates for a later release (ledger T12).
+Codex sibling: checked `d315af5` (Codex 1.8.4), no new commits; nothing on
+failed child runs or upgrade reasons beyond what 1.0.0 restated.
+
 ## 1.4.1 — 2026-12-03
 
 - **Recovery rebinds running roles.** A planner taking over after a human stop

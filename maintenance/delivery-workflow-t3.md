@@ -52,8 +52,10 @@ only the time since then and append `## Update <HH:MM>`.
 2. **Metrics.** Read the ledger. Run `dw3-metrics.py --since <last review
    time>`; its JSON is the primary evidence for tokens, compactions and tags.
 3. **Deliveries from T3.** List role threads with `t3_thread_list`
-   (`allProjects: true`, `includeSubagents: true`) and `t3_thread_search`
-   for `Planner-`, `Owner-`, `Orchestrator-`. Group them into deliveries (one
+   (`allProjects: true`, `includeSubagents: true`, `titleContains` for
+   `Planner-`, `Owner-`, `Orchestrator-`; also `statuses: ["failed"]`).
+   Not `t3_thread_search`: it skips subagent threads and missed the round-3
+   threads (review 2026-12-07). Group them into deliveries (one
    plan's planner, owner and orchestrators across generations). Read each
    delivery's plan, Standing delivery practice, role-profile snapshot and
    briefs before any thread; they are cheaper.

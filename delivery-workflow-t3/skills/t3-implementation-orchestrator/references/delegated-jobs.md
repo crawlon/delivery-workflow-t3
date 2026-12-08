@@ -22,6 +22,8 @@ launched -> in flight -> terminal success | terminal failure
   so write the verdict or report to the evidence folder at once. A child that
   ends its turn on a question to the human is not terminal: the human answers
   it in the child's thread ([events](sessions.md#events-instead-of-polling)).
+  A failed run sends no notice: check for it before ending a turn that waits
+  on a child ([a failed child](sessions.md#a-failed-child)).
 
 While a job is in flight, do not start the dependent role, report an empty
 result, ask for approval, commit, advance, duplicate it, or abandon it. If the

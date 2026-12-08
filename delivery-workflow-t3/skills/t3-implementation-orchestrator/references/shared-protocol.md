@@ -860,9 +860,9 @@ that it is unreachable and breaks no stated contract):
    for single-author work, never on the author's provider. On mixed work the
    row applies as it is.
    When no provider outside the authors exists (for example `claude-only`),
-   the row's ruling is degraded like a same-provider verdict: it may settle
-   ordinary work; on high-impact work the human decides. It is not a
-   phase verdict and changes no other finding. If the adjudicator is
+   the row's ruling is degraded like a same-provider verdict (DESIGN.md A10):
+   it may settle ordinary work; on high-impact work the human decides. It is
+   not a phase verdict and changes no other finding. If the adjudicator is
    unavailable, fails or returns no `ADJUDICATION` block, or no route exists,
    go to the human.
 3. **Unresolved after that:** the human decides.

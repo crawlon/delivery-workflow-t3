@@ -43,9 +43,7 @@ before advising on the next technical question, comparing with the last
 meaningful capability milestone as well as the previous review. Reassess the whole
 slice when prerequisites accumulate, or when a lane's
 [`Repeat:` line](../../t3-implementation-orchestrator/references/shared-protocol.md#efficiency-review)
-shows a costly repeat that could change the next step. Check each phase's model
-against its assessed tier; one above it with no `Upgrade:` reason goes back to
-the orchestrator ([phase capability](../../t3-implementation-orchestrator/references/phase-capability.md#choose-plan-detail-or-implementer-strength)). Each outcome inspection also runs the
+shows a costly repeat that could change the next step. Each outcome inspection also runs the
 [efficiency review](../../t3-implementation-orchestrator/references/shared-protocol.md#efficiency-review)
 across the lanes' `Cost:` lines (a cost one lane causes another, such as
 competing for a serialized heavy run, is visible only here) and the

@@ -209,11 +209,37 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   after a `t3_thread_send` restarted the child; the thread id is the stable
   identity.
 
+### A failed child
+
+A provider or network error ends a child's turn with run status `failed` and
+an `error` item (for example "API Error: Can't reach the API server"). In the
+round-3 smoke test (2026-12-03) no notice reached the parent: Owner-dw3r3-g1
+failed at 14:23Z, the planner heard nothing for 6 h, and the messages queued
+for the owner waited until the human typed `go on` (DESIGN.md H8).
+
+- **Look.** Before ending a turn in which you wait on a T3 child you launched,
+  run one `t3_thread_list` (`includeSubagents: true`, `statuses: ["failed"]`,
+  your project) and act on each thread whose `parentThreadId` is yours. Do the
+  same on any notice, message or human turn that reports a failure.
+- **Retry once.** Read the child's last items (`t3_thread_read`,
+  `view: "activity"`, small `limit`). For a transient error (network, timeout,
+  overloaded, server error), send the child one `t3_thread_send`:
+  `go on: your last turn failed (<error, one line>); reread your brief and finish the step you were on.`
+  This also releases its queued messages. Record the retry in your brief.
+- **Then the human.** If the same child fails again, or the error is not
+  transient (sign-in, quota or usage limit, model unavailable, a refusal),
+  pass `HUMAN NEEDED: <child's name>: failed run (<error>) → <child's link>` up
+  ([human questions out of view](#human-questions-out-of-view)). Never switch the
+  child's provider, model or options, and never launch a replacement on your own.
+- **Tell the human what to watch.** When your turn ends waiting on one child,
+  your reply names it with its link, so a `failed` status in T3's agent tree
+  is easy to spot.
+
 ## Human questions out of view
 
-T3's Agents panel shows one level of subagents, and T3 marks a parent thread
-only for a subagent's approval, not for its question. A question two levels
-below the thread the human watches is out of view. So every question for the
+T3 marks a parent thread only for a subagent's approval, not for its
+question. A question two levels below the thread the human watches shows in
+T3's agent tree but nothing points to it. So every question for the
 human also travels up the launch chain as a one-line pointer
 (DESIGN.md H7):
 
@@ -313,7 +339,7 @@ with `{type: "once", runAt}` for one check or `{type: "interval", everyMs}`,
 self-contained prompt reads the coordinator's brief file and, if the recorded
 checkpoint is overdue, or a conformance check is due (phase commits since the
 last checked commit reach the recorded count), names the overdue item as its
-first line. When nothing is due, the run ends with `NO ACTION:`; it never
+first line, and any `failed` child thread ([a failed child](#a-failed-child)) after it. When nothing is due, the run ends with `NO ACTION:`; it never
 reviews direction itself. Record the scheduled task id in the brief and delete
 it (`delete_scheduled_task`) at completion or handoff. Without that authority,
 record a manual recovery route ("the human checks the thread list after N

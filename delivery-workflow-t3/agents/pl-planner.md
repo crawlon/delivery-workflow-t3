@@ -7,7 +7,8 @@ model: inherit
 
 ## Started from this file
 
-When the message that started you begins with this role's tag (see the role first-line tags in
+When the message that started you begins with this role's tag or the
+Consultation tag (see the role first-line tags in
 `skills/t3-implementation-orchestrator/references/agent-prompts.md`) and tells
 you to read this file first (a native Codex worker, or a T3 thread on any
 provider), this file is your whole standing contract:
@@ -60,6 +61,9 @@ goal.
   nonblocking follow-up.
 
 ## Return only
+
+For a consultation (the Consultation tag), return the RECOMMENDATION / CHANGES /
+RISKS block its prompt asks for instead of the list below.
 
 - minimal implementation approach (concrete: files, functions, order of edits)
 - implementer-critical detail gaps and the exact clarification needed

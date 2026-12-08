@@ -14,16 +14,17 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | Id | Opened | Recommendation | Status |
 | --- | --- | --- | --- |
 | T1 | 2026-12-03 | Run a live smoke test: Codex implementer reviewed by Claude, an approval given in another thread, one handoff. The port was reviewed (Claude review; Codex reviews and two re-checks) but never run. | done 2026-12-03: 1.1.0 smoke test in `dw3-smoke` (Planner-dw3smoke-g2, thread 9123a650), plan complete at `cc80d3a`; its four findings fixed in 1.2.0 |
-| T2 | 2026-12-03 | Fixes from the third Codex re-check (commit be26836) were not re-reviewed. | open (2026-12-07: three live rounds ran on top without a related failure) |
+| T2 | 2026-12-03 | Fixes from the third Codex re-check (commit be26836) were not re-reviewed. | done 2026-12-08: Codex Sol re-check (thread Recheck-dw3-be26836) found 5 inconsistencies and one DESIGN gap; fixed in 1.5.0 (gap recorded as A10) |
 | T3 | 2026-12-03 | Codex review notes live under `~/Documents`, which macOS privacy may block for T3 threads; grant access or have the Codex review also write a copy elsewhere. | open (2026-12-07: still "Operation not permitted") |
 | T4 | 2026-12-03 | 1.2.0 changes (H6 review label, typed approvals, stop recovery) untested live; check them in the next real delivery. | partly done 2026-12-03 (round 2 in `dw3-smoke`, roadmap `2b39eb1`): typed approvals and the H6 label passed live; recovery after a stop not run. 2026-12-07: an unplanned stop (API error) in round 3 was recovered by the human's "Go on", not by the skills (T7) |
 | T5 | 2026-12-03 | 1.3.0 `HUMAN NEEDED` pointer (H7) untested live: in the next managed delivery, check that a worker's question shows at the top of the planner's reply, once, with a working link. | failed in round 2: completion notices do not chain, so the lines never reached the owner or planner; fixed in 1.4.0 (send launcher lines with `t3_thread_send`); done 2026-12-07: passed in round 3 (planner items 79, 93) |
 | T6 | 2026-12-03 | Round 3: retest the `HUMAN NEEDED` chain (1.4.0), an approval typed in the planner thread, and recovery after a stop; check the new job names (1.3.1) and commit trailers. | partly done 2026-12-07: chain, planner-thread approval, job names and trailers passed; planned stop recovery, D1/D2 and closing conformance not run; D1 approval unanswered since 2026-12-03 20:39Z |
-| T7 | 2026-12-07 | F1: a provider error ended Owner-dw3r3-g1's turn and the chain stalled 6 h 12 min unseen. Make the manual recovery route name the next event and a time, repeated in replies while waiting (`sessions.md` → Backstop); keep A2. | proposed |
-| T8 | 2026-12-07 | F2: `dw3-metrics.py` marker matches the skill listing in every Claude session (352 transcripts vs 38 real). Match release-pin and skill-path text only; add a self-test. | proposed |
-| T9 | 2026-12-07 | F3: review step 3 uses `t3_thread_search`, which missed the dw3r3 threads; use `t3_thread_list` with `titleContains`. | proposed |
-| T10 | 2026-12-07 | Claude sibling F1/R3: lanes waiting inside the turn instead of ending it with `NO ACTION`; adapt with `t3_thread_wait` if the human adopts R3 there. | candidate |
-| T11 | 2026-12-07 | Claude sibling F4/R12: no `Capability:` lines in round-3 briefs either; mirror the human's R12 decision in `phase-capability.md` and `agent-prompts.md`. | candidate |
+| T7 | 2026-12-07 | F1: a provider error ended Owner-dw3r3-g1's turn and the chain stalled 6 h 12 min unseen. Make the manual recovery route name the next event and a time, repeated in replies while waiting (`sessions.md` → Backstop); keep A2. | done 2026-12-08 in 1.5.0, changed by the human: a parent reacts to a failed child (H8); T3's agent tree now shows every level. Retest live; T3 sending the parent a notice for a failed run would remove the gap |
+| T8 | 2026-12-07 | F2: `dw3-metrics.py` marker matches the skill listing in every Claude session (352 transcripts vs 38 real). Match release-pin and skill-path text only; add a self-test. | done 2026-12-08: 43 transcripts (dw3-smoke roles and workers), self-test in `tests/run.sh` |
+| T9 | 2026-12-07 | F3: review step 3 uses `t3_thread_search`, which missed the dw3r3 threads; use `t3_thread_list` with `titleContains`. | done 2026-12-08 (`delivery-workflow-t3.md` step 3) |
+| T10 | 2026-12-07 | Claude sibling F1/R3: lanes waiting inside the turn instead of ending it with `NO ACTION`; adapt with `t3_thread_wait` if the human adopts R3 there. | not adopted 2026-12-08: Claude 1.8.7 did not adopt R3, and in T3 a `t3_thread_wait` loop (45 s per call) costs one model call per wait, more than the owner wake it saves; reopen with evidence |
+| T11 | 2026-12-07 | Claude sibling F4/R12: no `Capability:` lines in round-3 briefs either; mirror the human's R12 decision in `phase-capability.md` and `agent-prompts.md`. | done 2026-12-08: `Upgrade:` line and owner check removed (H9, 1.5.0) |
+| T12 | 2026-12-08 | Claude 1.8.7 ideas: no orchestrator compaction limit, consult due at the fourth review without PASS, no `review:` tally. Restate where they fit T3. | candidate |
 
 ## Trend
 
@@ -37,6 +38,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | --- | --- | --- | --- |
 | 2026-12-03 | `7c81677` (Claude 1.8.5) | Base text of 1.0.0 | Imported as the base (DESIGN.md H2). |
 | 2026-12-03 | `16017f8` (Claude 1.8.6) | Release 1.3.0 (questions to the human) | Not applicable: approval quoting, Sol confirmations and Upgrade clause only. |
+| 2026-12-08 | `b931b1d` (Claude 1.8.7) | Release 1.5.0 | No failed-child rule there; still has `Upgrade:`. 1.8.7 changes → T12. |
 | 2026-12-07 | `ba1ce3b` | Review 2026-12-07; their review 2026-12-03 | Commits ledger-only, not applicable. Their F3 already covered (`delegated-jobs.md`); F1 → T10, F4 → T11; F2 not applicable; F5 covered by this edition. |
 
 ## Sync log: Codex sibling
@@ -46,3 +48,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-03 | `d315af5` (Codex 1.8.4) | Ideas for 1.0.0 | 18 ideas restated (DESIGN.md "Codex ideas restated in this edition"). |
 | 2026-12-03 | `d315af5` (Codex 1.8.4) | Release 1.3.0 (questions to the human) | No new commits; nothing on surfacing deep questions. |
 | 2026-12-07 | `d315af5` (Codex 1.8.4) | Review 2026-12-07 | No new commits. Review notes not read: macOS privacy blocks `~/Documents/Kodning-LLMs/workflow-reviews/` (T3). |
+| 2026-12-08 | `d315af5` (Codex 1.8.4) | Release 1.5.0 | No new commits; nothing on failed runs or upgrade reasons. |

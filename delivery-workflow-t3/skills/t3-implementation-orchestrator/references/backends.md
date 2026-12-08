@@ -117,8 +117,8 @@ tool allow-list for a child, so use three guards together:
    { git diff --cached --binary -- <phase paths>; git diff --binary -- <phase paths>
      git ls-files -s -z -- <phase paths>
      git ls-files -z -co --exclude-standard -- <phase paths> | while IFS= read -r -d '' f; do
-       ls -ld "$f" || echo "missing $f"
-       if [ -L "$f" ]; then readlink "$f"; elif [ -f "$f" ]; then git hash-object "$f"; fi
+       ls -ld -- "$f" || echo "missing $f"
+       if [ -L "$f" ]; then readlink -- "$f"; elif [ -f "$f" ]; then git hash-object -- "$f"; fi
      done; } | git hash-object --stdin
    ```
 

@@ -227,7 +227,8 @@ human's verified answer in this thread releases you.
 Use the exact workspace path above for every command; do not substitute a
 default checkout or the launcher's checkout. Pass that path to every worker
 and reviewer you launch; each writing worker confirms
-`git rev-parse --show-toplevel` and the branch match it before its first edit. Preserve pending approvals
+`git rev-parse --show-toplevel` and the branch (in a non-Git lane, `pwd -P`)
+match it before its first edit. Preserve pending approvals
 and all exclusions, reuse still-valid evidence, and continue only authorized
 work.
 ```

@@ -22,6 +22,8 @@ document disagree, this document wins until the rule file is fixed.
 | H5 | When the planner skill is read in (establish, before any plan work), the planner asks the human which models the other roles use: owner, orchestrator, implementers and reviewers. It offers only models `orchestrator_capabilities` lists, with the A9 defaults and the H3 reviewer table as the recommended options, and records the answers as the complete resolved role profile in a snapshot file in its planning state, passed by path to every role. The launch agreement reuses them and does not ask again; a later change is a new human answer. | human |
 | H6 | The `degraded-independent-verification` label applies only when one provider both built and reviewed the work (or the author is unconfirmed). Once two providers took part, as with mixed Claude and Codex authorship or a range whose phases were built and reviewed across providers, a reviewer from either one counts as `cross-provider`; no third provider is needed. The label is inherited from the one-provider editions. (2026-12-03, after the 1.1.0 smoke test) | human |
 | H7 | A question for the human also reaches the thread the human watches. The asking role (or, for a question-tool question, its launcher) writes a one-line `HUMAN NEEDED: <name>: <question> → <link>` pointer. Each role sends it to its own launcher with `t3_thread_send` (completion notices do not chain: see the mechanics table), and the planner (or the role the human started) shows it first in its reply. It is passed once per question, carries no authority, and the human still answers in the asking thread. (2026-12-03: T3's Agents panel shows one level, and T3 marks a parent only for a subagent's approval, so deeper questions were missed) | human |
+| H8 | A parent reacts to a failed child. T3 sends no notice when a child's run fails, so a role checks for its own failed children (`t3_thread_list`, `statuses: ["failed"]`) before ending a turn in which it waits on one, and acts on any failure it hears of. It retries a transient error once with `t3_thread_send`; a second failure or a non-transient error becomes a `HUMAN NEEDED` line. It never switches the child's provider or model and never launches a replacement on its own. (2026-12-08, after the round-3 smoke test: Owner-dw3r3-g1 failed on a network error and the chain stalled 6 h) | human |
+| H9 | No `Upgrade:` line and no owner check for one. Repairs keep the phase's tier; moving a phase up a tier is the orchestrator's judgement, recorded in the capability record. (2026-12-08, after the first review: neither edition's roles wrote the line, Claude review 2026-12-03 F4) | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -37,6 +39,7 @@ reversible by one edit and listed so a review can challenge it):
 | A7 | Design-review amendments and the milestone chunk-review gate kept (Claude). | Measured savings; catches cross-phase defects. |
 | A8 | Role names `Planner-<key>-g<N>`, `Owner-<key>-g<N>`, `Orchestrator-<plan-key>-g<N>`. Worker and reviewer threads started by any role are named for their job (`Verifier-<plan-key>-<phase>-<n>`, `Consultant-<roadmap-key>-<n>`), never with a role name. | Claude convention; job names from the human after the round-2 smoke test, where `Orchestrator-…-implementer` titles were hard to tell from role threads. |
 | A9 | Recommended options in the H5 question (the human picks): role models: planner, owner, orchestrator on Claude Opus 5.5 / high; implementers by capability tier (Opus / Sonnet / Haiku); Codex service tier `default` (Standard) unless the human picks another. | Claude edition defaults; T3 lets the human change any row. |
+| A10 | In a profile with no provider outside the author's (`claude-only`), a same-provider adjudicator may settle a disputed finding on ordinary work; its ruling is degraded like that profile's verdicts, and on high-impact work the human decides. | The profile already labels its verdicts `degraded-independent-verification` (H6) and `tests/check-profiles.py` and `profiles/README.md` implement this; recorded 2026-12-08 after the T2 re-check found rule 11 silent on it. |
 
 ## T3 mechanics (the only harness this edition supports)
 
@@ -44,6 +47,7 @@ reversible by one edit and listed so a review can challenge it):
 | --- | --- | --- |
 | Start a role or worker | `delegate_task` (`mode: async`; `target.projectId`; `target.providerInstanceId`/`model`/`options` from `orchestrator_capabilities`; `isolation: shared` or `worktree`; `title` = canonical name; stable `clientRequestId`) | Retry an unknown outcome with the same `clientRequestId`, never a new one. |
 | Hear that a child ended a turn | Completion notice: T3 wakes the delegating thread, but only for a child turn that a message started (the launch task, `t3_thread_send`, the human). A turn started by the child's own worker's notice sends none. So every line the launcher must act on is also sent with `t3_thread_send`. | Proven 2026-12-03 (round-2 smoke test: Orchestrator-B-g1 turns 3 and 5, started by its reviewer's and implementer's notices, never woke the owner). Never poll a delegate. |
+| Hear that a child failed | None: a failed run (status `failed`, an `error` item) sent the parent no notice, and the failed thread's queued messages waited for a new message (round-3 smoke test, 2026-12-03). The parent checks with `t3_thread_list` (`statuses: ["failed"]`) per H8. | A `t3_thread_send` to the child starts a new turn and releases its queue. |
 | Read a child's result | `task_status` after the notice, or `t3_thread_read` | Reading a result marks it delivered. |
 | Continue / message a thread | `t3_thread_send` (`mode: auto`) | Proven to resume a child with its context. Messages from agents show `createdBy: agent` and a `senderThreadId`. |
 | Name a thread | `title` at launch; `t3_thread_update` (`rename`) | |
@@ -71,7 +75,9 @@ the prompt prohibition, and the orchestrator's before/after `git status`
 check); tracker watch hooks exist only for Claude threads (others use
 checkpoint reads); T3 marks ancestor threads only for a subagent's approval,
 not its question (`pendingSubagentRequestsByThread` in t3code, v0.1.9 and
-`main` at `9a08ffb`), and its Agents panel shows one level, hence H7.
+`main` at `9a08ffb`), hence H7. Since 2026-12-08 (the human's report) T3's
+agent tree shows every level below the planner, so a deep thread's state is
+visible; the H7 line is still needed because nothing marks its question.
 
 ## Verifier selection (H3)
 
@@ -117,7 +123,7 @@ not its question (`pendingSubagentRequestsByThread` in t3code, v0.1.9 and
     confirmed first. A missing required route is a stop, never a silent
     fallback to the ordinary reviewer.
 11. The adjudicator is never the raising model and, for single-author work,
-    never on the author's provider.
+    never on the author's provider, except under A10.
 
 ## Approvals (H4)
 

@@ -152,7 +152,7 @@ Capability delivered/blocker removed: [approved capability or evidenced blocker]
 Criterion/invariant served: [acceptance criterion or safety invariant]
 Repository constraints: [constraints]
 Capability assessment: [TINY/ROUTINE/COMPLEX + THIN/ADEQUATE/DETAILED]
-Selected model/reasoning: [selection and rationale; `Upgrade: <reason>` when above the assessed tier]
+Selected model/reasoning: [selection and rationale]
 
 Approved action envelope: [targets, actions, incidental effects, repair bounds,
 and exclusions]

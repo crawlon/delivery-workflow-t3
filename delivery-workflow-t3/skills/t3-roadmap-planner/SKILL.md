@@ -83,10 +83,10 @@ to planning and direction review.
    (Standard). Other roles rely on this answer, so it counts only under
    [approvals](../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads):
    a question answer whose item you cannot verify there is confirmed by a
-   typed human message. Record the answers in your notes now; after you claim
+   typed human message. Keep the answers in this thread until you claim
    planning custody (step 4) and the planner-writes grant is verified
    ([bounded agreement](references/workflow-startup.md#bounded-coordination-agreement)),
-   write them as the **complete resolved profile**
+   record them in your notes and write them as the **complete resolved profile**
    — every key `profiles/default.json` uses, in the
    [profile shape](../../profiles/README.md#profile-shape) (`roles`,
    `planning_worker`, `implementer`, `ui_reviewer`, `consultants`,
@@ -125,6 +125,11 @@ human from a thread below you. Start your reply with each new line, unchanged,
 before anything else. Never answer it yourself, by message or
 `t3_pending_request`; the human answers in the linked thread
 ([human questions out of view](../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
+
+Before ending a turn in which you wait on the owner or an orchestrator you
+launched, check for a failed child and react as
+[a failed child](../t3-implementation-orchestrator/references/sessions.md#a-failed-child)
+says; name the thread you wait on, with its link, in your reply.
 
 For a coordinator request, apply the
 [request scope check](references/retained-planning.md#request-scope-and-routing)
@@ -192,7 +197,9 @@ your `CONTINUE`, and then rebinds each coordinator you oversee
 (sends its name and thread id with `t3_thread_send`; the coordinator
 acknowledges and messages it directly). When you launch a coordinator's
 successor, it likewise acknowledges with its brief path and waits until you
-verify it and send `CONTINUE`. Carry the last goal assessment, its rationale, next
+verify it and send `CONTINUE`. When an acknowledgement names a pending human
+gate, send no `CONTINUE`: the human's verified answer in that thread releases
+it. Carry the last goal assessment, its rationale, next
 observable result, review cadence, open questions, execution gates, the
 architecture reference, the last conformance check and the last `Handover:`
 result.

@@ -13,6 +13,15 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.5.0
+
+- **Failed children.** From your next turn, check for failed child threads
+  before ending a turn that waits on one, and react as sessions.md "A failed
+  child" says. Nothing to re-confirm: a `go on` message to your own child is
+  already granted, and anything more goes to the human.
+- **No `Upgrade:` line.** Stop writing it; owners stop sending phases back
+  for a missing one. Nothing to re-confirm.
+
 ## 1.4.1
 
 - **Recovery rebinding** added to re-establishment after a stop. Nothing to

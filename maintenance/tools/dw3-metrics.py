@@ -4,17 +4,30 @@
 Scans the transcripts T3 threads leave on disk, changed since a given time:
   - Claude threads: ~/.claude/projects/**/*.jsonl
   - Codex threads:  ~/.codex/sessions/**/*.jsonl
-keeps those that name the T3 edition (`delivery-workflow-t3`), and prints one JSON
-record per transcript. Output carries no prompt text except the first line of
+keeps those where a T3 role skill was actually used (a release pin or a role
+skill's path), and prints one JSON record per transcript. Output carries no prompt text except the first line of
 messages that start with a known role tag. Usage:
 
   dw3-metrics.py --since 2026-12-03T00:00:00Z [--claude-root DIR] [--codex-root DIR]
+  dw3-metrics.py --self-test
 """
 import argparse, collections, datetime as dt, glob, json, os, re, sys
 
-# Only the T3 edition counts: role names alone also match the Claude and Codex
-# editions' runs, so a transcript must name the T3 plugin or its path.
-MARKERS = ("delivery-workflow-t3",)
+# Only the T3 edition counts. Role names alone also match the Claude and Codex
+# editions' runs, and the bare plugin name is in every Claude session's skill
+# list once the plugin is installed (review 2026-12-07: 352 matches, 38 real).
+# So a transcript must carry a launch prompt's release pin or a role skill's path.
+# Tool calls count too (a role or worker reading its SKILL.md or agent file).
+MARKERS = ("Release pin: delivery-workflow-t3", "skills/t3-roadmap-planner/",
+           "skills/t3-delivery-owner/", "skills/t3-implementation-orchestrator/",
+           "delivery-workflow-t3/agents/pl-")
+
+
+def note_call(r, args):
+    """Relevance only: a tool call whose arguments name a marker."""
+    s = args if isinstance(args, str) else json.dumps(args)
+    if any(m in s for m in MARKERS):
+        r["relevant"] = True
 ROLE = re.compile(r"\b(Planner|Owner|Orchestrator)-[A-Za-z0-9-]+-g\d+\b")
 TAGS = re.compile(r"^(ACK|CONTINUE|DECISION NEEDED|BLOCKED|NO ACTION|HANDOFF_DUE|"
                   r"PHASE \S+ GREEN|PLAN COMPLETE|CONFORMANCE DUE|VERDICT: \S+)")
@@ -82,6 +95,10 @@ def scan_claude(path):
             continue
         for t in texts(msg.get("content")):
             note_text(r, t)
+        if isinstance(msg.get("content"), list):
+            for b in msg["content"]:
+                if isinstance(b, dict) and b.get("type") == "tool_use":
+                    note_call(r, b.get("input"))
         if o.get("type") == "assistant":
             r["messages"] += 1
             if msg.get("model"):
@@ -115,6 +132,8 @@ def scan_codex(path):
             total = ((p.get("info") or {}).get("total_token_usage")) or {}
             if total:
                 r["tokens"] = {k: v for k, v in total.items() if isinstance(v, int)}
+        if typ == "response_item" and ptyp in ("function_call", "custom_tool_call"):
+            note_call(r, p.get("arguments") or p.get("input") or "")
         if typ == "response_item" and ptyp == "message":
             if p.get("role") == "assistant":
                 r["messages"] += 1
@@ -123,7 +142,31 @@ def scan_codex(path):
     return r
 
 
+def self_test():
+    import tempfile
+    since = "2026-12-03T00:00:00Z"
+    def line(text):
+        return json.dumps({"type": "user", "timestamp": "2026-12-04T10:00:00Z",
+                           "message": {"role": "user", "content": text}}) + "\n"
+    with tempfile.TemporaryDirectory() as d:
+        cases = {"listing": "skills: delivery-workflow-t3:t3-roadmap-planner, delivery-workflow-t3:pl-verifier",
+                 "pin": "You are Owner-x-g1. Release pin: delivery-workflow-t3 1.5.0 at /p",
+                 "path": "Read /p/delivery-workflow-t3/skills/t3-delivery-owner/SKILL.md now",
+                 "worker": [{"type": "tool_use", "name": "Read",
+                             "input": {"file_path": "/p/delivery-workflow-t3/agents/pl-verifier.md"}}]}
+        for name, text in cases.items():
+            with open(os.path.join(d, name + ".jsonl"), "w") as f:
+                f.write(line(text))
+        got = {os.path.basename(p)[:-6] for p in glob.glob(os.path.join(d, "*.jsonl"))
+               if scan_claude(p)["relevant"]}
+    ok = got == {"pin", "path", "worker"}
+    print("self-test", "ok" if ok else "FAIL: matched %s" % sorted(got))
+    sys.exit(0 if ok else 1)
+
+
 def main():
+    if "--self-test" in sys.argv[1:]:
+        self_test()
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", required=True)
     ap.add_argument("--claude-root", default=os.path.expanduser("~/.claude/projects"))

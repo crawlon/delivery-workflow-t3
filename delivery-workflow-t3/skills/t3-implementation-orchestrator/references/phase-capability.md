@@ -80,16 +80,11 @@ upgrade the model, silently downgrade the goal, or begin an incompatible phase.
 Conversely, recommend a simpler implementer for a TINY phase with an ADEQUATE or
 DETAILED plan.
 
-**An upgrade states its reason.** When the selected implementer is stronger than
-the profile's route for the assessed tier, the phase brief's capability record
-and the implementation prompt add `Upgrade: <reason>`: the fact that needs it,
-such as a failed attempt on the lower tier, a risk the class missed, an
-unavailable route, or the human's selection. Repairs and re-runs keep the tier
-of the original phase; an upgrade on repair needs its own `Upgrade:` reason. At
-outcome inspection the owner sends a phase above its tier with no reason back to
-the orchestrator, which records the reason or uses the tier's route for the
-phase's remaining attempts and repairs. A finished phase is only noted; a
-running job continues. A planner that sees one tells the coordinator.
+**Repairs keep the tier.** Repairs and re-runs keep the tier of the original
+phase. Moving a phase up a tier (a failed attempt on the lower tier, a risk the
+class missed, an unavailable route, the human's selection) is the
+orchestrator's judgement; the capability record names the selected route
+(DESIGN.md H9).
 
 **Implementers on any provider.** A tier names a capability, not a vendor. The
 profile maps each tier to a route on any provider `orchestrator_capabilities`
