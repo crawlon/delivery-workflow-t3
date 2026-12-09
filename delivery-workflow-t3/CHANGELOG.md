@@ -9,8 +9,11 @@ From the first review (2026-12-07) and the human's decisions on it.
   stalled 6 h until the human typed `go on`. Before ending a turn that waits on
   a T3 child, a role now looks for its failed children with one
   `t3_thread_list` (`statuses: ["failed"]`), retries a transient error once
-  with `go on`, and otherwise passes a `HUMAN NEEDED` line up. It never
-  switches the child's model or launches a replacement. Replies name the
+  with `go on`, and otherwise passes a `HUMAN NEEDED` line up. It acts only
+  on children that still hold a live job, records each retry by the failed
+  run's id first, inspects the workspace before retrying a writing child, and
+  uses only an already-recorded fallback (such as the reviewer fallback).
+  Replies name the
   thread being waited on (sessions.md "A failed child", planner SKILL.md,
   coordination.md, delegated-jobs.md; backstop prompt names failed children).
 - **No `Upgrade:` line (DESIGN.md H9).** Neither edition's roles wrote it, so
