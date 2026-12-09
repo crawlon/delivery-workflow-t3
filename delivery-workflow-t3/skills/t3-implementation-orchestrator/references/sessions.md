@@ -224,6 +224,11 @@ for the owner waited until the human typed `go on` (DESIGN.md H8).
   on a child that still holds a live job or assignment in your brief; a
   retired, superseded or cancelled child, or one whose authority was
   withdrawn, is recorded and left alone.
+- **Further down.** A failed thread lower in your chain (an owner's
+  orchestrator, an orchestrator's worker) belongs to its own parent. If that
+  parent is not failed itself, send it one `t3_thread_send`:
+  `FAILED CHILD: <name> run <failed run id>; see "A failed child".` That gives
+  the parent a turn to react; never retry another role's child yourself.
 - **Retry once per failure.** Read the child's last items (`t3_thread_read`,
   `view: "activity"`, small `limit`) and note the failed run's id. If your
   brief already records a retry for that run id, do not retry again. For a

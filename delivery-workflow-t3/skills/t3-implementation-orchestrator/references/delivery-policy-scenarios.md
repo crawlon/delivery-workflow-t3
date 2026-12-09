@@ -186,3 +186,4 @@ Validate in dry-run; do not start real threads.
 | An implementer fails on a network error after writing half its files. | The orchestrator inspects the workspace first: phase-path changes only → record the retry and send `go on`; writes outside the phase paths → stop for unexpected partial writes. |
 | A Codex reviewer fails twice on a network error. | The reviewer fallback in delegated-jobs.md (same provider, same strength) is a recorded route, so it runs; no other model is picked. |
 | A failed implementer belongs to a phase the human cancelled. | Recorded and left alone; no retry. |
+| The human asks the planner for status; its check lists Orchestrator-E-g1 (the owner's child) as failed, and the owner is idle. | The planner sends the owner `FAILED CHILD: Orchestrator-E-g1 run <id>`; the owner checks, retries once and reports. The planner retries nothing itself. |

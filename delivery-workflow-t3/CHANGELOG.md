@@ -12,7 +12,8 @@ From the first review (2026-12-07) and the human's decisions on it.
   with `go on`, and otherwise passes a `HUMAN NEEDED` line up. It acts only
   on children that still hold a live job, records each retry by the failed
   run's id first, inspects the workspace before retrying a writing child, and
-  uses only an already-recorded fallback (such as the reviewer fallback).
+  uses only an already-recorded fallback (such as the reviewer fallback). A
+  failed thread further down is reported to its own parent (`FAILED CHILD`).
   Replies name the
   thread being waited on (sessions.md "A failed child", planner SKILL.md,
   coordination.md, delegated-jobs.md; backstop prompt names failed children).
