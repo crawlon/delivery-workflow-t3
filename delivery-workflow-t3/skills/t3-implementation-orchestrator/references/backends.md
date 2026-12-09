@@ -35,7 +35,10 @@ when a model is not in the short list.
 "delivery-workflow-t3:pl-<role>"`, a `model` (`opus`, `sonnet`, `haiku`, `fable`)
 and, when the profile gives one, an `effort` (`low | medium | high | xhigh |
 max`). Omit `effort` when the route has none. For research, the built-in
-`Explore` agent also qualifies.
+`Explore` agent also qualifies. Do not count on it blocking: in T3 a native
+subagent asked to run in the foreground may still run in the background
+(round-4 smoke test, 2026-12-09). If the call returns without its result,
+end the turn; the completion notification continues you.
 
 **Codex thread.** Call `spawn_agent` with `fork_turns: "none"` (a fresh agent,
 never a fork) and the prompt from `agent-prompts.md`, whose message begins with

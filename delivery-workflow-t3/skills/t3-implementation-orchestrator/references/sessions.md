@@ -177,16 +177,30 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   reviewer finished never reached the owner). Those are the turns that
   matter most: a review lands and the commit question follows, or an
   autopilot commit lands.
-- **Send what your launcher acts on.** When your turn ends with a line your
+- **Send what no notice will carry.** When your turn ends with a line your
   launcher must act on — `HUMAN NEEDED`, `DECISION NEEDED`, `BLOCKED`,
   `PHASE <n> GREEN`, `WAITING_OWNER`, `HANDOFF_DUE`, `CONFORMANCE DUE`,
-  `PLAN COMPLETE`, a planner checkpoint — also send those lines to your
-  current launcher (from your brief) with one `t3_thread_send`
-  (`mode: "auto"`) before the turn ends, whatever started the turn. Never for
-  `NO ACTION` or routine progress. A launcher that gets both a notice and a
-  message with the same line treats them as one event.
-- **Your own children:** their completion notices reach you when the rule
-  above lets them; their messages always do. Write
+  `PLAN COMPLETE`, a planner checkpoint — look at what started the turn:
+  - **a child's completion notice** (or a native subagent's background
+    notification): send those lines to your current launcher (from your
+    brief) with one `t3_thread_send` (`mode: "auto"`) before the turn ends.
+    No notice will follow this turn.
+  - **a message** (your launch task, a `t3_thread_send`, the human typing):
+    do not send. T3's notice for this turn carries the lines; sending as well
+    makes the launcher handle everything twice (round-4 smoke test,
+    2026-12-09: about 7 of the planner's 16 turns were repeats). Exception:
+    when your brief records a current launcher other than the thread that
+    launched you (it was replaced), send to the current one, because the
+    notice goes to the retired thread.
+
+  Never send `NO ACTION` or routine progress.
+- **Repeats and late notices.** A notice can repeat a line a message already
+  brought, or arrive after a newer message from the same thread. Compare with
+  what you already handled: a line you handled is one line
+  `NO ACTION: repeat of <item or line>`, and an older state than the one you
+  hold changes nothing.
+- **Your own children:** their completion notices reach you for turns a
+  message started; for the others they send you the lines. Write
   the first line of each turn's final message as the actionable summary —
   `DECISION NEEDED: …`, `BLOCKED: …`, `PHASE 3 GREEN, P4 running`,
   `HANDOFF_DUE`, `CONFORMANCE DUE` — the same lines you send. When several apply, `HANDOFF_DUE` leads and the others follow on the
@@ -272,17 +286,18 @@ asking thread.
 
 - **The asking role.** A role with a launcher writes the line about itself at
   the top of the turn, whether it asks as a plain question or with a question
-  tool, and sends it to its launcher
-  ([send what your launcher acts on](#events-instead-of-polling)). For a
+  tool, and passes it to its launcher
+  ([send what no notice will carry](#events-instead-of-polling)). For a
   plain question the line is the question, so an approval asked this way
   still needs the human's typed reply in this thread.
 - **Each launcher on the way up.** Put the line unchanged (keep the asking
-  thread's name and link) at the top of your own turn and send it to your own
-  current launcher the same way. Completion notices alone do not carry it:
-  they do not chain.
+  thread's name and link) at the top of your own turn and pass it to your own
+  current launcher the same way: your notice carries it when a message
+  started your turn; otherwise send it.
 - **The thread the human works in** (the planner, or a role the human started
-  directly) starts its reply with each new line, unchanged. That is where the
-  chain ends.
+  directly) starts its reply with each new line, unchanged, once: a line it
+  already showed is not shown again when it arrives a second time. That is
+  where the chain ends.
 - **Once per question.** Pass each question up once. A pending question that has
   not changed is not repeated, and nobody reports that it was answered: the
   lane's next notice shows that it moved on.

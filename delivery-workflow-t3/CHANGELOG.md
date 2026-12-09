@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.1 — 2026-12-09
+
+From the round-4 smoke test (`dw3-smoke`, roadmap `11c58c1`).
+
+- **No duplicate events.** A role sends a line its launcher acts on only from
+  a turn a child's notice started; a message-started turn's own notice
+  carries it. Sending from both made the planner handle about 7 of 16 turns
+  twice. Repeats and late, older notices are `NO ACTION`; the planner shows
+  each `HUMAN NEEDED` line once (sessions.md, owner coordination, rollover,
+  DESIGN.md H7 and mechanics table).
+- **One startup question allowed.** The planner may ask the role models and
+  the bounded agreement as one plain question; the typed reply answers both.
+- **Native subagents may not block.** A native subagent asked for the
+  foreground may run in the background; end the turn and resume on its
+  notification (backends.md).
+- Scenarios; migration note.
+
+Claude sibling: not consulted; T3 event delivery only (sync log unchanged).
+Codex sibling: not consulted; same reason (sync log unchanged).
+
 ## 1.5.0 — 2026-12-08
 
 From the first review (2026-12-07) and the human's decisions on it.

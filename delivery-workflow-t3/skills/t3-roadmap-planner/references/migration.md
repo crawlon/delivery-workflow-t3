@@ -13,6 +13,13 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.5.1
+
+- **Send only what no notice carries.** From the next turn, send a launcher
+  line with `t3_thread_send` only when a child's notice started the turn (or
+  the launcher was replaced). Nothing to re-confirm.
+- **Startup question** may combine the models and the agreement.
+
 ## 1.5.0
 
 - **Failed children.** From your next turn, check for failed child threads

@@ -76,6 +76,10 @@ to planning and direction review.
    [verifier selection](../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)
    (ordinary and high-impact per author, provider-domain, confirmation,
    adjudicators, chunk review), plus automatic or manual rollover.
+   You may ask this together with the
+   [bounded agreement](references/workflow-startup.md#bounded-coordination-agreement)
+   as one plain question; the human's typed reply then answers both and is
+   the receipt for each. Nothing is written before that reply is verified.
    Offer only models the catalog lists, each with its effort and, for Codex,
    service tier; mark as "(Recommended)" Claude Opus 5.5 / high for owner and
    orchestrator, Opus / Sonnet / Haiku for the strong / routine / basic tiers,

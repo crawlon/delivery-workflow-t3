@@ -43,9 +43,11 @@ A notice and a message with the same line are one event. On each: read its
 first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
 update the plan row only if the index needs it and end your turn quietly. Act on
 `ACK`, `HUMAN NEEDED`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
-`HANDOFF_DUE`, `CONFORMANCE DUE`, `FAILED CHILD` and completion. Send what the planner acts on
-(`HUMAN NEEDED` lines, checkpoints, completion) to it with `t3_thread_send`;
-never rely on your own completion notice reaching it. Never poll. Before
+`HANDOFF_DUE`, `CONFORMANCE DUE`, `FAILED CHILD` and completion. Pass what the
+planner acts on (`HUMAN NEEDED` lines, checkpoints, completion) up as
+[events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling) says: with `t3_thread_send` when an
+orchestrator's notice started your turn or the planner was replaced,
+otherwise by your turn's own notice. A repeat is `NO ACTION`. Never poll. Before
 ending a turn in which you wait on an orchestrator, check for a failed child
 ([a failed child](../../t3-implementation-orchestrator/references/sessions.md#a-failed-child)).
 
@@ -62,10 +64,10 @@ verify it at its source
 
 When the planner is bound, relay to it only direction-relevant events: a reached
 planner review checkpoint, drift triggers, a due conformance check, a completed
-milestone, or a planning conflict. Send every planner-bound event, including
-`HANDOFF_DUE`, to the current planner in your brief with `t3_thread_send`;
-your completion notices may not reach it (they do not chain, and after a
-planner is replaced they go to the retired thread).
+milestone, or a planning conflict. Pass every planner-bound event, including
+`HANDOFF_DUE`, to the current planner in your brief by the same rule: your
+notice does not reach it after a notice-started turn or once the planner was
+replaced (it goes to the retired thread).
 
 ## Integration and completion
 

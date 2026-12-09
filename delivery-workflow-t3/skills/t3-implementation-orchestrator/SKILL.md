@@ -117,8 +117,9 @@ mechanism, where the names read `mcp__t3_code__<name>`.
 - **Long jobs:** workers and reviewers run as delegated threads or native
   subagents ([delegated jobs](references/delegated-jobs.md), [backends](references/backends.md)).
   For a `delegate_task` child, end the turn while it runs; T3's completion
-  notice wakes you. Lines your launcher acts on also go to it with
-  `t3_thread_send`, because notices do not chain
+  notice wakes you. When such a notice started your turn, lines your launcher
+  acts on go to it with `t3_thread_send`, because notices do not chain; a
+  message-started turn's own notice carries them
   ([events](references/sessions.md#events-instead-of-polling)). A native Codex worker (`spawn_agent` with `fork_turns:
   "none"`) is waited for in the same turn with Codex's own wait tool. Never
   poll.
