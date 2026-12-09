@@ -43,7 +43,7 @@ A notice and a message with the same line are one event. On each: read its
 first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
 update the plan row only if the index needs it and end your turn quietly. Act on
 `ACK`, `HUMAN NEEDED`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
-`HANDOFF_DUE`, `CONFORMANCE DUE` and completion. Send what the planner acts on
+`HANDOFF_DUE`, `CONFORMANCE DUE`, `FAILED CHILD` and completion. Send what the planner acts on
 (`HUMAN NEEDED` lines, checkpoints, completion) to it with `t3_thread_send`;
 never rely on your own completion notice reaching it. Never poll. Before
 ending a turn in which you wait on an orchestrator, check for a failed child
