@@ -497,11 +497,11 @@ override these defaults when capability permits.
 | --- | --- | --- | --- | --- | --- |
 | Retained roadmap planner | Claude | Opus 5.5 | high | — | The human's planning thread |
 | Delivery owner | Claude | Opus 5.5 | high | — | Own thread, delegated by the planner |
-| Orchestrator (standalone or managed) | Claude | Opus 5.5, or the existing approved thread model | high | — | Own thread, or the invoking thread |
+| Orchestrator (standalone or managed) | Codex (`default`); Claude (`claude-led`) | `gpt-6.2-sol` (`default`) or Opus 5.5 (`claude-led`), or the existing approved thread model | high | `default` when Codex | Own thread, or the invoking thread |
 | Bounded researcher | Claude | Sonnet 5.5 (`Explore`) | default | — | Subagent of the commissioning role |
 | Planning editor | Claude | Sonnet 5.5 for settled edits; Opus 5.5 for consequential wording | default / high | — | `pl-implementer` route of the planner, exclusive custody of named sections |
-| Implementation worker | by assessed tier | Opus 5.5 / Sonnet 5.5 / Haiku 5.5 | high / default / default | `default` when Codex | `pl-implementer` route |
-| Bounded technical consultant | Claude; Codex for an outside view | Opus 5.5; Fable 5.2 for deep questions; `gpt-6.2-astra` for an outside view | high | `default` | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
+| Implementation worker | the orchestrator's provider (DESIGN.md H10) | by assessed tier: Codex `gpt-6.2-sol` / `gpt-6-luna` / `gpt-6-luna` (`default`), or Opus 5.5 / Sonnet 5.5 / Haiku 5.5 (`claude-led`) | Codex high / max / max; Claude high / default / default | `default` when Codex | `pl-implementer` route |
+| Bounded technical consultant | Claude for bounded questions; for deep questions and outside views, the provider other than the planner and owner's (DESIGN.md H11) | Opus 5.5; `gpt-6.2-astra` when the planner and owner run on Claude, Fable 5.2 when they run on Codex | high | `default` when Codex | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
 | UI/UX reviewer | Claude | Sonnet 5.5 | default | — | `pl-ui-reviewer` route with T3 `preview_*` tools |
 | Independent verifier | a provider other than the author (mixed: by the larger share) | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high | `default` | `pl-verifier` route, usually a delegated child |
 | Chunk reviewer | outside the range's material authors | Codex `gpt-6.2-astra` for a range written by Claude, another provider or a human; Fable 5.2 for a Codex-written range (`verifier.chunk_review.<author>`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | high | `default` when Codex | `pl-verifier` route |
@@ -684,19 +684,25 @@ early-integration and outcome checkpoints; continuation behavior.
 
 ## Implementation routing
 
-Use the profile's implementer route for each phase's assessed tier. In the
-shipped `default` profile:
+Use the profile's implementer route for each phase's assessed tier. Workers
+follow the orchestrator's provider (DESIGN.md H10), so the shipped profiles
+implement on the orchestrator's own provider:
 
-| Assessed tier | Route |
-|---|---|
-| strong (COMPLEX, or any auth/migration/concurrency/production-data risk) | `pl-implementer` on Claude Opus 5.5, effort `high` |
-| routine | `pl-implementer` on Claude Sonnet 5.5 |
-| basic (TINY, or a DETAILED low-risk plan) | `pl-implementer` on Claude Haiku 5.5 |
+| Assessed tier | `default` (Codex orchestrator) | `claude-led` (Claude orchestrator) |
+|---|---|---|
+| strong (COMPLEX, or any auth/migration/concurrency/production-data risk) | `pl-implementer` on Codex `gpt-6.2-sol`, `reasoningEffort` `high` | `pl-implementer` on Claude Opus 5.5, effort `high` |
+| routine | Codex `gpt-6-luna`, `max` | Claude Sonnet 5.5 |
+| basic (TINY, or a DETAILED low-risk plan) | Codex `gpt-6-luna`, `max` | Claude Haiku 5.5 |
+| fallback | Codex `gpt-6.2-astra`, `high` | Claude Opus 5.5, `high` |
 
-A profile may name another provider for a tier (for example a Codex model with
-`serviceTier: "default"`); that route is a delegated child
-([routes](backends.md)), and the implementer's provider becomes the phase's
-material author for the [reviewer choice](#choosing-a-reviewer-or-consultant).
+Every Codex route passes `serviceTier: "default"`. A route on another
+provider than the orchestrator's (only when the human named it) is a
+delegated child ([routes](backends.md)). Either way the implementer's
+provider becomes the phase's material author for the
+[reviewer choice](#choosing-a-reviewer-or-consultant): Codex-written work
+goes to Claude (Opus ordinary, Fable high-impact), Claude-written work to
+Codex (Sol, Astra), whichever provider orchestrates. A human-named Claude
+implementer under the Sol orchestrator is therefore reviewed by Codex.
 If a route is unavailable, use the profile's `fallback`, which must meet the
 phase's required capability — move up a tier, never down — and record the
 reason. Do not call a model to
@@ -718,7 +724,7 @@ question may still use a bounded `pl-planner` consultation below.
 unresolved implementation decisions or risks require substantive exploration,
 or when the capability assessment requires added plan detail — not for a new
 phase, bookkeeping or the drift checkpoint. Default route: `pl-planner` on
-Claude Opus 5.5 / high (Fable 5.2 / high for the deep cases in
+Claude Opus 5.5 / high (the `consultants.deep` route for the deep cases in
 [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) with the Planning prompt in `agent-prompts.md`, under
 ponytail-plan. The planner must not edit, mutate the tracker or decide product
 questions. Delegate substantive plan edits to a worker. If every planner route is
@@ -876,18 +882,23 @@ that it is unreachable and breaks no stated contract):
 **Consultation.** One consultant per question:
 
 - Opus 5.5 (`pl-planner`) — the default for bounded technical questions.
-- Fable 5.2 (`consultants.deep`) — architecture or shared-contract choices with
+- `consultants.deep` — architecture or shared-contract choices with
   long-lived consequences, root causes still unclear after a repair failed
   (always after two blocked full reviews in a row with new kinds of blocker:
   the root-cause consult in `delegated-jobs.md`), a whole-plan or cross-plan
   consistency review.
-- `consultants.outside_view` — an outside view, from a provider other than the
-  roles', on a direction the roles already lean toward, or a question best
-  answered by running code: Astra when the leaning roles run on Claude, Fable
-  when they run on Codex.
+- `consultants.outside_view` — an outside view on a direction the roles
+  already lean toward, or a question best answered by running code.
+
+Both consultant rows sit on the provider other than the planner and owner's
+(DESIGN.md H11): Codex Astra / high when they run on Claude, as in every
+shipped profile with Codex; Claude Fable 5.2 / high when they run on Codex.
+In `default` the code is Codex-written, so its reviewers come from the
+planner's side (Claude) and the consultant from the other (Codex). In
+`claude-led` Codex both reviews the Claude-written code and consults.
 
 Escalate once to a second consultant when the first left the question
-unresolved (Opus → Fable), or when its answer is decisive for a consequential
+unresolved (Opus → the `consultants.deep` route), or when its answer is decisive for a consequential
 choice and contested by evidence; record both. A follow-up question goes to
 the same consultant thread with `t3_thread_send` rather than a new consultant.
 Never ask Fable and Astra the same question by default. A retained planner
@@ -896,7 +907,7 @@ keeps ownership of planning questions, and recorded answers are reused
 
 If a route is unavailable (classified under
 [refusals and failures](execution-modes.md#refusals-and-failures); a denial or
-a human cancellation is a stop, not unavailability), record that, use the next route the profile allows (Fable → Opus) with the
+a human cancellation is a stop, not unavailability), record that, use the next route the profile allows on the same provider (consultants: Astra → Sol, Fable → Opus) with the
 labels unchanged, and say so in the report. Record the route, provider, model
 and effort of every review and consultation so the reviews can compare them.
 

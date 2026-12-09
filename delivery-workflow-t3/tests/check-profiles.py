@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check every route in profiles/*.json: known provider, model, template, readOnly flag."""
+"""Check every route in profiles/*.json (or in the folder given): known provider, model,
+template, readOnly flag; implementers on the orchestrator's provider (DESIGN.md H10)."""
 import json, pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -7,6 +8,12 @@ providers = {'claudeAgent', 'codex', 'cursor', 'opencode', 'antigravity'}
 roles = {'t3-roadmap-planner', 't3-delivery-owner', 't3-implementation-orchestrator'}
 workers = {p.stem for p in (root / 'agents').glob('pl-*.md')}
 bad = 0
+SHIPPED = {'default', 'claude-led', 'claude-only', 'cost-tiered'}
+REQUIRED = ['roles.planner', 'roles.owner', 'roles.orchestrator', 'planning_worker', 'ui_reviewer',
+            'implementer.strong', 'implementer.routine', 'implementer.basic', 'implementer.fallback',
+            'verifier.by_author']
+EFFORT_KEY = {'codex': 'reasoningEffort', 'claudeAgent': 'effort'}
+CONSULTANT = {('codex', 'gpt-6.2-astra', 'high'), ('claudeAgent', 'claude-fable-5-2', 'high')}
 
 def routes(node, path):
     if isinstance(node, dict) and 'provider' in node:
@@ -15,7 +22,8 @@ def routes(node, path):
         for k, v in node.items():
             yield from routes(v, f'{path}.{k}')
 
-for f in sorted((root / 'profiles').glob('*.json')):
+folder = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'profiles'
+for f in sorted(folder.glob('*.json')):
     prof = json.loads(f.read_text())
     if prof.get('rollover') not in ('automatic', 'manual'):
         print(f'{f.name}: rollover must be automatic or manual'); bad += 1
@@ -30,6 +38,48 @@ for f in sorted((root / 'profiles').glob('*.json')):
             errs.append('read-only template on a writable route')
         for e in errs:
             print(f'{path}: {e}'); bad += 1
+    if f.stem in SHIPPED:
+        # Required rows: a shipped profile is complete.
+        for need in REQUIRED:
+            node = prof
+            for k in need.split('.'):
+                node = node.get(k) if isinstance(node, dict) else None
+            if not isinstance(node, dict):
+                print(f'{f.stem}.{need}: missing'); bad += 1
+            elif need != 'verifier.by_author' and not all(k in node for k in ('provider', 'model', 'template', 'readOnly')):
+                print(f'{f.stem}.{need}: not a complete route'); bad += 1
+        uses_codex = any(r['provider'] == 'codex' for _, r in routes(prof, ''))
+        by_author = prof.get('verifier', {}).get('by_author', {})
+        for a in ['anthropic', 'other'] + (['openai'] if uses_codex else []):
+            for s in ('ordinary', 'high_impact'):
+                r = by_author.get(a, {}).get(s)
+                if r is None:
+                    print(f'{f.stem}.verifier.by_author.{a}.{s}: missing'); bad += 1
+                elif not all(k in r for k in ('provider', 'model', 'template', 'readOnly')):
+                    print(f'{f.stem}.verifier.by_author.{a}.{s}: not a complete route'); bad += 1
+        roles_ = prof.get('roles', {})
+        planner = roles_.get('planner', {}).get('provider')
+        owner = roles_.get('owner', {}).get('provider')
+        orch = roles_.get('orchestrator', {}).get('provider')
+        # A11: shipped planner and owner share a provider.
+        if planner != owner:
+            print(f'{f.stem}.roles.owner: provider {owner} is not the planner\'s ({planner})'); bad += 1
+        # H10: workers follow their orchestrator's provider.
+        for tier, r in prof.get('implementer', {}).items():
+            if r.get('provider') != orch:
+                print(f'{f.stem}.implementer.{tier}: provider {r.get("provider")} is not the orchestrator\'s ({orch})'); bad += 1
+        # H11: consultants on the other side of the planner and owner, at that side's strongest model.
+        others = {r['provider'] for _, r in routes(prof, '') if r['provider'] != planner}
+        if others:
+            for kind in ('deep', 'outside_view'):
+                r = prof.get('consultants', {}).get(kind)
+                if not r:
+                    print(f'{f.stem}.consultants.{kind}: missing'); bad += 1
+                elif r.get('provider') == planner:
+                    print(f'{f.stem}.consultants.{kind}: on the planner\'s provider ({planner})'); bad += 1
+                elif (r.get('provider'), r.get('model'), r.get('options', {}).get(EFFORT_KEY.get(r.get('provider')), '')) \
+                        not in CONSULTANT:
+                    print(f'{f.stem}.consultants.{kind}: {r.get("model")} is not the H11 consultant'); bad += 1
     # Adjudicator independence: never the raising model, and outside the provider
     # of every author whose work that model reviews (unless that review route is
     # itself same-provider, i.e. already degraded, as in claude-only).

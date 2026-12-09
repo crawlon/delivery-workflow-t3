@@ -88,9 +88,12 @@ orchestrator's judgement; the capability record names the selected route
 
 **Implementers on any provider.** A tier names a capability, not a vendor. The
 profile maps each tier to a route on any provider `orchestrator_capabilities`
-lists (default Claude Opus 5.5 / Sonnet 5.5 / Haiku 5.5); a Codex, Cursor or
-other route is used when the profile or the human selects it. Judge a non-Claude
-route by the same tier requirements. Record the phase's material author: the
+lists. Workers follow the orchestrator's provider (DESIGN.md H10): `default`
+uses Codex `gpt-6.2-sol` / high for strong work and `gpt-6-luna` / max for
+routine and basic work under its Codex orchestrator, `claude-led` uses Claude Opus / Sonnet / Haiku 5.5. Another
+provider (Cursor, OpenCode, a different vendor from the orchestrator's) is
+used only when the human named it. Judge every route by the same tier
+requirements. Record the phase's material author: the
 provider of the model that actually ran (T3's `executedModel`), not the T3
 provider instance. Cursor serving `claude-opus-5-5` is an `anthropic` author; when the executed model cannot be
 confirmed, the author is `unconfirmed`. The author decides the verifier

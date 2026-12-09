@@ -1,6 +1,6 @@
 {
   "name": "claude-only",
-  "summary": "No Codex. Same Claude roles and implementers as default; a fresh Claude verifier (Opus ordinary, Fable high-impact) reviews every phase, so every PASS is labelled degraded-independent-verification and high-impact phases stop for the human at the verifier gate.",
+  "summary": "No Codex. Same Claude roles and implementers as claude-led; a fresh Claude verifier (Opus ordinary, Fable high-impact) reviews every phase, so every PASS on Claude-written work is labelled degraded-independent-verification (human- or other-authored work stays cross-provider) and a high-impact phase whose PASS is degraded stops for the human at the verifier gate.",
   "roles": {
     "planner": {
       "provider": "claudeAgent",

@@ -40,8 +40,9 @@ Requirements:
   start each other with `delegate_task`, which needs a project id; a folder
   that is not a project gets a one-line request to add it.
 - **Git** in the workspace.
-- At least one provider for reviews other than the one that implements (by
-  default Codex reviews Claude-written work). Without one, use the
+- Codex and Claude both: by default Codex orchestrates and implements and
+  Claude reviews; in `claude-led` it is the other way round. Without Codex,
+  use the
   `claude-only` profile: its verdicts are labelled
   `degraded-independent-verification` and high-impact phases stop for you.
 
@@ -104,10 +105,11 @@ you ── planning thread (t3-roadmap-planner)
   another thread or provider; only an outage or failure may use a fallback.
 - Exclusive claim files keep one live thread per role. Successors are launched
   by the role's launcher (automatically by default, or after your yes).
-- Workers (implementers, reviewers, consultants) are Claude subagents when the
-  role thread is Claude and the route is Claude; otherwise they are delegated
-  T3 threads on the route's provider, sent the matching `agents/*.md` contract
-  as their prompt.
+- Implementers run on the orchestrator's provider. Workers (implementers,
+  reviewers, consultants) on the role thread's own provider may be its native
+  subagents (Claude's Agent tool, Codex's `spawn_agent`); otherwise they are
+  delegated T3 threads on the route's provider, sent the matching
+  `agents/*.md` contract as their prompt.
 
 Details: [threads](skills/t3-implementation-orchestrator/references/sessions.md).
 
@@ -139,15 +141,18 @@ resolved, it stops for you instead of falling back to a weaker reviewer. No dual
 
 | Role | Recommended |
 | --- | --- |
-| Planner, owner, orchestrator threads | Claude Opus 5.5 / high |
-| Implementation (`pl-implementer`) | by assessed tier: Opus 5.5 / high, Sonnet 5.5, Haiku 5.5 |
-| Planning / consultation (`pl-planner`) | Opus 5.5 / high; Fable 5.2 / high for deep questions; Codex Astra for an outside view |
+| Planner and owner threads | Claude Opus 5.5 / high |
+| Orchestrator thread | Codex `gpt-6.2-sol` / high |
+| Implementation (`pl-implementer`) | on the orchestrator's provider, by assessed tier: `gpt-6.2-sol` / high for strong work, `gpt-6-luna` / max for routine and basic, `gpt-6.2-astra` / high fallback |
+| Planning / consultation (`pl-planner`) | Opus 5.5 / high; Codex Astra / high for deep questions and outside views (the provider other than the planner and owner; Fable 5.2 when they run on Codex) |
 | UI/UX review (`pl-ui-reviewer`) | Sonnet 5.5, with T3 preview tools |
 | Verification (`pl-verifier`) | per the table above |
 
 Codex runs at the Standard service tier (`default`) unless you pick
-`priority` or `ultrafast`. Profiles in
-`profiles/`: `default`, `claude-only`, `cost-tiered`.
+`priority` or `ultrafast`. Workers follow the orchestrator's provider: pick a Claude orchestrator and
+the implementers become Opus 5.5 / high, Sonnet 5.5 and Haiku 5.5 (the
+`claude-led` profile), and Codex reviews their work. Profiles in
+`profiles/`: `default`, `claude-led`, `claude-only`, `cost-tiered`.
 
 ## Differences from the Claude and Codex editions
 
@@ -172,8 +177,8 @@ confirmations never clear high-impact work alone; ask the same reviewer to
 clarify before adjudication; the `unconfirmed` authorship label; reconcile
 before repeating an uncertain tracker write; parallel reviews of separate
 candidates; every launcher passes the adopted release pin. Unlike the Codex
-edition, roles run on any provider and Claude subagents remain the default
-implementers.
+edition, roles run on any provider and implementers run on the
+orchestrator's provider (Codex in `default`, Claude in `claude-led`).
 
 ## Ponytail
 

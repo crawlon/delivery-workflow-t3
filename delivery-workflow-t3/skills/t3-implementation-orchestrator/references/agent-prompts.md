@@ -183,7 +183,7 @@ Edit the workspace, then return only:
 When the capability assessment chose `add plan detail` so a basic implementer can
 run the phase, include the planner's DETAILED spec in "In scope": seams or exact
 file paths, behavior and error states, sequencing, and concrete checks. That is
-the plan-detail compensation from `phase-capability.md`. For a basic (Haiku)
+the plan-detail compensation from `phase-capability.md`. For a basic (Haiku or Luna)
 implementer, state edge-case behaviour as concrete rules ("find word runs in the
 original text, then lowercase each one"), never as a hint at a technique: a vague
 technique hint steers a basic model into the bug it was meant to avoid.

@@ -192,11 +192,14 @@ working boundary, use WAITING_OWNER.
 
 For a hard technical or cross-plan question the owner (for delivery decisions) or
 an orchestrator (within its assignment) commissions a bounded read-only
-consultation (one consultant per question, at most one escalation): a `pl-planner` worker on the profile's `planning_worker` route (Claude Opus 5.5 / high by default), the same on Fable 5.2 / high
-for deep or long-lived questions, or, for an outside view, a read-only thread on
-a provider other than the asking role's (Codex `gpt-6.2-astra` / high for a
-Claude role) delegated with `delegate_task`, when provider consent covers
-planning. The
+consultation (one consultant per question, at most one escalation): a `pl-planner` worker on the profile's `planning_worker` route (Claude Opus 5.5 / high by default), or, for
+deep or long-lived questions and outside views, the profile's
+`consultants.deep` or `consultants.outside_view` route, which sits on the
+provider other than the planner and owner's (DESIGN.md H11: Codex
+`gpt-6.2-astra` / high when they run on Claude, Claude Fable 5.2 / high when
+they run on Codex), delegated with `delegate_task` when provider consent
+covers planning. Every role, the orchestrator included, uses these rows; none
+picks a consultant relative to its own provider. The
 implementation orchestrator's `shared-protocol.md` → Choosing a reviewer or
 consultant says which. Use it for
 consequential architecture or shared contracts, competing approaches at a new

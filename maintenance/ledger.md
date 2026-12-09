@@ -24,7 +24,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T9 | 2026-12-07 | F3: review step 3 uses `t3_thread_search`, which missed the dw3r3 threads; use `t3_thread_list` with `titleContains`. | done 2026-12-08 (`delivery-workflow-t3.md` step 3) |
 | T10 | 2026-12-07 | Claude sibling F1/R3: lanes waiting inside the turn instead of ending it with `NO ACTION`; adapt with `t3_thread_wait` if the human adopts R3 there. | not adopted 2026-12-08: Claude 1.8.7 did not adopt R3, and in T3 a `t3_thread_wait` loop (45 s per call) costs one model call per wait, more than the owner wake it saves; reopen with evidence |
 | T11 | 2026-12-07 | Claude sibling F4/R12: no `Capability:` lines in round-3 briefs either; mirror the human's R12 decision in `phase-capability.md` and `agent-prompts.md`. | done 2026-12-08: `Upgrade:` line and owner check removed (H9, 1.5.0) |
-| T12 | 2026-12-08 | Claude 1.8.7 ideas: no orchestrator compaction limit, consult due at the fourth review without PASS, no `review:` tally. Restate where they fit T3. | candidate |
+| T12 | 2026-12-08 | Claude 1.8.7 ideas: no orchestrator compaction limit, consult due at the fourth review without PASS, no `review:` tally; Claude 1.8.8 (`5f1028a`): consult due at the second red review in a row, with a `Reds in a row` line. Restate where they fit T3. | candidate |
 | T13 | 2026-12-09 | Round 4 smoke test of 1.5.0 (`maintenance/smoke/2026-12-09-round4.md`): failed-child rule with a forced network failure, commit approval in the planner thread, planned stop and rebinding, closing conformance. | partly done 2026-12-09: round 4 delivered (`dw3-smoke` `11c58c1`), job names, trailers, `HUMAN NEEDED` delivery and cross-provider conformance held; failed child, planner-thread approval and stop/recovery not run; duplicate events found (fixed in 1.5.1); carried to T14 |
 | T14 | 2026-12-09 | Round 5 smoke test of 1.5.1 (`maintenance/smoke/2026-12-09-round5.md`): only the checks rounds 2–4 skipped (failed child, approval typed in the planner thread, stop with recovery and rebinding) plus the 1.5.1 duplicate-event fix. | closed 2026-12-09 without a run: the human chose real use over another smoke round. Check these items in real deliveries instead: an approval typed in the planner thread, a failed child, recovery and rebinding after a planner stop, and no repeated owner events (1.5.1). |
 
@@ -42,6 +42,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-03 | `16017f8` (Claude 1.8.6) | Release 1.3.0 (questions to the human) | Not applicable: approval quoting, Sol confirmations and Upgrade clause only. |
 | 2026-12-08 | `b931b1d` (Claude 1.8.7) | Release 1.5.0 | No failed-child rule there; still has `Upgrade:`. 1.8.7 changes → T12. |
 | 2026-12-07 | `ba1ce3b` | Review 2026-12-07; their review 2026-12-03 | Commits ledger-only, not applicable. Their F3 already covered (`delegated-jobs.md`); F1 → T10, F4 → T11; F2 not applicable; F5 covered by this edition. |
+| 2026-12-09 | `5f1028a` (Claude 1.8.8) | Release 1.6.0 (workers follow the orchestrator) | Not applicable: Claude workers always share its Claude orchestrator's provider. 1.8.8 count-of-reds consult joins T12. |
 
 ## Sync log: Codex sibling
 
@@ -51,3 +52,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-03 | `d315af5` (Codex 1.8.4) | Release 1.3.0 (questions to the human) | No new commits; nothing on surfacing deep questions. |
 | 2026-12-07 | `d315af5` (Codex 1.8.4) | Review 2026-12-07 | No new commits. Review notes not read: macOS privacy blocks `~/Documents/Kodning-LLMs/workflow-reviews/` (T3). |
 | 2026-12-08 | `d315af5` (Codex 1.8.4) | Release 1.5.0 | No new commits; nothing on failed runs or upgrade reasons. |
+| 2026-12-09 | `d315af5` (Codex 1.8.4) | Release 1.6.0 (workers follow the orchestrator) | No new commits; its Codex orchestrator already uses Codex workers, as H10 now says. |

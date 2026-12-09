@@ -13,6 +13,22 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.6.0
+
+- **New recommended setup.** `default` now runs the orchestrator on Codex
+  `gpt-6.2-sol` / high with Codex implementers; the 1.5 default is kept as
+  `claude-led`. A role-profile snapshot already written keeps its rows: a
+  running delivery changes nothing. Only a new H5 question (a new plan) offers
+  the new recommendation.
+- **Workers follow the orchestrator's provider.** When a human answer moves
+  the orchestrator to another provider, the planner moves the implementer
+  rows with it in the same snapshot change.
+- **Consultants from the other side.** New snapshots get Astra for deep
+  consults and outside views when the planner and owner run on Claude (Fable
+  when they run on Codex). An existing snapshot keeps its Fable rows.
+- **`Confirms: sol` on Codex-written work** runs on Opus, not Sol. Nothing to
+  re-confirm.
+
 ## 1.5.1
 
 - **Send only what no notice carries.** From the next turn, send a launcher

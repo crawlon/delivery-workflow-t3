@@ -81,10 +81,21 @@ to planning and direction review.
    as one plain question; the human's typed reply then answers both and is
    the receipt for each. Nothing is written before that reply is verified.
    Offer only models the catalog lists, each with its effort and, for Codex,
-   service tier; mark as "(Recommended)" Claude Opus 5.5 / high for owner and
-   orchestrator, Opus / Sonnet / Haiku for the strong / routine / basic tiers,
-   the verifier-selection table for reviewers, and Codex tier `default`
-   (Standard). Other roles rely on this answer, so it counts only under
+   service tier; mark as "(Recommended)" the `default` profile: the owner on
+   your own provider (Claude Opus 5.5 / high, or Codex `gpt-6.2-sol` / high
+   when you run on Codex; DESIGN.md A11), Codex `gpt-6.2-sol` / high for the
+   orchestrator, the verifier-selection table for reviewers, consultants on
+   the provider other than yours and the owner's (Codex Astra / high when you
+   both run on Claude, Claude Fable 5.2 / high when you both run on Codex;
+   DESIGN.md H11), and Codex tier `default` (Standard). When the human puts
+   the owner on another provider than yours, recommend no consultant: ask the
+   human for both consultant rows. Implementers follow the orchestrator's
+   provider (DESIGN.md H10): offer the tiers on the provider the human picks
+   for the orchestrator (Codex: Sol / high strong, Luna / max routine and basic, Astra fallback;
+   Claude: Opus / Sonnet / Haiku, Opus fallback, as in `claude-led`), and
+   other implementers only when the human names them. When the human later
+   moves the orchestrator to another provider, the implementer rows move with
+   it in the same answer. Other roles rely on this answer, so it counts only under
    [approvals](../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads):
    a question answer whose item you cannot verify there is confirmed by a
    typed human message. Keep the answers in this thread until you claim

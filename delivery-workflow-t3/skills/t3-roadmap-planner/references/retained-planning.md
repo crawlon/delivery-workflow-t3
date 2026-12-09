@@ -85,7 +85,7 @@ conformance checks (see
 [bounded research](../../t3-implementation-orchestrator/references/shared-protocol.md#bounded-research));
 a planner may instead use a planning-only editing subagent under the custody rule.
 Before committing to a consequential plan, the planner may ask one bounded
-read-only consultant, preferably on a provider other than its own
+read-only consultant on the approved `consultants.outside_view` row
 ([choosing a consultant](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)),
 to make the strongest case against it and name the evidence that would settle
 the question; the planner weighs the answer and keeps the judgment.

@@ -37,8 +37,55 @@ rm -rf "$hc"
 check "manifests and profiles are valid JSON" '(for f in "$plugin"/.claude-plugin/plugin.json "$plugin"/.codex-plugin/plugin.json "$plugin"/profiles/*.json "$plugin"/../.claude-plugin/marketplace.json "$plugin"/../.agents/plugins/marketplace.json; do python3 -m json.tool "$f" >/dev/null || exit 1; done)'
 check "Claude and Codex manifests share name and version" 'python3 -c "import json,sys; a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2])); sys.exit(not (a[\"name\"]==b[\"name\"]==\"delivery-workflow-t3\" and a[\"version\"]==b[\"version\"]))" "$plugin/.claude-plugin/plugin.json" "$plugin/.codex-plugin/plugin.json"'
 check "profile routes use known providers and templates" 'python3 "$here/check-profiles.py" >/dev/null'
+# A changed copy of default.json must fail the shipped-profile checks (H10, H11, A11, completeness).
+pm="$(mktemp -d)"
+bad_profile() { python3 -c "import json,sys; p=json.load(open(sys.argv[1])); exec(sys.argv[2]); json.dump(p,open(sys.argv[3],'w'))" "$plugin/profiles/default.json" "$1" "$pm/default.json"; out=$(python3 "$here/check-profiles.py" "$pm"); rc=$?; [ $rc -eq 1 ] && printf %s "$out" | grep -q "$2"; }
+check "an implementer off the orchestrator's provider is reported" 'bad_profile "p[\"implementer\"][\"routine\"][\"provider\"]=\"claudeAgent\"" "implementer.routine: provider claudeAgent is not the orchestrator"'
+check "a consultant on the planner's provider is reported" 'bad_profile "p[\"consultants\"][\"deep\"][\"provider\"]=\"claudeAgent\"" "consultants.deep: on the planner"'
+check "a consultant that is not Astra or Fable at high is reported" 'bad_profile "p[\"consultants\"][\"deep\"][\"model\"]=\"gpt-6-luna\"" "consultants.deep: gpt-6-luna is not the H11 consultant"'
+check "a missing implementer fallback is reported" 'bad_profile "del p[\"implementer\"][\"fallback\"]" "implementer.fallback: missing"'
+check "an owner off the planner's provider is reported" 'bad_profile "p[\"roles\"][\"owner\"]=dict(p[\"roles\"][\"orchestrator\"], template=\"t3-delivery-owner\")" "roles.owner: provider codex is not the planner"'
+check "an empty planning_worker is reported" 'bad_profile "p[\"planning_worker\"]={}" "planning_worker: not a complete route"'
+check "a missing openai reviewer group is reported" 'bad_profile "del p[\"verifier\"][\"by_author\"][\"openai\"]" "by_author.openai.ordinary: missing"'
+check "a Codex consultant with the Claude effort key is reported" 'bad_profile "o=p[\"consultants\"][\"deep\"][\"options\"]; o[\"effort\"]=o.pop(\"reasoningEffort\")" "consultants.deep: gpt-6.2-astra is not the H11 consultant"'
+check "a reviewer route without a provider is reported" 'bad_profile "del p[\"verifier\"][\"by_author\"][\"other\"][\"ordinary\"][\"provider\"]" "by_author.other.ordinary: not a complete route"'
+cp "$pm/default.json" "$pm/my-override.json"; rm "$pm/default.json"
+check "a custom profile may carry a human-named override" 'python3 "$here/check-profiles.py" "$pm" >/dev/null'
+rm -rf "$pm"
 check "profile keys named in skills exist in default.json" 'python3 "$here/check-profile-keys.py"'
 check "profile-key checker reports typos (self-test)" 'python3 "$here/check-profile-keys.py" --self-test >/dev/null'
+# Frontmatter of agents and skills: an unquoted plain value must not contain ": " or " #" (YAML would reject or cut it).
+fm_check() { python3 - "$@" <<'PY'
+import sys, re
+bad = 0
+for f in sys.argv[1:]:
+    parts = open(f).read().split("\n---")
+    if not parts[0].startswith("---"): continue
+    key = None  # the key whose unquoted plain value may continue on indented lines
+    for line in parts[0][3:].splitlines():
+        m = re.match(r"^([A-Za-z_-]+):\s*(.*)$", line)
+        if m:
+            key, value = m.group(1), m.group(2)
+            if value[:1] in ("\"", "'", "[", "{", ">", "|"):
+                key = None; continue
+        elif key and line[:1] in (" ", "\t"):
+            value = line.strip()
+        else:
+            key = None; continue
+        if ": " in value or value.endswith(":") or " #" in value:
+            print(f"{f}: {key} has an unquoted ': ' or ' #'"); bad += 1
+sys.exit(1 if bad else 0)
+PY
+}
+check "agent and skill frontmatter values parse as YAML" 'fm_check "$plugin"/agents/*.md "$plugin"/skills/*/SKILL.md'
+fmt="$(mktemp -d)"; printf -- "---\nname: x\ndescription: a (default: b)\n---\n" > "$fmt/bad.md"
+check "frontmatter check reports an unquoted colon (self-test)" '! fm_check "$fmt/bad.md" >/dev/null'
+printf -- "---\nname: x\ndescription: a long line\n  with default: b\n---\n" > "$fmt/cont.md"
+printf -- "---\nname: x\ndescription: a long line\n  with a # literal suffix\n---\n" > "$fmt/hash.md"
+printf -- "---\nname: x\ndescription: >-\n  folded, default: fine\ntools: [\"Read\"]\n---\n" > "$fmt/ok.md"
+check "frontmatter check reports a colon or # on a continuation line (self-test)" '! fm_check "$fmt/cont.md" >/dev/null && ! fm_check "$fmt/hash.md" >/dev/null'
+check "frontmatter check accepts a folded value (self-test)" 'fm_check "$fmt/ok.md"'
+rm -rf "$fmt"
 check "every role skill has a Codex openai.yaml without implicit invocation" '(for s in t3-roadmap-planner t3-delivery-owner t3-implementation-orchestrator; do grep -q "allow_implicit_invocation: false" "$plugin/skills/$s/agents/openai.yaml" || exit 1; done)'
 
 check "review metrics count only real T3 role transcripts (self-test)" 'python3 -I "$plugin/../maintenance/tools/dw3-metrics.py" --self-test >/dev/null'

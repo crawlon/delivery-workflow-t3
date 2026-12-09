@@ -122,6 +122,7 @@ Classify terminal results:
   transport failure is not a strength change). One exception, set only by the
   human: a Standing delivery practice line `Confirms: sol (human, <date>)` lets a
   re-check that only confirms named fixes run on the ordinary-strength reviewer
+  of the author's row (Codex-written work: Opus, never the Sol `confirm` row)
   instead of the high-impact one, when the repair changes no approach or
   contract. It never alone clears a high-impact phase: a new blocker it raises
   is repaired and re-checked at high-impact strength, an approach-changing
@@ -174,8 +175,10 @@ unfixed or re-raised elsewhere), stop repairing. Count only blockers that
 passed the reach check (confirmed, or upheld on adjudication). A new blocker
 from a `Confirms: sol` re-check first gets its high-impact re-check, as above.
 Before the next repair or revision, the orchestrator commissions one read-only
-deep consult (`consultants.deep`, Claude Fable 5.2 / high by default, on a
-`pl-planner` route; Opus 5.5 if Fable is unavailable). It asks why each review
+deep consult (`consultants.deep` on a `pl-planner` route: Codex Astra / high
+when the planner and owner run on Claude, Sol if Astra is unavailable; Claude
+Fable 5.2 / high when they run on Codex, Opus if Fable is unavailable;
+DESIGN.md H11). It asks why each review
 finds new kinds of defect, whether the design or approach is wrong, and the
 smallest route that converges. Record `Root-cause consult: due; kinds
 r<n>=…, r<n+1>=…` in the phase brief, then the answer with its route, model

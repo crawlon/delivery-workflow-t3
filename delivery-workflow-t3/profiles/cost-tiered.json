@@ -77,6 +77,30 @@
     "template": "pl-ui-reviewer",
     "readOnly": true
   },
+  "consultants": {
+    "deep": {
+      "provider": "codex",
+      "model": "gpt-6.2-astra",
+      "options": {
+        "reasoningEffort": "high",
+        "serviceTier": "default"
+      },
+      "template": "pl-planner",
+      "readOnly": true,
+      "note": "deep or long-lived questions and the root-cause consult; the provider other than the Claude planner and owner (DESIGN.md H11); Sol if Astra is unavailable"
+    },
+    "outside_view": {
+      "provider": "codex",
+      "model": "gpt-6.2-astra",
+      "options": {
+        "reasoningEffort": "high",
+        "serviceTier": "default"
+      },
+      "template": "pl-planner",
+      "readOnly": true,
+      "note": "outside view from the provider other than the Claude planner and owner (DESIGN.md H11)"
+    }
+  },
   "verifier": {
     "by_author": {
       "anthropic": {

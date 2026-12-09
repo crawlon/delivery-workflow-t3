@@ -111,26 +111,42 @@ selection):
    other than the range's author (a mixed range by the larger share), with no
    cheaper route for small changes.
 7. `confirm` re-checks named fixes only, and only with the human's approval; it
-   never alone clears a high-impact phase.
+   never alone clears a high-impact phase. The `confirm` row (Sol) serves
+   Claude-, other- or human-written work; Codex-written work is confirmed on
+   its own ordinary reviewer, `verifier.by_author.openai.ordinary` (Opus), so
+   the confirmation never shares the author's provider.
 
 One candidate has one reviewer at a time; separate candidates may be reviewed
 in parallel. No dual review.
 
 ## Recommended role models
 
-Every shipped profile recommends Claude Opus 5.5 / high for the planner, owner
-and orchestrator threads, implementers by assessed tier, and Codex's Standard
-service tier (`default`). Tiers: `strong`,
-`routine`, `basic` map to Opus, Sonnet and Haiku 5.5 in `default`. The human
-picks every row in the H5 question. The phase capability assessment
-(`phase-capability.md`) maps each phase's complexity and plan detail to a tier.
+Every shipped profile runs the planner and owner threads on Claude Opus 5.5 /
+high and uses Codex's Standard service tier (`default`). **Workers follow
+their orchestrator's provider** (DESIGN.md H10): every implementer row,
+fallback included, is on the orchestrator's provider, and
+`tests/check-profiles.py` enforces that for the shipped profiles. In
+`default` the orchestrator is Codex `gpt-6.2-sol` / high; `strong` maps to
+`gpt-6.2-sol` / high, `routine` and `basic` to `gpt-6-luna` / max, with
+`gpt-6.2-astra` / high as fallback. In `claude-led` and `claude-only` the
+tiers map to Opus, Sonnet and Haiku 5.5; `cost-tiered` uses Sonnet, Haiku and
+Haiku. Every shipped profile with Codex has both consultant rows on Astra /
+high (DESIGN.md H11). The human picks every row in
+the H5 question, and may name implementers on another provider. The phase
+capability assessment (`phase-capability.md`) maps each phase's complexity
+and plan detail to a tier.
 
 ## Shipped profiles
 
-- **default** — as above. Sonnet 5.5 reviews UI with the T3 preview tools. Fable
-  5.2 is the deep consultant; Codex `gpt-6.2-astra` gives an outside view. Chunk
-  reviews come from outside the author's provider (Astra for Claude-written
-  work).
+- **default** — Opus 5.5 plans and owns, Codex Sol orchestrates and
+  implements, Claude reviews: Opus 5.5 / high for ordinary phases, Fable 5.2 /
+  high for high-impact phases, their repairs, design reviews and chunk
+  reviews. Sonnet 5.5 reviews UI with the T3 preview tools. Codex Astra is the
+  consultant for deep questions and outside views: it comes from the
+  provider other than the planner and owner (DESIGN.md H11).
+- **claude-led** — the 1.5 default: Opus 5.5 runs every role thread, Claude
+  implements (Opus / Sonnet / Haiku 5.5), Codex reviews (Sol ordinary, Astra
+  high-impact and chunk reviews). Astra consults, as in `default`.
 - **claude-only** — no Codex. The same Claude roles and implementers; a fresh
   Claude verifier (Opus ordinary, Fable high-impact) reviews Claude-written
   work, labelled `degraded-independent-verification`, so high-impact phases
@@ -148,7 +164,9 @@ approves automatic successor launches when a role is due a handoff (see
 ## Overriding per run
 
 Answer the H5 question, or later give a new answer, in plain language: "use
-default but implement strong-tier work on Fable", "review Claude-written work with Astra for every phase", "Codex at the
+default but implement strong-tier work on Fable" (then that work is
+Claude-written and Codex reviews it: the reviewer follows the author, never
+the orchestrator), "review Claude-written work with Astra for every phase", "Codex at the
 priority tier for this job". The planner rewrites the snapshot file and
 commits it; every launcher passes the snapshot's path and the H5 source
 receipt (thread id, item id) in the child's `Role profile:` startup line. The owner and orchestrator restate that mapping for visibility
@@ -160,5 +178,8 @@ propose; they never ask the human to re-approve rows already answered.
 Copy a shipped profile, rename it, edit the routes. Any provider T3 offers can
 fill any row, including Cursor, OpenCode or Antigravity implementers; keep the
 reviewer outside the implementer's provider. Check it with
-`python3 tests/check-profiles.py` and confirm each model and option in
-`orchestrator_capabilities`.
+`python3 tests/check-profiles.py <folder>` and confirm each model and option
+in `orchestrator_capabilities`. The H10 and H11 checks (workers on the
+orchestrator's provider, Astra or Fable consultants opposite the planner and
+owner) apply only to the shipped profile names, so a custom profile may carry
+a human-named override.

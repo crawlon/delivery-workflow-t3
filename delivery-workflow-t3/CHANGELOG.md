@@ -1,5 +1,61 @@
 # Changelog
 
+## 1.6.0 — 2026-12-09
+
+From the human's decision of 2026-12-09 (DESIGN.md H10, A9).
+
+- **Workers follow their orchestrator's provider.** Every implementer row,
+  fallback included, runs on the orchestrator's provider: Codex workers under
+  a Codex orchestrator, Claude workers under a Claude one. The human may still
+  name another provider in the H5 answer. `tests/check-profiles.py` enforces
+  it for the shipped profiles (new `run.sh` case).
+- **New recommended setup (`default`).** Planner and owner on Claude Opus 5.5
+  / high, orchestrator on Codex `gpt-6.2-sol` / high, implementers Sol / high
+  for strong work and Luna (`gpt-6-luna`) / max for routine and basic work,
+  as the Codex edition uses it, with Astra / high as fallback. Reviewers are unchanged: Codex-written
+  work goes to Opus 5.5 (ordinary) and Fable 5.2 (high-impact, repairs,
+  design reviews, chunk reviews). The 1.5 default is kept as `claude-led`.
+- **The consultant comes from the other side (DESIGN.md H11).** Deep
+  consults (the root-cause consult included) and outside views run on the
+  provider other than the planner and owner's: Codex Astra / high when they
+  run on Claude, as in `default` and `claude-led`, where Claude reviews the
+  Codex-written code; Claude Fable 5.2 / high when they run on Codex. Its
+  fallback stays on that provider (Astra → Sol, Fable → Opus).
+  `tests/check-profiles.py` enforces it (new `run.sh` case).
+- **`Confirms: sol` on Codex-written work** runs on Opus, the author's
+  ordinary reviewer, never on the Sol `confirm` row (profiles/README.md,
+  delegated-jobs.md).
+- **Codex review (Verifier-dw3-1.6.0-1, Astra / high): 5 blockers, 1 minor,
+  all fixed.** `cost-tiered` gets the Astra consultant rows; the owner
+  contract, standalone planning rule, `pl-planner` description and outage
+  rule use the consultant rows with both fallback pairs; the planner
+  recommends the owner on its own provider and asks for the consultant when
+  planner and owner are split (DESIGN.md A11); reviewer text follows the
+  author, not the orchestrator; `check-profiles.py` checks shipped profiles
+  for completeness, A11, H10 and the H11 model, and skips those checks for
+  custom profiles (six `run.sh` cases).
+- **Codex re-check (Verifier-dw3-1.6.0-2): 3 blockers, 1 minor, all fixed.**
+  The `pl-implementer` and `pl-planner` descriptions had an unquoted `: `
+  that broke their YAML frontmatter; `run.sh` now checks agent and skill
+  frontmatter (with a self-test). The profile check also requires complete
+  routes, the reviewer groups each profile needs, and `high` under the
+  provider's own effort key (three more cases). The retained planner's
+  challenge uses `consultants.outside_view`; two wording fixes.
+- **Codex re-check (Verifier-dw3-1.6.0-3): 2 blockers in the test scripts,
+  1 minor, all fixed.** Reviewer routes must be complete routes; the
+  frontmatter check also reads a plain value's continuation lines (four
+  more cases).
+- Planner SKILL.md recommendation, role table, implementation routing,
+  startup shape, consultation choice, README; ten regression scenarios; a
+  1.6.0 migration note (existing snapshots keep their rows).
+
+Claude sibling: checked `5f1028a` (Claude 1.8.8). Its orchestrator always
+runs on Claude with Claude subagents, so workers already share the
+orchestrator's provider; no implementer-routing change to adapt. Its 1.8.7
+and 1.8.8 consult and compaction changes stay open as T12.
+Codex sibling: checked `d315af5` (Codex 1.8.4), no new commits. Its
+orchestrator uses Codex workers, the same rule as H10; nothing to adapt.
+
 ## 1.5.1 — 2026-12-09
 
 From the round-4 smoke test (`dw3-smoke`, roadmap `11c58c1`).
