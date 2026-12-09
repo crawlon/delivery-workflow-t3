@@ -13,6 +13,13 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.7.0
+
+- **The recommendation follows the planner's provider.** A planner on Codex
+  now recommends `codex-planner` (Opus orchestrator, Claude workers, Codex
+  reviewers, Fable consultant). Existing snapshots keep their rows; nothing
+  to re-confirm.
+
 ## 1.6.0
 
 - **New recommended setup.** `default` now runs the orchestrator on Codex

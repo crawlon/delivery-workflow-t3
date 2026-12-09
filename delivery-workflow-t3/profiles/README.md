@@ -7,8 +7,9 @@ works from.
 Profiles are **recommended options, not silent defaults** (DESIGN.md H5). When
 the planner skill is read in, the planner asks the human which models the
 owner, orchestrator, implementers and reviewers use, offering only models
-`orchestrator_capabilities` lists, with a profile (`default.json` unless the
-human names another) as the recommendation. The planner writes the human's
+`orchestrator_capabilities` lists, with a profile as the recommendation:
+`default.json` when the planner runs on Claude, `codex-planner.json` when it
+runs on Codex (DESIGN.md H12), unless the human names another. The planner writes the human's
 answers as a complete resolved profile, in this file's shape with every key
 `default.json` uses, to a snapshot file in its planning state (for example
 `<planning-dir>/role-profile.json`), committed with its planning documents.
@@ -121,17 +122,22 @@ in parallel. No dual review.
 
 ## Recommended role models
 
-Every shipped profile runs the planner and owner threads on Claude Opus 5.5 /
-high and uses Codex's Standard service tier (`default`). **Workers follow
+**The setup follows the planner** (DESIGN.md H12): the planner recommends
+`default` when it runs on Claude Opus 5.5 and `codex-planner` when it runs on
+Codex Sol. In both the owner shares the planner's provider and the
+orchestrator takes the other one; `tests/check-profiles.py` checks that for
+these two. Every Codex route uses the Standard service tier (`default`).
+**Workers follow
 their orchestrator's provider** (DESIGN.md H10): every implementer row,
 fallback included, is on the orchestrator's provider, and
 `tests/check-profiles.py` enforces that for the shipped profiles. In
 `default` the orchestrator is Codex `gpt-6.2-sol` / high; `strong` maps to
 `gpt-6.2-sol` / high, `routine` and `basic` to `gpt-6-luna` / max, with
-`gpt-6.2-astra` / high as fallback. In `claude-led` and `claude-only` the
-tiers map to Opus, Sonnet and Haiku 5.5; `cost-tiered` uses Sonnet, Haiku and
-Haiku. Every shipped profile with Codex has both consultant rows on Astra /
-high (DESIGN.md H11). The human picks every row in
+`gpt-6.2-astra` / high as fallback. In `codex-planner`, `claude-led` and
+`claude-only` the tiers map to Opus, Sonnet and Haiku 5.5; `cost-tiered` uses
+Sonnet, Haiku and Haiku. Consultants sit opposite the planner and owner
+(DESIGN.md H11): Astra / high where they run on Claude, Fable 5.2 / high in
+`codex-planner`. The human picks every row in
 the H5 question, and may name implementers on another provider. The phase
 capability assessment (`phase-capability.md`) maps each phase's complexity
 and plan detail to a tier.
@@ -144,6 +150,12 @@ and plan detail to a tier.
   reviews. Sonnet 5.5 reviews UI with the T3 preview tools. Codex Astra is the
   consultant for deep questions and outside views: it comes from the
   provider other than the planner and owner (DESIGN.md H11).
+- **codex-planner** — the mirror of `default`, for a planner started on
+  Codex: Sol / high plans and owns, Opus 5.5 / high orchestrates, Claude
+  implements (Opus / Sonnet / Haiku 5.5), Codex reviews (Sol ordinary, Astra
+  high-impact, repairs, design and chunk reviews), Terra (`gpt-6.1-terra`) / max reviews UI and handles
+  the browser, and
+  Fable 5.2 / high consults. Bounded planning runs on Sol / high.
 - **claude-led** — the 1.5 default: Opus 5.5 runs every role thread, Claude
   implements (Opus / Sonnet / Haiku 5.5), Codex reviews (Sol ordinary, Astra
   high-impact and chunk reviews). Astra consults, as in `default`.

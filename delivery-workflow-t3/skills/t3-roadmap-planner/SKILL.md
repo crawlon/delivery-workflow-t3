@@ -81,15 +81,16 @@ to planning and direction review.
    as one plain question; the human's typed reply then answers both and is
    the receipt for each. Nothing is written before that reply is verified.
    Offer only models the catalog lists, each with its effort and, for Codex,
-   service tier; mark as "(Recommended)" the `default` profile: the owner on
-   your own provider (Claude Opus 5.5 / high, or Codex `gpt-6.2-sol` / high
-   when you run on Codex; DESIGN.md A11), Codex `gpt-6.2-sol` / high for the
-   orchestrator, the verifier-selection table for reviewers, consultants on
-   the provider other than yours and the owner's (Codex Astra / high when you
-   both run on Claude, Claude Fable 5.2 / high when you both run on Codex;
-   DESIGN.md H11), and Codex tier `default` (Standard). When the human puts
-   the owner on another provider than yours, recommend no consultant: ask the
-   human for both consultant rows. Implementers follow the orchestrator's
+   service tier. Mark as "(Recommended)" the profile for your own provider
+   (DESIGN.md H12): `default` when you run on Claude (owner Opus 5.5 / high,
+   orchestrator Codex `gpt-6.2-sol` / high, Astra / high consults),
+   `codex-planner` when you run on Codex (owner `gpt-6.2-sol` / high,
+   orchestrator Opus 5.5 / high, Fable 5.2 / high consults). The owner shares
+   your provider and the orchestrator takes the other; reviewers follow the
+   verifier-selection table, and Codex tier is `default` (Standard). On any
+   other provider, recommend no profile and ask for each row. When the human
+   puts the owner on another provider than yours, recommend no consultant:
+   ask the human for both consultant rows (DESIGN.md A11). Implementers follow the orchestrator's
    provider (DESIGN.md H10): offer the tiers on the provider the human picks
    for the orchestrator (Codex: Sol / high strong, Luna / max routine and basic, Astra fallback;
    Claude: Opus / Sonnet / Haiku, Opus fallback, as in `claude-led`), and

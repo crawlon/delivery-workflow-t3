@@ -8,7 +8,8 @@ providers = {'claudeAgent', 'codex', 'cursor', 'opencode', 'antigravity'}
 roles = {'t3-roadmap-planner', 't3-delivery-owner', 't3-implementation-orchestrator'}
 workers = {p.stem for p in (root / 'agents').glob('pl-*.md')}
 bad = 0
-SHIPPED = {'default', 'claude-led', 'claude-only', 'cost-tiered'}
+SHIPPED = {'default', 'codex-planner', 'claude-led', 'claude-only', 'cost-tiered'}
+MIRROR = {'default': ('claudeAgent', 'codex'), 'codex-planner': ('codex', 'claudeAgent')}  # H12: (planner, orchestrator)
 REQUIRED = ['roles.planner', 'roles.owner', 'roles.orchestrator', 'planning_worker', 'ui_reviewer',
             'implementer.strong', 'implementer.routine', 'implementer.basic', 'implementer.fallback',
             'verifier.by_author']
@@ -64,6 +65,8 @@ for f in sorted(folder.glob('*.json')):
         # A11: shipped planner and owner share a provider.
         if planner != owner:
             print(f'{f.stem}.roles.owner: provider {owner} is not the planner\'s ({planner})'); bad += 1
+        if f.stem in MIRROR and (planner, orch) != MIRROR[f.stem]:
+            print(f'{f.stem}.roles: planner {planner} and orchestrator {orch}, H12 wants {MIRROR[f.stem][0]} and {MIRROR[f.stem][1]}'); bad += 1
         # H10: workers follow their orchestrator's provider.
         for tier, r in prof.get('implementer', {}).items():
             if r.get('provider') != orch:

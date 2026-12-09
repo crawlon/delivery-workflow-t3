@@ -43,6 +43,8 @@ bad_profile() { python3 -c "import json,sys; p=json.load(open(sys.argv[1])); exe
 check "an implementer off the orchestrator's provider is reported" 'bad_profile "p[\"implementer\"][\"routine\"][\"provider\"]=\"claudeAgent\"" "implementer.routine: provider claudeAgent is not the orchestrator"'
 check "a consultant on the planner's provider is reported" 'bad_profile "p[\"consultants\"][\"deep\"][\"provider\"]=\"claudeAgent\"" "consultants.deep: on the planner"'
 check "a consultant that is not Astra or Fable at high is reported" 'bad_profile "p[\"consultants\"][\"deep\"][\"model\"]=\"gpt-6-luna\"" "consultants.deep: gpt-6-luna is not the H11 consultant"'
+check "an orchestrator on the planner's provider is reported in default (H12)" 'bad_profile "p[\"roles\"][\"orchestrator\"]=dict(p[\"roles\"][\"owner\"], template=\"t3-implementation-orchestrator\")" "default.roles: planner claudeAgent and orchestrator claudeAgent"'
+check "a copy of default shipped as codex-planner is reported (H12 direction)" 'cp "$plugin/profiles/default.json" "$pm/codex-planner.json"; out=$(python3 "$here/check-profiles.py" "$pm"); rc=$?; rm "$pm/codex-planner.json"; [ $rc -eq 1 ] && printf %s "$out" | grep -q "codex-planner.roles: planner claudeAgent and orchestrator codex, H12 wants codex and claudeAgent"'
 check "a missing implementer fallback is reported" 'bad_profile "del p[\"implementer\"][\"fallback\"]" "implementer.fallback: missing"'
 check "an owner off the planner's provider is reported" 'bad_profile "p[\"roles\"][\"owner\"]=dict(p[\"roles\"][\"orchestrator\"], template=\"t3-delivery-owner\")" "roles.owner: provider codex is not the planner"'
 check "an empty planning_worker is reported" 'bad_profile "p[\"planning_worker\"]={}" "planning_worker: not a complete route"'

@@ -1,6 +1,6 @@
 {
   "name": "default",
-  "summary": "Opus 5.5 runs the planner and owner threads and Codex gpt-6.2-sol the orchestrator; workers follow the orchestrator's provider, so Codex implements by assessed tier (gpt-6.2-sol / high for strong work, gpt-6-luna / max for routine and basic, gpt-6.2-astra fallback); Claude reviews Codex-written phases (Opus ordinary, Fable high-impact and chunk reviews) and Codex reviews Claude-written ones (gpt-6.2-sol ordinary, gpt-6.2-astra high-impact); Codex gpt-6.2-astra consults (the provider other than the planner and owner); Sonnet 5.5 reviews UI with T3 preview tools.",
+  "summary": "Recommended when the planner runs on Claude (its mirror is codex-planner). Opus 5.5 runs the planner and owner threads and Codex gpt-6.2-sol the orchestrator; workers follow the orchestrator's provider, so Codex implements by assessed tier (gpt-6.2-sol / high for strong work, gpt-6-luna / max for routine and basic, gpt-6.2-astra fallback); Claude reviews Codex-written phases (Opus ordinary, Fable high-impact and chunk reviews) and Codex reviews Claude-written ones (gpt-6.2-sol ordinary, gpt-6.2-astra high-impact); Codex gpt-6.2-astra consults (the provider other than the planner and owner); Sonnet 5.5 reviews UI with T3 preview tools.",
   "roles": {
     "planner": {
       "provider": "claudeAgent",
@@ -301,5 +301,5 @@
     }
   },
   "rollover": "automatic",
-  "notes": "Workers follow the orchestrator's provider (DESIGN.md H10): under this Codex orchestrator Codex writes the code and Claude reviews it, so every phase is reviewed outside its author's provider. The Codex reviewer rows stay for Claude-written or other work (a Claude fallback implementer, a human-named route). Mixed or unconfirmed authorship follows the rule in profiles/README.md."
+  "notes": "The planner's side (Claude) plans, owns and reviews; the other side (Codex) orchestrates, implements and consults (DESIGN.md H12). Workers follow the orchestrator's provider (H10): under this Codex orchestrator Codex writes the code and Claude reviews it, so every phase is reviewed outside its author's provider. The Codex reviewer rows stay for Claude-written or other work (a Claude fallback implementer, a human-named route). Mixed or unconfirmed authorship follows the rule in profiles/README.md."
 }

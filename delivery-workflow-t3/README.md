@@ -40,9 +40,9 @@ Requirements:
   start each other with `delegate_task`, which needs a project id; a folder
   that is not a project gets a one-line request to add it.
 - **Git** in the workspace.
-- Codex and Claude both: by default Codex orchestrates and implements and
-  Claude reviews; in `claude-led` it is the other way round. Without Codex,
-  use the
+- Codex and Claude both. Start the planner on Opus 5.5 and Codex
+  orchestrates and implements while Claude reviews; start it on Sol and it is
+  the other way round. Without Codex, use the
   `claude-only` profile: its verdicts are labelled
   `degraded-independent-verification` and high-impact phases stop for you.
 
@@ -137,22 +137,27 @@ architecture reference, also from outside the range's authors (Astra for
 Claude-written code, Fable for Codex-written). When no approved route can be
 resolved, it stops for you instead of falling back to a weaker reviewer. No dual review.
 
-## Recommended models (default profile)
+## Recommended models: they follow the planner
 
-| Role | Recommended |
-| --- | --- |
-| Planner and owner threads | Claude Opus 5.5 / high |
-| Orchestrator thread | Codex `gpt-6.2-sol` / high |
-| Implementation (`pl-implementer`) | on the orchestrator's provider, by assessed tier: `gpt-6.2-sol` / high for strong work, `gpt-6-luna` / max for routine and basic, `gpt-6.2-astra` / high fallback |
-| Planning / consultation (`pl-planner`) | Opus 5.5 / high; Codex Astra / high for deep questions and outside views (the provider other than the planner and owner; Fable 5.2 when they run on Codex) |
-| UI/UX review (`pl-ui-reviewer`) | Sonnet 5.5, with T3 preview tools |
-| Verification (`pl-verifier`) | per the table above |
+Start the planner on Opus 5.5 or on Sol; the planner recommends the matching
+profile, and the setup mirrors (DESIGN.md H12). The planner's side plans,
+owns and reviews; the other side orchestrates, implements and consults.
+
+| Role | Planner on Opus 5.5 (`default`) | Planner on Sol (`codex-planner`) |
+| --- | --- | --- |
+| Owner | Opus 5.5 / high | `gpt-6.2-sol` / high |
+| Orchestrator | `gpt-6.2-sol` / high | Opus 5.5 / high |
+| Implementation (`pl-implementer`), by assessed tier | Sol / high strong; `gpt-6-luna` / max routine and basic; Astra / high fallback | Opus 5.5 / high strong; Sonnet 5.5 routine; Haiku 5.5 basic; Opus fallback |
+| Verification (`pl-verifier`) | Opus 5.5 / high ordinary; Fable 5.2 / high high-impact and chunk reviews | Sol / high ordinary; Astra / high high-impact and chunk reviews |
+| Consultant (deep questions, outside views) | Astra / high | Fable 5.2 / high |
+| Bounded planning (`pl-planner`) | Opus 5.5 / high | Sol / high |
+| UI/UX review (`pl-ui-reviewer`) | Sonnet 5.5, with T3 preview tools | `gpt-6.1-terra` / max, with T3 preview tools |
 
 Codex runs at the Standard service tier (`default`) unless you pick
-`priority` or `ultrafast`. Workers follow the orchestrator's provider: pick a Claude orchestrator and
-the implementers become Opus 5.5 / high, Sonnet 5.5 and Haiku 5.5 (the
-`claude-led` profile), and Codex reviews their work. Profiles in
-`profiles/`: `default`, `claude-led`, `claude-only`, `cost-tiered`.
+`priority` or `ultrafast`. Workers always follow the orchestrator's provider
+and reviewers the code's author. Profiles in `profiles/`: `default`,
+`codex-planner`, `claude-led` (every role on Opus, Claude workers, Codex
+reviews), `claude-only`, `cost-tiered`.
 
 ## Differences from the Claude and Codex editions
 

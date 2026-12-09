@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.7.0 — 2026-12-09
+
+From the human's decision of 2026-12-09 (DESIGN.md H12).
+
+- **The setup follows the planner.** The human starts the planner on Opus
+  5.5 or on Sol, and the rest mirrors: the owner shares the planner's
+  provider, the orchestrator takes the other one, workers follow the
+  orchestrator (H10), the consultant sits opposite the planner (H11), and
+  reviewers follow the code's author, so they land on the planner's side.
+- **New `codex-planner` profile**, the mirror of `default`: Sol / high plans
+  and owns, Opus 5.5 / high orchestrates, Claude implements (Opus / Sonnet /
+  Haiku 5.5), Codex reviews (Sol, Astra), Terra (`gpt-6.1-terra`) / max reviews UI (the human's
+  choice: strong at UI review and browser handling), Sol / high
+  does bounded planning, and Fable 5.2 / high consults. The planner
+  recommends it when it runs on Codex, `default` when it runs on Claude,
+  and no profile on any other provider.
+- The planning worker and UI reviewer are now named as the profile's routes
+  (planner's side) in the role table, consultation list and startup shape.
+  A11 is narrowed to the split planner and owner case.
+- `check-profiles.py` checks `codex-planner` and, for `default` and
+  `codex-planner`, that the orchestrator is not on the planner's provider
+  (new `run.sh` case). Two regression scenarios; a 1.7.0 migration note.
+- **Codex review (Verifier-dw3-1.7.0-1, Astra / high): 3 blockers, 1 minor,
+  all fixed.** The profile guide recommends by the planner's provider; the
+  standalone planning rule and startup shape use the `planning_worker` row;
+  the H12 check asserts each mirror profile's direction (planner,
+  orchestrator), with a case for a copy of `default` shipped as
+  `codex-planner`; the consultation text no longer says every Codex profile
+  consults Astra.
+
+Claude sibling: checked `9176cdd` (Claude 1.8.8); the two commits since
+`5f1028a` are ledger-only. Its roles all run on Claude; nothing to adapt.
+Codex sibling: checked `d315af5` (Codex 1.8.4), no new commits. Its roles
+all run on Codex; nothing to adapt.
+
 ## 1.6.0 — 2026-12-09
 
 From the human's decision of 2026-12-09 (DESIGN.md H10, A9).

@@ -43,6 +43,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-08 | `b931b1d` (Claude 1.8.7) | Release 1.5.0 | No failed-child rule there; still has `Upgrade:`. 1.8.7 changes → T12. |
 | 2026-12-07 | `ba1ce3b` | Review 2026-12-07; their review 2026-12-03 | Commits ledger-only, not applicable. Their F3 already covered (`delegated-jobs.md`); F1 → T10, F4 → T11; F2 not applicable; F5 covered by this edition. |
 | 2026-12-09 | `5f1028a` (Claude 1.8.8) | Release 1.6.0 (workers follow the orchestrator) | Not applicable: Claude workers always share its Claude orchestrator's provider. 1.8.8 count-of-reds consult joins T12. |
+| 2026-12-09 | `9176cdd` (Claude 1.8.8) | Release 1.7.0 (setup follows the planner) | Ledger-only commits since `5f1028a`; all its roles run on Claude, nothing to adapt. |
 
 ## Sync log: Codex sibling
 
@@ -53,3 +54,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-07 | `d315af5` (Codex 1.8.4) | Review 2026-12-07 | No new commits. Review notes not read: macOS privacy blocks `~/Documents/Kodning-LLMs/workflow-reviews/` (T3). |
 | 2026-12-08 | `d315af5` (Codex 1.8.4) | Release 1.5.0 | No new commits; nothing on failed runs or upgrade reasons. |
 | 2026-12-09 | `d315af5` (Codex 1.8.4) | Release 1.6.0 (workers follow the orchestrator) | No new commits; its Codex orchestrator already uses Codex workers, as H10 now says. |
+| 2026-12-09 | `d315af5` (Codex 1.8.4) | Release 1.7.0 (setup follows the planner) | No new commits; all its roles run on Codex, nothing to adapt. |

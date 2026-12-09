@@ -1,6 +1,6 @@
 ---
 name: pl-planner
-description: Bounded read-only planning/replanning worker for the delivery-workflow-t3 skills (default Opus; deep questions and outside views on the profile's consultant route, the provider other than the planner and owner's, Astra when they run on Claude and Fable when on Codex). Started as a Claude subagent or a T3 thread when unresolved decisions or risks need substantive exploration, or when a phase needs its plan detail raised. Returns a minimal approach, detail gaps, risks, verification, and stop conditions. Does not edit.
+description: Bounded read-only planning/replanning worker for the delivery-workflow-t3 skills (planning_worker route Opus, or Sol under a Codex planner; deep questions and outside views on the profile's consultant route, the provider other than the planner and owner's, Astra when they run on Claude and Fable when on Codex). Started as a Claude subagent or a T3 thread when unresolved decisions or risks need substantive exploration, or when a phase needs its plan detail raised. Returns a minimal approach, detail gaps, risks, verification, and stop conditions. Does not edit.
 tools: ["Read", "Grep", "Glob", "Bash", "Skill"]
 model: inherit
 ---

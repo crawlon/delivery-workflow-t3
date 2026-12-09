@@ -495,14 +495,14 @@ override these defaults when capability permits.
 
 | Role | Provider | Model | Effort | Codex service tier | Where it runs |
 | --- | --- | --- | --- | --- | --- |
-| Retained roadmap planner | Claude | Opus 5.5 | high | — | The human's planning thread |
-| Delivery owner | Claude | Opus 5.5 | high | — | Own thread, delegated by the planner |
-| Orchestrator (standalone or managed) | Codex (`default`); Claude (`claude-led`) | `gpt-6.2-sol` (`default`) or Opus 5.5 (`claude-led`), or the existing approved thread model | high | `default` when Codex | Own thread, or the invoking thread |
+| Retained roadmap planner | the one the human started it on (DESIGN.md H12) | Opus 5.5 (`default`) or `gpt-6.2-sol` (`codex-planner`) | high | `default` when Codex | The human's planning thread |
+| Delivery owner | the planner's provider | Opus 5.5 or `gpt-6.2-sol`, as the planner | high | `default` when Codex | Own thread, delegated by the planner |
+| Orchestrator (standalone or managed) | the provider other than the planner's: Codex (`default`); Claude (`codex-planner`, and every role in `claude-led`) | `gpt-6.2-sol` (`default`) or Opus 5.5, or the existing approved thread model | high | `default` when Codex | Own thread, or the invoking thread |
 | Bounded researcher | Claude | Sonnet 5.5 (`Explore`) | default | — | Subagent of the commissioning role |
 | Planning editor | Claude | Sonnet 5.5 for settled edits; Opus 5.5 for consequential wording | default / high | — | `pl-implementer` route of the planner, exclusive custody of named sections |
-| Implementation worker | the orchestrator's provider (DESIGN.md H10) | by assessed tier: Codex `gpt-6.2-sol` / `gpt-6-luna` / `gpt-6-luna` (`default`), or Opus 5.5 / Sonnet 5.5 / Haiku 5.5 (`claude-led`) | Codex high / max / max; Claude high / default / default | `default` when Codex | `pl-implementer` route |
-| Bounded technical consultant | Claude for bounded questions; for deep questions and outside views, the provider other than the planner and owner's (DESIGN.md H11) | Opus 5.5; `gpt-6.2-astra` when the planner and owner run on Claude, Fable 5.2 when they run on Codex | high | `default` when Codex | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
-| UI/UX reviewer | Claude | Sonnet 5.5 | default | — | `pl-ui-reviewer` route with T3 `preview_*` tools |
+| Implementation worker | the orchestrator's provider (DESIGN.md H10) | by assessed tier: Codex `gpt-6.2-sol` / `gpt-6-luna` / `gpt-6-luna` (`default`), or Opus 5.5 / Sonnet 5.5 / Haiku 5.5 (`codex-planner`, `claude-led`) | Codex high / max / max; Claude high / default / default | `default` when Codex | `pl-implementer` route |
+| Bounded technical consultant | the `planning_worker` route for bounded questions (the planner's side); for deep questions and outside views, the provider other than the planner and owner's (DESIGN.md H11) | Opus 5.5, or Sol under a Codex planner; `gpt-6.2-astra` when the planner and owner run on Claude, Fable 5.2 when they run on Codex | high | `default` when Codex | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
+| UI/UX reviewer | the planner's side | Sonnet 5.5, or `gpt-6.1-terra` / max under a Codex planner | default / max | `default` when Codex | `pl-ui-reviewer` route with T3 `preview_*` tools |
 | Independent verifier | a provider other than the author (mixed: by the larger share) | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high | `default` | `pl-verifier` route, usually a delegated child |
 | Chunk reviewer | outside the range's material authors | Codex `gpt-6.2-astra` for a range written by Claude, another provider or a human; Fable 5.2 for a Codex-written range (`verifier.chunk_review.<author>`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | high | `default` when Codex | `pl-verifier` route |
 
@@ -688,7 +688,7 @@ Use the profile's implementer route for each phase's assessed tier. Workers
 follow the orchestrator's provider (DESIGN.md H10), so the shipped profiles
 implement on the orchestrator's own provider:
 
-| Assessed tier | `default` (Codex orchestrator) | `claude-led` (Claude orchestrator) |
+| Assessed tier | `default` (Codex orchestrator) | `codex-planner`, `claude-led` (Claude orchestrator) |
 |---|---|---|
 | strong (COMPLEX, or any auth/migration/concurrency/production-data risk) | `pl-implementer` on Codex `gpt-6.2-sol`, `reasoningEffort` `high` | `pl-implementer` on Claude Opus 5.5, effort `high` |
 | routine | Codex `gpt-6-luna`, `max` | Claude Sonnet 5.5 |
@@ -724,7 +724,8 @@ question may still use a bounded `pl-planner` consultation below.
 unresolved implementation decisions or risks require substantive exploration,
 or when the capability assessment requires added plan detail — not for a new
 phase, bookkeeping or the drift checkpoint. Default route: `pl-planner` on
-Claude Opus 5.5 / high (the `consultants.deep` route for the deep cases in
+the profile's `planning_worker` row (Opus 5.5 / high in `default`, Sol / high
+in `codex-planner`; the `consultants.deep` route for the deep cases in
 [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) with the Planning prompt in `agent-prompts.md`, under
 ponytail-plan. The planner must not edit, mutate the tracker or decide product
 questions. Delegate substantive plan edits to a worker. If every planner route is
@@ -881,7 +882,8 @@ that it is unreachable and breaks no stated contract):
 
 **Consultation.** One consultant per question:
 
-- Opus 5.5 (`pl-planner`) — the default for bounded technical questions.
+- The `planning_worker` route (`pl-planner`: Opus 5.5 / high, or Sol / high
+  under a Codex planner) — the default for bounded technical questions.
 - `consultants.deep` — architecture or shared-contract choices with
   long-lived consequences, root causes still unclear after a repair failed
   (always after two blocked full reviews in a row with new kinds of blocker:
@@ -891,14 +893,17 @@ that it is unreachable and breaks no stated contract):
   already lean toward, or a question best answered by running code.
 
 Both consultant rows sit on the provider other than the planner and owner's
-(DESIGN.md H11): Codex Astra / high when they run on Claude, as in every
-shipped profile with Codex; Claude Fable 5.2 / high when they run on Codex.
-In `default` the code is Codex-written, so its reviewers come from the
-planner's side (Claude) and the consultant from the other (Codex). In
-`claude-led` Codex both reviews the Claude-written code and consults.
+(DESIGN.md H11): Codex Astra / high when they run on Claude, Claude Fable
+5.2 / high when they run on Codex (`codex-planner`).
+In `default` and its mirror `codex-planner` (DESIGN.md H12) the code is
+written on the orchestrator's side, so its reviewers come from the planner's
+side and the consultant from the orchestrator's: Claude reviews and Astra
+consults in `default`, Codex reviews and Fable consults in `codex-planner`.
+In `claude-led` Codex both reviews the Claude-written code and consults.
 
 Escalate once to a second consultant when the first left the question
-unresolved (Opus → the `consultants.deep` route), or when its answer is decisive for a consequential
+unresolved (`planning_worker` → `consultants.deep`: Opus → Astra in
+`default`, Sol → Fable in `codex-planner`), or when its answer is decisive for a consequential
 choice and contested by evidence; record both. A follow-up question goes to
 the same consultant thread with `t3_thread_send` rather than a new consultant.
 Never ask Fable and Astra the same question by default. A retained planner
