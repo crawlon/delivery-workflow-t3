@@ -24,12 +24,18 @@ MARKERS = ("Release pin: delivery-workflow-t3", "skills/t3-roadmap-planner/",
 
 
 # Sessions that work on this repository (reviews, releases) name skill paths
-# too; they are maintenance, not deliveries.
-SKIP_CWD = "delivery-workflow-t3"
+# too; they are maintenance, not deliveries. Skip a session whose working
+# directory is the repository or one of its T3 worktrees, and a scheduled
+# review started anywhere (its prompt's first words). A review run from some
+# other folder with a hand-written prompt still counts: say so in the report.
+SKIP_CWD = (os.path.expanduser("~/dev/delivery-workflow-t3"),
+            os.path.expanduser("~/.t3/worktrees/delivery-workflow-t3/"))
+SKIP_TEXT = ("You run the twice-weekly review of the user's T3 Code plugin",)
 
 
 def note_cwd(r, cwd):
-    if isinstance(cwd, str) and SKIP_CWD in cwd:
+    if isinstance(cwd, str) and (cwd == SKIP_CWD[0] or cwd.startswith(SKIP_CWD[0] + "/")
+                                 or cwd.startswith(SKIP_CWD[1])):
         r["maintenance"] = True
 
 
@@ -71,6 +77,8 @@ def new_record(path, provider):
 
 
 def note_text(r, text):
+    if any(text.lstrip().startswith(m) for m in SKIP_TEXT):
+        r["maintenance"] = True
     if any(m in text for m in MARKERS):
         r["relevant"] = True
     for m in ROLE.finditer(text):
@@ -171,10 +179,14 @@ def self_test():
             with open(os.path.join(d, name + ".jsonl"), "w") as f:
                 f.write(line(text))
         with open(os.path.join(d, "review.jsonl"), "w") as f:
-            f.write(line(cases["path"], cwd="/Users/x/dev/delivery-workflow-t3"))
+            f.write(line(cases["path"], cwd=SKIP_CWD[0]))
+        with open(os.path.join(d, "scheduled.jsonl"), "w") as f:
+            f.write(line(SKIP_TEXT[0] + " ... skills/t3-delivery-owner/", cwd="/tmp"))
+        with open(os.path.join(d, "lookalike.jsonl"), "w") as f:
+            f.write(line(cases["pin"], cwd=SKIP_CWD[0] + "-smoke"))
         got = {os.path.basename(p)[:-6] for p in glob.glob(os.path.join(d, "*.jsonl"))
                if scan_claude(p)["relevant"] and not scan_claude(p).get("maintenance")}
-    ok = got == {"pin", "path", "worker"}
+    ok = got == {"pin", "path", "worker", "lookalike"}
     print("self-test", "ok" if ok else "FAIL: matched %s" % sorted(got))
     sys.exit(0 if ok else 1)
 

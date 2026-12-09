@@ -229,15 +229,16 @@ for the owner waited until the human typed `go on` (DESIGN.md H8).
   parent is not failed itself, send it one `t3_thread_send`:
   `FAILED CHILD: <name> run <failed run id>; see "A failed child".` That gives
   the parent a turn to react; never retry another role's child yourself.
-- **Retry once per failure.** Read the child's last items (`t3_thread_read`,
+- **Retry once per job.** Read the child's last items (`t3_thread_read`,
   `view: "activity"`, small `limit`) and note the failed run's id. If your
-  brief already records a retry for that run id, do not retry again. For a
+  brief already records a retry for this child's current job (any run id),
+  do not retry again: go to the next bullet. For a
   transient error (network, timeout, overloaded, server error):
   1. For a child that writes (implementer, planning editor), first inspect
      the workspace as after any interrupted job: phase paths only, or stop for
      unexpected partial writes
      ([refusals and failures](execution-modes.md#refusals-and-failures)).
-  2. Record `retry: <child> <failed run id>` in your brief.
+  2. Record `retry: <child> <job> <failed run id>` in your brief.
   3. Send the child one `t3_thread_send`:
      `go on: your last turn failed (<error, one line>); reread your brief, check the workspace, and finish the step you were on.`
      This also releases its queued messages.
