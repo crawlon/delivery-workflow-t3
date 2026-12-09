@@ -25,7 +25,8 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T10 | 2026-12-07 | Claude sibling F1/R3: lanes waiting inside the turn instead of ending it with `NO ACTION`; adapt with `t3_thread_wait` if the human adopts R3 there. | not adopted 2026-12-08: Claude 1.8.7 did not adopt R3, and in T3 a `t3_thread_wait` loop (45 s per call) costs one model call per wait, more than the owner wake it saves; reopen with evidence |
 | T11 | 2026-12-07 | Claude sibling F4/R12: no `Capability:` lines in round-3 briefs either; mirror the human's R12 decision in `phase-capability.md` and `agent-prompts.md`. | done 2026-12-08: `Upgrade:` line and owner check removed (H9, 1.5.0) |
 | T12 | 2026-12-08 | Claude 1.8.7 ideas: no orchestrator compaction limit, consult due at the fourth review without PASS, no `review:` tally. Restate where they fit T3. | candidate |
-| T13 | 2026-12-09 | Round 4 smoke test of 1.5.0 (`maintenance/smoke/2026-12-09-round4.md`): failed-child rule with a forced network failure, commit approval in the planner thread, planned stop and rebinding, closing conformance. | open: set up at dw3-smoke `c172da3`, waiting for the human's run |
+| T13 | 2026-12-09 | Round 4 smoke test of 1.5.0 (`maintenance/smoke/2026-12-09-round4.md`): failed-child rule with a forced network failure, commit approval in the planner thread, planned stop and rebinding, closing conformance. | partly done 2026-12-09: round 4 delivered (`dw3-smoke` `11c58c1`), job names, trailers, `HUMAN NEEDED` delivery and cross-provider conformance held; failed child, planner-thread approval and stop/recovery not run; duplicate events found (fixed in 1.5.1); carried to T14 |
+| T14 | 2026-12-09 | Round 5 smoke test of 1.5.1 (`maintenance/smoke/2026-12-09-round5.md`): only the checks rounds 2–4 skipped (failed child, approval typed in the planner thread, stop with recovery and rebinding) plus the 1.5.1 duplicate-event fix. | open: set up at dw3-smoke `3501816` |
 
 ## Trend
 
