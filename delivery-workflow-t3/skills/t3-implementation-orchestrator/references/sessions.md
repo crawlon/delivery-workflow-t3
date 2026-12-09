@@ -220,17 +220,31 @@ for the owner waited until the human typed `go on` (DESIGN.md H8).
 - **Look.** Before ending a turn in which you wait on a T3 child you launched,
   run one `t3_thread_list` (`includeSubagents: true`, `statuses: ["failed"]`,
   your project) and act on each thread whose `parentThreadId` is yours. Do the
-  same on any notice, message or human turn that reports a failure.
-- **Retry once.** Read the child's last items (`t3_thread_read`,
-  `view: "activity"`, small `limit`). For a transient error (network, timeout,
-  overloaded, server error), send the child one `t3_thread_send`:
-  `go on: your last turn failed (<error, one line>); reread your brief and finish the step you were on.`
-  This also releases its queued messages. Record the retry in your brief.
-- **Then the human.** If the same child fails again, or the error is not
-  transient (sign-in, quota or usage limit, model unavailable, a refusal),
-  pass `HUMAN NEEDED: <child's name>: failed run (<error>) → <child's link>` up
-  ([human questions out of view](#human-questions-out-of-view)). Never switch the
-  child's provider, model or options, and never launch a replacement on your own.
+  same on any notice, message or human turn that reports a failure. Act only
+  on a child that still holds a live job or assignment in your brief; a
+  retired, superseded or cancelled child, or one whose authority was
+  withdrawn, is recorded and left alone.
+- **Retry once per failure.** Read the child's last items (`t3_thread_read`,
+  `view: "activity"`, small `limit`) and note the failed run's id. If your
+  brief already records a retry for that run id, do not retry again. For a
+  transient error (network, timeout, overloaded, server error):
+  1. For a child that writes (implementer, planning editor), first inspect
+     the workspace as after any interrupted job: phase paths only, or stop for
+     unexpected partial writes
+     ([refusals and failures](execution-modes.md#refusals-and-failures)).
+  2. Record `retry: <child> <failed run id>` in your brief.
+  3. Send the child one `t3_thread_send`:
+     `go on: your last turn failed (<error, one line>); reread your brief, check the workspace, and finish the step you were on.`
+     This also releases its queued messages.
+- **Then the recorded route, then the human.** If the same child fails again,
+  or the error is not transient (sign-in, quota or usage limit, model
+  unavailable, a refusal), use a fallback only where one is already recorded
+  for that job (a reviewer's same-provider fallback in
+  [delegated-jobs.md](delegated-jobs.md), a profile fallback route), after
+  classifying the failure as that rule says. Otherwise pass
+  `HUMAN NEEDED: <child's name>: failed run (<error>) → <child's link>` up
+  ([human questions out of view](#human-questions-out-of-view)). Never pick a
+  provider, model, options or replacement outside a recorded route.
 - **Tell the human what to watch.** When your turn ends waiting on one child,
   your reply names it with its link, so a `failed` status in T3's agent tree
   is easy to spot.

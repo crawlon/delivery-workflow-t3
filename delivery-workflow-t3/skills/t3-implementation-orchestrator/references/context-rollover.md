@@ -55,7 +55,9 @@ preparation need no planner, verifier, separate phase, or routine approval.
    (naming its brief's absolute path) and waits. Confirm in that brief that the
    successor has reconciled workspace identity, checked its model and claimed
    the recorded generation, then send it `CONTINUE <name>: startup verified,
-   proceed with <next action>`, exactly as at first startup. Only then report
+   proceed with <next action>`, exactly as at first startup. When the
+   acknowledgement names a pending human gate, send no `CONTINUE`: the human's
+   verified answer in the successor's thread releases it. Only then report
    successful transfer. Do not wait for the whole remaining plan or poll
    unchanged progress. Report the successor's name and thread id and the
    preserved next step.

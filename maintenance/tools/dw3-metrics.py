@@ -23,6 +23,16 @@ MARKERS = ("Release pin: delivery-workflow-t3", "skills/t3-roadmap-planner/",
            "delivery-workflow-t3/agents/pl-")
 
 
+# Sessions that work on this repository (reviews, releases) name skill paths
+# too; they are maintenance, not deliveries.
+SKIP_CWD = "delivery-workflow-t3"
+
+
+def note_cwd(r, cwd):
+    if isinstance(cwd, str) and SKIP_CWD in cwd:
+        r["maintenance"] = True
+
+
 def note_call(r, args):
     """Relevance only: a tool call whose arguments name a marker."""
     s = args if isinstance(args, str) else json.dumps(args)
@@ -88,6 +98,7 @@ def scan_claude(path):
         except ValueError:
             continue
         stamp(r, o.get("timestamp"))
+        note_cwd(r, o.get("cwd"))
         if o.get("subtype") == "compact_boundary":
             r["compactions"] += 1
         msg = o.get("message") if isinstance(o.get("message"), dict) else None
@@ -124,6 +135,8 @@ def scan_codex(path):
         stamp(r, o.get("timestamp"))
         p = o.get("payload") or {}
         typ, ptyp = o.get("type"), p.get("type")
+        if typ in ("session_meta", "turn_context"):
+            note_cwd(r, p.get("cwd"))
         if typ == "compacted" or ptyp in ("context_compacted", "compacted"):
             r["compactions"] += 1
         if typ == "turn_context" and p.get("model"):
@@ -145,8 +158,8 @@ def scan_codex(path):
 def self_test():
     import tempfile
     since = "2026-12-03T00:00:00Z"
-    def line(text):
-        return json.dumps({"type": "user", "timestamp": "2026-12-04T10:00:00Z",
+    def line(text, cwd="/Users/x/dev/dw3-smoke"):
+        return json.dumps({"type": "user", "timestamp": "2026-12-04T10:00:00Z", "cwd": cwd,
                            "message": {"role": "user", "content": text}}) + "\n"
     with tempfile.TemporaryDirectory() as d:
         cases = {"listing": "skills: delivery-workflow-t3:t3-roadmap-planner, delivery-workflow-t3:pl-verifier",
@@ -157,8 +170,10 @@ def self_test():
         for name, text in cases.items():
             with open(os.path.join(d, name + ".jsonl"), "w") as f:
                 f.write(line(text))
+        with open(os.path.join(d, "review.jsonl"), "w") as f:
+            f.write(line(cases["path"], cwd="/Users/x/dev/delivery-workflow-t3"))
         got = {os.path.basename(p)[:-6] for p in glob.glob(os.path.join(d, "*.jsonl"))
-               if scan_claude(p)["relevant"]}
+               if scan_claude(p)["relevant"] and not scan_claude(p).get("maintenance")}
     ok = got == {"pin", "path", "worker"}
     print("self-test", "ok" if ok else "FAIL: matched %s" % sorted(got))
     sys.exit(0 if ok else 1)
@@ -186,7 +201,7 @@ def main():
             except OSError as e:
                 out.append({"file": path, "error": str(e)})
                 continue
-            if not r["relevant"] or not r["last"] or r["last"] < since:
+            if not r["relevant"] or r.pop("maintenance", False) or not r["last"] or r["last"] < since:
                 continue
             r.pop("relevant")
             r["first"], r["last"] = r["first"].isoformat(), r["last"].isoformat()

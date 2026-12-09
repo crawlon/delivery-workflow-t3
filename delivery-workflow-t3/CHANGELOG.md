@@ -27,7 +27,11 @@ From the first review (2026-12-07) and the human's decisions on it.
   in the consultation format (agents/pl-planner.md). The `claude-only`
   same-provider adjudication is recorded as author default A10 in DESIGN.md
   (rule 11 was silent on it).
-- Seven new regression scenarios, two rewritten, one removed; migration note.
+- Codex Sol review of this release (Verifier-dw3-1.5.0-1): five blockers and
+  three minor findings fixed, including the shared rollover step's `CONTINUE`
+  and the startup template's adjudication line (A10); the metrics tool skips
+  sessions working in this repository.
+- Twelve new regression scenarios, two rewritten, one removed; migration note.
 
 Claude sibling: checked `b931b1d` (Claude 1.8.7). No failed-child rule there
 (its harness wakes on session ends); its 1.8.7 keeps the `Upgrade:` clause.

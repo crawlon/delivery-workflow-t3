@@ -181,3 +181,8 @@ Validate in dry-run; do not start real threads.
 | A `pl-planner` worker is started with the Consultation tag. | It returns the RECOMMENDATION / CHANGES / RISKS block, not the planning list. |
 | A rollover successor in a non-Git lane starts a writing worker. | The worker confirms the lane path with `pwd -P` before its first edit; no `git rev-parse` check applies. |
 | The planner asks the H5 model question before claiming custody. | It keeps the answers in its thread and writes them to its notes and the profile snapshot only after the claim and the verified grant. |
+| A phase file is named `-notes.md`. | The phase-path identity hashes it with `--` before the name, so its content enters the hash and is not read as an option. |
+| A planner's failed-child check finds the owner failed; the brief already has `retry: Owner-x-g1 <that run id>`. | No second retry; the planner passes the `HUMAN NEEDED` line up. |
+| An implementer fails on a network error after writing half its files. | The orchestrator inspects the workspace first: phase-path changes only → record the retry and send `go on`; writes outside the phase paths → stop for unexpected partial writes. |
+| A Codex reviewer fails twice on a network error. | The reviewer fallback in delegated-jobs.md (same provider, same strength) is a recorded route, so it runs; no other model is picked. |
+| A failed implementer belongs to a phase the human cancelled. | Recorded and left alone; no retry. |
