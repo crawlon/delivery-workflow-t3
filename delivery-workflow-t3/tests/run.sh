@@ -142,7 +142,7 @@ check "conformance: check ids out of sequence exit 2" '[ $rc -eq 2 ] && printf %
 printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n1. > conformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n' "$M1" "$M1" > "$cf/nest.md"
 out=$(cfc gate --log "$cf/nest.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
 check "conformance: a record behind nested list and quote markers counts" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C2"'
-for bad in "ID=C2 verdict=CONFORMS" "id=C2 verdict=CONFORMS kind=between lanes=api@$M1 revision=r1 blockers=1 date=<YYYY-MM-DD>"; do
+for bad in "ID=C2 verdict=CONFORMS" "C2 verdict=CONFORMS kind=between" "id=C2 verdict=CONFORMS kind=between lanes=api@$M1 revision=r1 blockers=1 date=<YYYY-MM-DD>"; do
   printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\nconformance-check: %s\n' "$M1" "$bad" > "$cf/bad.md"
   out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
   check "conformance: an unknown key or an unfilled date exits 2 (${bad:0:12})" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:2: "'
