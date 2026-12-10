@@ -189,7 +189,11 @@ orchestrator's provider (Codex in `default`, Claude in `claude-led`).
 
 `pl-planner` invokes the ponytail-plan skill (lock the goal, simplify only the
 route) and `pl-implementer` the ponytail skill (smallest working change) when
-the provider has them, and follow the same principles otherwise.
+the provider has them, and follow the same principles otherwise. Reviews
+check the result (DESIGN.md H17): `pl-verifier` reads each phase diff with the
+ponytail-review lens and reports over-engineering as nonblocking `simplicity:`
+findings, and the conformance check looks for it across the range, so the
+planner can schedule a cleanup slice or accept it at the milestone.
 
 ## Tools and tests
 

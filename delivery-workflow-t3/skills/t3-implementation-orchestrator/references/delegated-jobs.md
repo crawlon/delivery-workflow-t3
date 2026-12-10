@@ -155,6 +155,16 @@ exception**, a **preference**, or a **future target**. Only a breached
 requirement, or an exception used beyond its approved scope, can block. A
 preference or future target is a nonblocking improvement.
 
+**Simplicity findings** (DESIGN.md H17). The verifier reports over-engineering
+as nonblocking findings starting `simplicity:`. A review whose findings are all
+nonblocking is a `PASS`: it is not a red for the root-cause consult and starts
+no repair round. Record each one in your notes (phase, file:line, the cut) and
+pass the list to the next conformance check, which decides what still stands
+for the planner. Don't fold a cut into the phase after its `PASS`; a cut you
+make before then is part of the diff and gets the normal review. A
+`simplicity:` finding that names a broken criterion, ruling, invariant or
+requirement with `Reach:` is an ordinary blocker.
+
 **Reach.** Each blocker states how it is reached (`Reach:` in the finding): the
 live caller, entry point or real input that triggers it, or the acceptance
 criterion, ruling, invariant, contract or saved-byte guarantee it breaks. A

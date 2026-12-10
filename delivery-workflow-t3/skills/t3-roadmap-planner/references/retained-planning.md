@@ -273,7 +273,7 @@ author with the larger share of its changed lines and is `cross-provider`
 a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-the-reviewer)). Use the
 [conformance prompt](../../t3-implementation-orchestrator/references/agent-prompts.md#conformance-check).
 Don't do the review yourself; open only the lines it cites to spot-check. The
-check has three parts:
+check has four parts:
 1. **Where the change went.** Group changed lines since the last checked commit
    by the reference's modules, and list files the map doesn't cover. Code
    growing outside the planned path while the planned path stands still is the
@@ -285,6 +285,12 @@ check has three parts:
    show across phases (slices that each passed but don't fit together, a
    contract changed on one side, joined behaviour no test covers). Each phase
    gets one review, so this is where depth across phases comes from.
+4. **The simplicity pass** (DESIGN.md H17). Over-engineering across the range:
+   layers or options added for one caller, abstractions one phase uses,
+   dependencies the standard library would replace, duplicated helpers. Give
+   the reviewer the `simplicity:` findings the coordinator recorded from phase
+   reviews in the range, and what you accepted at earlier checks, so it says
+   which still stand and doesn't raise accepted ones again.
 
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED`. Spot-check its
 key claims and record the verdict, the commit it checked and the date in your
@@ -304,6 +310,15 @@ send it to the coordinator at once, whatever the verdict. It becomes a repair
 phase verified by the normal chain (`high_impact` when the repair touches
 high-impact work), and a milestone is not accepted while one
 is open. Nonblocking chunk findings go with your next message.
+
+**Simplicity findings** never change the verdict and never hold a milestone.
+Read the `SIMPLICITY:` section when you record the verdict (the coordinator
+does this when there is no planner). At a milestone
+check, decide for each finding that still stands: schedule a cleanup slice in
+the plan (an ordinary phase, verified by the normal chain), or record it as
+accepted, with the reason, in your notes, and list it as accepted in the next
+check's brief. Between milestones, leave findings for the next milestone unless
+a queued step would build on the excess; then tighten that step's scope.
 
 **Suggested guards.** Where code can enforce an invariant (an import-boundary
 lint, an exported API schema checked in review), propose it as an ordinary plan

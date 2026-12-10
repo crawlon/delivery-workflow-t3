@@ -214,7 +214,13 @@ blocker unless it is listed as an accepted exception. Check the listed
 repository principles by class: breaking a requirement can block; a deviation
 the plan records as an approved exception does not; a preference or a future
 target is nonblocking advice at most. For each deviation cite the rule, the code
-and the consequence. When you work from excerpts, judge only what they show and
+and the consequence. Read the diff for over-engineering too (DESIGN.md H17):
+use the ponytail-review skill if it is installed where you run, otherwise look
+for reinvented standard library, an unneeded dependency, a speculative
+abstraction or flexibility nothing uses. Report each as a nonblocking finding
+starting `simplicity:` with file:line, what to cut and what replaces it; it
+blocks only when the excess breaks a stated criterion, ruling, invariant or
+requirement. When you work from excerpts, judge only what they show and
 list under EVIDENCE what you could not see; a missing excerpt you need makes the
 verdict INCONCLUSIVE, never a guessed PASS. End each blocker with
 `Reach:` the live caller, entry point or real input that triggers it, or
@@ -320,7 +326,8 @@ high for a Codex-written one. There is no cheaper route for a small change; a
 human-approved override is recorded by name. A mixed range takes the row of
 the author with the larger share of its changed lines and is
 `cross-provider`; a missing route is a stop. The check is also the chunk review: step 5 reviews the
-range's combined diff.
+range's combined diff. Step 6 is the simplicity pass (DESIGN.md H17); it runs
+in the same job, never as a separate one (A12).
 
 ```text
 Conformance check: does the code still follow the architecture reference?
@@ -331,6 +338,8 @@ Invariants: [ids and text, or "in the reference"]
 Range: [last checked commit]..[HEAD]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
+Recorded simplicity findings: [phase, file:line and cut from the phase reviews in the range, or none]
+Accepted simplicity: [what the planner accepted at earlier checks and why, or none]
 
 1. Where the change went: group changed lines in the range by the reference's
    modules (git diff --stat / numstat), and list changed files the map does not
@@ -347,6 +356,13 @@ Known accepted exceptions: [ids and decision, or none]
    blocker or nonblocking; end each blocker with `Reach:` the live caller or
    input that triggers it, or the contract, invariant or criterion it breaks;
    a defect with neither is nonblocking. Don't repeat single-phase findings already recorded.
+6. Simplicity: read the range for over-engineering that only shows across
+   phases (use the ponytail-review skill if installed, otherwise its four
+   targets): a layer, interface or option added for one caller, an abstraction
+   only one phase uses, a dependency that a few lines or the standard library
+   would replace, duplicated helpers. For each recorded simplicity finding say
+   whether it still stands. Skip what the brief lists as accepted. These
+   findings never change the CONFORMANCE verdict.
 Use git and file reads only: do not run tests, builds or the app, and do not
 edit, stage, commit, push, or run live actions. Return no prose before:
 
@@ -361,6 +377,8 @@ QUEUED STEPS:
 - none, or which step would deepen which breach
 FINDINGS:
 - none, or blocker | nonblocking: cross-phase defect — file:line — Reach: ...
+SIMPLICITY:
+- none, or file:line — what to cut — what replaces it — rough lines saved; recorded findings: still stands | gone
 
 CONFORMS: every invariant holds or is breached only by an accepted exception,
 growth is on the planned path, and the reference matches. DRIFTING: an invariant

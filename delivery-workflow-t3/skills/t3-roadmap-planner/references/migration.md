@@ -13,6 +13,15 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.9.0
+
+- **Simplicity checks.** From the next phase review on, verifiers report
+  `simplicity:` findings. Record them in the brief's architecture line
+  ("recorded simplicity findings since it") and pass them to the next
+  conformance check, whose brief also lists what the planner accepted
+  (none at first). Phases already green are not reviewed again for this.
+- Re-confirm: nothing. No route or model changes.
+
 ## 1.8.0
 
 - **Root-cause consult by count.** On adoption, rebuild `Reds in a row: <n>`

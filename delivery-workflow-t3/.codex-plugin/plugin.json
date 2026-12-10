@@ -1,6 +1,6 @@
 {
   "name": "delivery-workflow-t3",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "T3 Code edition of the delivery workflow — planner, optional owner and orchestrator as T3 threads on any provider; independent cross-provider verification.",
   "author": {
     "name": "Jonas Velander"

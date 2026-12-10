@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.9.0 — 2026-12-10
+
+The human asked for a simplicity checkpoint (DESIGN.md H17): ponytail was an
+instruction to the planning worker and the implementer, and no review checked
+it.
+
+- **The phase verifier checks simplicity** (H17, ledger T21). `pl-verifier`
+  and the verification prompt read the diff with the ponytail-review lens
+  (the skill where installed, otherwise its four targets: reinvented standard
+  library, unneeded dependency, speculative abstraction, unused flexibility)
+  and report each as a nonblocking `simplicity:` finding with what to cut. It
+  blocks only when the excess breaks a stated criterion, ruling, invariant or
+  requirement. A review with only nonblocking findings is a `PASS`, so it is
+  no red under H13 and starts no repair round; the orchestrator records the
+  findings in its notes and brief (`delegated-jobs.md` → Finding and repair
+  scope).
+- **The conformance check has a simplicity pass** (H17). Step 6 of the
+  conformance prompt looks for over-engineering across the range, says which
+  recorded findings still stand and skips accepted ones, and returns a
+  `SIMPLICITY:` section that never changes the verdict. At a milestone the
+  planner (or the coordinator without one) schedules a cleanup slice or
+  records each item as accepted; this never holds the milestone
+  (`retained-planning.md` → Architecture reference and conformance).
+- **No new job or model** (A12). Both checks run inside the reviews already
+  in the loop, on their H3 and chunk-review routes. Neon (Antigravity) stays
+  an outside view the human may ask for.
+- 6 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+
+Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
+check. It instructs ponytail in its planner and implementer and has no
+simplicity review; nothing to restate.
+
+Codex sibling: checked `9947be8` (Codex 1.8.5), no commits since the 1.8.0
+check. No ponytail or simplicity review rule; nothing to restate.
+
 ## 1.8.0 — 2026-12-10
 
 From review 2026-12-10 and the sibling releases of the same day (Claude

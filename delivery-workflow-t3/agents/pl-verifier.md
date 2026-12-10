@@ -37,6 +37,16 @@ either way.
   acceptance criteria.
 - When the prompt lists architecture invariants, check the diff against each. A
   breach is a blocker unless the prompt names it as an accepted exception.
+- Also read the diff for over-engineering (DESIGN.md H17). Use the
+  ponytail-review skill if it is installed where you run
+  (`ponytail:ponytail-review` in Claude, `$ponytail-review` elsewhere);
+  otherwise look for the same things yourself: reinvented standard library,
+  an unneeded dependency, a speculative abstraction, flexibility nothing uses.
+  Report each as a nonblocking finding starting `simplicity:`, with file:line,
+  what to cut and what replaces it. It blocks only when the excess breaks a
+  stated criterion, ruling, invariant or repository requirement; then it is an
+  ordinary blocker with `Reach:`. Simplicity findings alone never make a
+  verdict `BLOCKED`.
 - You may read files and run read-only checks and the project's tests. Do **not**
   edit, stage, commit, push, deploy, access secrets, or perform destructive or
   live actions. These prohibitions bind even when your tools would allow the

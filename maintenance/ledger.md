@@ -34,6 +34,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T18 | 2026-12-10 | New T3 capabilities unused: `t3_thread_send` `outputSchema` + `t3_submit_output`, `freshContext`, `t3_queue`. Trial structured verifier verdicts in a smoke run before any DESIGN change. | watch |
 | T19 | 2026-12-10 | Claude 1.8.9 / Codex 1.8.5: one role per thread. A start prompt never names two roles; a thread started by one takes the role named first, does none of the other's work and has it launched by the usual launcher (`shared-protocol.md` → Handover readiness, planner and owner `SKILL.md`, scenario). Evidence there: 47 min of a planner dispatching an implementer (CT-259). | done 2026-12-10 in 1.8.0 (H14) |
 | T20 | 2026-12-10 | Codex 1.8.5 / Claude 1.8.6: a brief or handoff that quotes a human-reserved action carries its verified standing exceptions beside it. Partly covered by receipts; add one clause to Handover readiness. No evidence here yet. | done 2026-12-10 in 1.8.0 (H15) |
+| T21 | 2026-12-10 | Human request: a simplicity checkpoint. Ponytail was only instructed (planning worker, implementer); no reviewer checked it. Phase verifier gets a nonblocking `simplicity:` lens; conformance check a `SIMPLICITY:` pass; planner decides cleanup at the milestone. Model: existing review routes (A12), Neon only as an outside view. | done 2026-12-10 in 1.9.0 (H17, A12) |
 
 ## Trend
 
@@ -55,6 +56,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-10 | `8d7dee2` (Claude 1.8.8) | Review 2026-12-10; their review 2026-12-07 (today's not yet written at 07:35Z) | Commits ledger-only (R61 adoptions). R58/R61 → T12; R59 → T17; R57 already in T12; F4 not applicable yet. |
 | 2026-12-10 | `bca271d` (Claude 1.8.9) | Update 2026-12-10 (human request); their review 2026-12-10 | One role per agent → T19; window tokens → T15; owner 200k compaction trial not applicable yet (watch); consult F3 → T12. |
 | 2026-12-10 | `bca271d` (Claude 1.8.9) | Release 1.8.0 | Restated R48 (one role), 1.8.8 count consult, R59 (no tally), R49 (window tokens); owner compaction-window trial not adopted (Claude Code setting). |
+| 2026-12-10 | `bca271d` (Claude 1.8.9) | Release 1.9.0 | No commits since; ponytail instructed in planner and implementer only, no simplicity review. Nothing restated. |
 
 ## Sync log: Codex sibling
 
@@ -69,3 +71,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-10 | `d315af5` (Codex 1.8.4) | Review 2026-12-10; notes `CURRENT_REVIEW.md`, `2026-12-07.md`, `HANDOFF.md` (header) | No new commits. Notes read for the first time (T3 done). Its findings 1 and 3 already covered here (approval receipts; T7/H8); finding 2 not checked (no handoff this window). |
 | 2026-12-10 | `9947be8` (Codex 1.8.5) | Update 2026-12-10 (human request) | Repeated review stop (count-based) → T12; one role per chat → T19; standing exceptions beside quotes → T20 (partly covered); refusal fallback scope already covered. |
 | 2026-12-10 | `9947be8` (Codex 1.8.5) | Release 1.8.0 | Restated its repeated review stop details, one retained role per chat, standing exceptions beside quoted limits. |
+| 2026-12-10 | `9947be8` (Codex 1.8.5) | Release 1.9.0 | No commits since; no ponytail or simplicity review rule. Nothing restated. |
