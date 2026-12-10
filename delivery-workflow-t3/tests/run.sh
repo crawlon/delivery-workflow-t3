@@ -209,6 +209,12 @@ Conformance-Check: ${c2#conformance-check: }
 Example only: ${ls}$bu
 \`\`\`$bu
 EOF
+printf '%s\n- note\r%s\n' "$c1" "$bu" > "$cf/cr.md"
+out=$(cfc gate --log "$cf/cr.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a lone carriage return does not start a record" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "cr.md:2: "'
+printf '%s\r\n%s\r\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" "$c2" > "$cf/crlf.md"
+out=$(cfc gate --log "$cf/crlf.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: CRLF notes read like LF notes" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C2"'
 printf '%s\n' "$c1" '```text' "$bu" '```' > "$cf/fence.md"
 out=$(cfc gate --log "$cf/fence.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a record quoted in a code fence exits 2, never clears a blocker" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "fence.md:3: .*code fence"'

@@ -100,13 +100,14 @@ def names(text, where):
 def read_records(path):
     checks, updates, accepts = [], {}, []
     try:
-        text = open(path, encoding="utf-8-sig").read()
+        text = open(path, encoding="utf-8-sig", newline="").read()  # keep line endings as written
     except OSError as e:
         raise Fail(f"cannot read {path}: {e.strerror}")
     except UnicodeDecodeError:
         raise Fail(f"cannot read {path}: not UTF-8 text")
     fence = None  # the open code fence's marker, if any
-    for i, line in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
+    for i, line in enumerate(text.split("\n"), 1):  # only a newline ends a line
+        line = line[:-1] if line.endswith("\r") else line
         where, fields = f"{path}:{i}", {}
         seen, f = LOOKS.search(line), FENCE.match(line)
         if seen and (fence or f):
