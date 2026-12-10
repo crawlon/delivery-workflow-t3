@@ -867,7 +867,8 @@ each with its own diff) may be reviewed in parallel, one reviewer each.
 the conformance check in `retained-planning.md` → Architecture reference and
 conformance also reviews the range's combined diff for defects that only show
 across phases. It runs at milestones (before acceptance or merge) and every 10
-phase commits, on a reviewer from a provider other than the range's author
+phase commits, on a reviewer from a provider other than the author of the
+range, or of the listed lanes' code when the range is empty
 (`verifier.chunk_review.<author>`): Astra / high for a range written by
 Claude, another provider or a human; Fable / high for a Codex-written range.
 There is no ordinary-strength exception for a small change; a human-approved

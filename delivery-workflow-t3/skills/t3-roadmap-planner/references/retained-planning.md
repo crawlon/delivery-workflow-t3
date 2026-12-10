@@ -263,8 +263,9 @@ don't run a check just for one ruling.
   as it does for the review checkpoint).
 
 Coalesce triggers that fall together only when one check lists every lane
-they need; when a milestone check does not list a lane another trigger needs,
-run a between-milestone check for that lane too. Record with each check's
+they need at the commit they need it (a lane and its commit, not the lane
+name alone); for any lane and commit a milestone check does not list, run a
+between-milestone check too. Record with each check's
 verdict its kind (`milestone <id>`, naming the milestone it was made for, or
 `between`), each lane it listed with the commit it
 checked, and the reference and plan revision it assessed. **What a check
@@ -286,7 +287,8 @@ stands in for it, and where its range is empty the chunk review reads the
 combined code at that commit against the current plan. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
-a provider other than the range's author, at high-impact strength,
+a provider other than the author of the range (or, when it is empty, of the
+listed lanes' code), at high-impact strength,
 whatever the size of the change; a cheaper route counts only as a
 human-approved override recorded by name. A mixed range takes the row of the
 author with the larger share of its changed lines (of the listed lanes' code

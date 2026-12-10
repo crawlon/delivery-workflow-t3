@@ -134,10 +134,10 @@ over-engineering pass across the range (DESIGN.md H17). An open item is in
 range when the prompt lists its lane and that lane's commit contains its
 commit seen (`git merge-base --is-ancestor <commit seen> <lane commit>`), even
 if that commit is older than the range; say at the lane's commit whether it
-still stands or is gone. When more than one lane is listed, write each location as
-`<lane>@<commit>:file:line`, so every new item and finding is tied to its
-lane. Every other item is `not in range`; skip accepted items; never let it change
-the verdict. Without an architecture reference, return `NO REFERENCE` and
+still stands or is gone. Every other open item is `not in range`; skip
+accepted items; never let them change the verdict. When more than one lane is
+listed, write each location as `<lane>@<commit>:file:line`, so every new item
+and finding is tied to its lane. Without an architecture reference, return `NO REFERENCE` and
 still return `FINDINGS` and `SIMPLICITY`.
 
 - `CONFORMS`: every invariant holds or is breached only by an accepted

@@ -397,8 +397,8 @@ EVIDENCE:
 Commissioned by the planner (or, without one, the coordinator) under
 [architecture reference and conformance](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
 Use a fresh reviewer thread on the profile's
-`verifier.chunk_review.<author>` route, on a provider other than the range's
-author: Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /
+`verifier.chunk_review.<author>` route, on a provider other than the author
+of the range (or, when it is empty, of the listed lanes' code): Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /
 high for a Codex-written one. There is no cheaper route for a small change; a
 human-approved override is recorded by name. A mixed range takes the row of
 the author with the larger share of its changed lines (of the listed lanes'
