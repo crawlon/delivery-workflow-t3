@@ -32,14 +32,14 @@ it.
   `claude-led`). The second opinion runs beside each phase review and
   conformance check for simplicity and drift only, returns no verdict, and
   clears or holds nothing; a breach only it reports acts once the gating
-  reviewer or the planner's spot-check confirms it. The second consultant
+  reviewer or the commissioner's spot-check confirms it. The second consultant
   gets each deep or outside-view question, the root-cause consult included,
   in parallel. A failure gets one retry, then is skipped. Each round records
   a `Second:` line for the twice-weekly review, which recommends after 20
   rounds. "No dual review" and "Gemini is not a review route" still hold for
   gating; `pl-verifier` gains a second-opinion mode; `check-profiles.py`
   requires both rows to be read-only (two `run.sh` cases).
-- 24 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+- 29 regression scenarios; a 1.9.0 migration note; README Ponytail section.
 - **Codex review (Verifier-dw3-1.9.0-1, Astra / high): 5 blockers, 1 minor,
   all fixed.** The simplicity pass also runs without an architecture
   reference; the verifier's standing conformance output has `SIMPLICITY`;
@@ -67,12 +67,24 @@ it.
   when that commit predates the range); a milestone disposes only of items it
   contains; `NO REFERENCE` is reported like `CONFORMS` and defined in the
   verifier's contract; two scenarios match the repaired fields.
+- **Third parallel re-check** (Verifier-dw3-1.9.0-6 Astra: 5 blockers, 3
+  minor; Verifier-dw3-1.9.0-7 Neon: 1 blocker, 7 minor; all confirmed and
+  fixed). A check is reused only when it listed every lane the milestone
+  includes; a second job retries only on an execution error (a denial or
+  cancellation is skipped at once) and never escalates; results are sorted by
+  job first, so a second opinion never becomes a verdict or a red; only a
+  breach goes to the gating reviewer, `at risk` is recorded; the owner, the
+  planner's outside view and the root-cause consult use the second
+  consultant; A11 covers it; the profile check rejects incomplete second
+  rows (four `run.sh` cases); evaluation lines share one prefix and live in
+  the commissioner's notes; the migration asks for Antigravity consent; the
+  second-opinion prompt carries its own output block.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no
 simplicity review; nothing to restate. Its "no dual review" and "Gemini is not
 a review route" rules are unchanged; H18 departs from them only as a
-non-gating trial, which the next sync log notes.
+non-gating trial, noted in the sync log.
 
 Codex sibling: checked `9947be8` (Codex 1.8.5), no commits since the 1.8.0
 check. No ponytail or simplicity review rule and no second-reviewer route;

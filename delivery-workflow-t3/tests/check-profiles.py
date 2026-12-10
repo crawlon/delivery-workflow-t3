@@ -87,7 +87,11 @@ for f in sorted(folder.glob('*.json')):
     # pl-verifier / pl-planner routes.
     for key, tmpl in (('verifier', 'pl-verifier'), ('consultants', 'pl-planner')):
         r = prof.get(key, {}).get('second')
-        if r is not None and (r.get('template') != tmpl or r.get('readOnly') is not True):
+        if r is None:
+            continue
+        if not isinstance(r, dict) or not all(k in r for k in ('provider', 'model', 'template', 'readOnly')):
+            print(f'{f.stem}.{key}.second: not a complete route (H18)'); bad += 1
+        elif r.get('template') != tmpl or r.get('readOnly') is not True:
             print(f'{f.stem}.{key}.second: must be a read-only {tmpl} route (H18)'); bad += 1
     # Adjudicator independence: never the raising model, and outside the provider
     # of every author whose work that model reviews (unless that review route is

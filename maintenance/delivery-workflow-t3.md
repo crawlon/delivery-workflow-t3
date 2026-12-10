@@ -57,9 +57,10 @@ only the time since then and append `## Update <HH:MM>`.
    or `null` when the brief states none) or `other`. Report `other` (human sessions about the roles: releases, smoke
    setup) on its own line, never inside delivery figures.
    **H18 trial (ledger T22):** collect every `Second:` and `Second
-   consultant:` line from phase briefs, the planner's conformance notes and
+   consultant:` line from phase briefs, the commissioner's conformance notes and
    consult records. Report rounds, items raised, confirmed, only-second,
-   failed runs and added wall time, plus consults where its answer was used.
+   failed and refused runs and added wall time (past the gating job or first
+   consultant), plus consults where its answer was used.
    Antigravity transcripts are not in the metrics scan; these lines are the
    evidence. After 20 rounds, recommend keeping or dropping the trial.
 3. **Deliveries from T3.** List role threads with `t3_thread_list`
@@ -100,7 +101,8 @@ Figures are signals, not thresholds.
 - **D. Building efficiency.** Repair and review rounds per phase (counted from
   the verdict files, with `t3_thread_list` job titles
   `Verifier-<key>-<phase>-<n>` and `Design-reviewer-<key>-<phase>-<n>` as the
-  index (both count toward the H13 consult); `<n>` counts attempts, so a retry
+  index (both count toward the H13 consult; a title ending `-second` is an H18
+  second opinion, not a round); `<n>` counts attempts, so a retry
   or fallback of the same round is still one round; the `Cost:` line carries
   no tally, DESIGN.md H16) and whether
   each added evidence; model routing against the capability assessment and the

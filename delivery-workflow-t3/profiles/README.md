@@ -125,7 +125,7 @@ reviewed in parallel. No dual review.
 **Second opinion and second consultant** (DESIGN.md H18, a trial).
 `verifier.second` runs beside each phase review and conformance check, for
 simplicity and architecture drift only; it returns no verdict, and a breach
-only it reports acts only once the gating reviewer or the planner's spot-check
+only it reports acts only once the gating reviewer or the commissioner's spot-check
 confirms it. `consultants.second` gets every deep or outside-view question in
 parallel with the first consultant; its answer is advice. Both must be
 read-only (`pl-verifier` and `pl-planner` templates; `tests/check-profiles.py`

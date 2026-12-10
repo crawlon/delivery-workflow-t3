@@ -24,8 +24,11 @@ per release, not one per lane.
   reviewed again for this.
 - **Neon second opinion and second consultant (H18 trial).** Optional rows
   `verifier.second` and `consultants.second`. Re-confirm: at the next
-  checkpoint, the planner asks the human once whether to add them to the
-  role-profile snapshot. Until a yes, the delivery runs without them.
+  checkpoint the coordinator (through the planner when one is bound) asks the
+  human once, as a plain question that needs a typed reply, whether to add
+  them to the role-profile snapshot and, if yes, for consent to send
+  repository content to Antigravity for those jobs. Record the receipt and
+  pass it to every coordinator. Until then the delivery runs without them.
 
 ## 1.8.0
 

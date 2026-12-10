@@ -133,8 +133,9 @@ WOULD CHANGE IT:
 prompt to that route in parallel, titled like the first consultant plus
 `-second`. Weigh both answers against the evidence and record your decision
 with one line: `Second consultant: used <what>` or `nothing used`, then
-`; <wall>` (or `failed`). A consult is answered when the first consultant has answered and
-the second has answered or failed after one retry.
+`; +<wall past the first consultant>` (or `failed` / `refused`). A consult is
+answered when the first consultant has answered and the second has answered,
+failed after one retry on an execution error, or been refused (no retry).
 
 Ask follow-ups on the same question in the same consultant thread
 (`t3_thread_send`) while its evidence still holds; it keeps its context, and a
@@ -277,28 +278,41 @@ or flexibility nothing uses. Drift: for each listed invariant, at risk or
 breached, with file:line; for a range, also where the change went by module
 and whether the reference still matches. Skip what is accepted. Do not review
 correctness, and return no verdict: you clear and block nothing. Use git and
-file reads only; do not edit, stage, commit, push, or run live actions. Return
-the `SECOND OPINION` block from pl-verifier's second-opinion mode, no prose
-before it.
+file reads only; do not edit, stage, commit, push, or run live actions. Name
+the invariant and cite the line for each drift item. Return no prose before:
+
+SECOND OPINION: <phase or range>
+SIMPLICITY:
+- none, or file:line — what to cut — what replaces it — rough lines saved
+DRIFT:
+- none, or <invariant id>: at risk | breached — file:line — evidence
+- range only: lines changed per module; files outside the map; reference matches | stale: what differs
 ```
 
 Handle the result like this:
 - Its `SIMPLICITY` items join the recorded findings (phase review) or the
   open list (conformance check), marked `second`; an item both reviewers
   report is recorded once.
-- A drift item the gating reviewer did not report: for a phase, send it to
+- For a phase, an invariant breach the gating reviewer did not report goes to
   the gating reviewer's thread as a clarification ("a second opinion reports
   <item>; confirm or refute with evidence"). A confirmed breach is a blocker
-  of that round, under the usual rules; a refuted one is recorded. For a
-  conformance check, the commissioner spot-checks it like the gating
-  reviewer's claims and acts only on what it confirms.
-- Wait for both before the commit or the verdict record. A failed or refused
-  second opinion gets one retry, then is recorded as `second: failed` and
-  skipped; it never holds the phase or the milestone.
-- Record one line with the round (phase brief evidence, or the planner's
-  conformance notes): `Second: <n> simplicity, <n> drift; confirmed <n>;
-  only second <n>; <wall>` (or `second: failed`). The twice-weekly review
-  tallies these lines.
+  of that round, under the usual rules; a refuted one is recorded. An `at
+  risk` item is only recorded. For a conformance check, the commissioner
+  spot-checks every drift item like the gating reviewer's claims and acts only
+  on what it confirms.
+- Its output is never a verdict: a `VERDICT` or `CONFORMANCE` line in it is
+  ignored and does not count under H13. Concrete evidence outside its scope (a
+  correctness bug, say) goes to the gating reviewer as a clarification.
+- Wait for both before the commit or the verdict record. Classify a failure
+  under [refusals and failures](execution-modes.md#refusals-and-failures): an
+  execution error gets one retry; a denial, refusal or cancellation none.
+  Then record it and go on. It never raises `HUMAN NEEDED` and never holds the
+  phase or the milestone.
+- Record one line with the round, in the phase brief's evidence or the
+  commissioner's conformance notes: `Second: <n> simplicity, <n> drift;
+  confirmed <n>; only second <n>; +<wall past the gating job>`, or
+  `Second: failed` / `Second: refused` with the same wall figure. The
+  twice-weekly review tallies these lines.
 
 ## Adjudication
 

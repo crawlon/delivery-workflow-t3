@@ -82,7 +82,7 @@ repair delta, the coverage it invalidates and the still-valid earlier evidence,
 not the whole packet again. Never cut a mandated check or the context a real
 review needs to fit a size.
 
-Every verifier prompt requests this terminal response, no prose before it:
+Every gating verifier prompt requests this terminal response, no prose before it:
 
 ```text
 VERDICT: PASS | BLOCKED | INCONCLUSIVE
@@ -92,7 +92,11 @@ EVIDENCE:
 - tests, diff paths, or inspection basis
 ```
 
-Classify terminal results:
+Classify terminal results by job first. A
+[second opinion](agent-prompts.md#second-opinion) (DESIGN.md H18, a title
+ending `-second`) is not a gating review: read its `SECOND OPINION` block as
+that section says; never make it a verdict or count it under H13. The rules
+below are for gating reviews:
 
 - Matching contract: structured and usable.
 - Non-empty review without the contract: unstructured evidence, not route
@@ -203,6 +207,9 @@ Fable 5.2 / high when they run on Codex, Opus if Fable is unavailable;
 DESIGN.md H11). Give it the candidate, both reviews' findings and what each
 repair changed. Ask for the likely cause, whether the design or approach is
 wrong, the smallest change that converges and the evidence that would show it.
+With `consultants.second` in the profile, send the same consult to it in
+parallel ([second consultant](agent-prompts.md#consultation)); the consult is
+answered under that rule.
 Record `Root-cause consult: due; reds <n>: <verdict paths>` in the phase brief,
 then the answer with its route, model and effort. A route within the
 assignment or approved plan is the orchestrator's to adopt. A change to the

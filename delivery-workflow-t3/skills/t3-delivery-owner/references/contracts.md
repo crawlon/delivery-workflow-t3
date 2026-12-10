@@ -193,7 +193,7 @@ working boundary, use WAITING_OWNER.
 
 For a hard technical or cross-plan question the owner (for delivery decisions) or
 an orchestrator (within its assignment) commissions a bounded read-only
-consultation (one consultant per question, at most one escalation): a `pl-planner` worker on the profile's `planning_worker` route (Claude Opus 5.5 / high by default), or, for
+consultation (one consultant per question, at most one escalation; with `consultants.second` in the profile, deep and outside-view questions also go to it in parallel, [second consultant](../../t3-implementation-orchestrator/references/agent-prompts.md#consultation)): a `pl-planner` worker on the profile's `planning_worker` route (Claude Opus 5.5 / high by default), or, for
 deep or long-lived questions and outside views, the profile's
 `consultants.deep` or `consultants.outside_view` route, which sits on the
 provider other than the planner and owner's (DESIGN.md H11: Codex

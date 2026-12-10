@@ -85,7 +85,8 @@ conformance checks (see
 [bounded research](../../t3-implementation-orchestrator/references/shared-protocol.md#bounded-research));
 a planner may instead use a planning-only editing subagent under the custody rule.
 Before committing to a consequential plan, the planner may ask one bounded
-read-only consultant on the approved `consultants.outside_view` row
+read-only consultant on the approved `consultants.outside_view` row (and
+`consultants.second` in parallel when the profile has it, DESIGN.md H18)
 ([choosing a consultant](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)),
 to make the strongest case against it and name the evidence that would settle
 the question; the planner weighs the answer and keeps the judgment.
@@ -262,7 +263,9 @@ don't run a check just for one ruling.
   as it does for the review checkpoint).
 
 Coalesce triggers that fall together, and skip the check when the last one
-already covers HEAD. Commission a fresh read-only `pl-verifier` on the
+already covers HEAD and listed every lane the work in question includes
+(record each check's lanes with its verdict); otherwise run it for the lanes
+it lacked. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,

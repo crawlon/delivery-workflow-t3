@@ -916,7 +916,8 @@ or requirement; the adjudicator upholds that kind only with a named breach):
   withdraws the finding, continue normally. If it maintains it, raise
   `DECISION NEEDED` for the human with both reports.
 
-**Consultation.** One consultant per question:
+**Consultation.** One consultant per question (plus the H18 second consultant
+in parallel when the profile has one, below):
 
 - The `planning_worker` route (`pl-planner`: Opus 5.5 / high, or Sol / high
   under a Codex planner) — the default for bounded technical questions.
