@@ -134,7 +134,9 @@ over-engineering pass across the range (DESIGN.md H17). An open item is in
 range when the prompt lists its lane and that lane's commit contains its
 commit seen (`git merge-base --is-ancestor <commit seen> <lane commit>`), even
 if that commit is older than the range; say at the lane's commit whether it
-still stands or is gone. Every other item is `not in range`; skip accepted items; never let it change
+still stands or is gone. When more than one lane is listed, write each location as
+`<lane>@<commit>:file:line`, so every new item and finding is tied to its
+lane. Every other item is `not in range`; skip accepted items; never let it change
 the verdict. Without an architecture reference, return `NO REFERENCE` and
 still return `FINDINGS` and `SIMPLICITY`.
 
@@ -157,13 +159,14 @@ reference still matches, reading each listed lane at its own commit). Do not rev
 reads only. Return no prose before:
 
 ```text
-SECOND OPINION: <phase or range>
+SECOND OPINION: <phase or conformance check>
 SIMPLICITY:
 - none, or file:line — what to cut — what replaces it — rough lines saved
 DRIFT:
 - none, or <invariant id>: at risk | breached — file:line — evidence
-- range only: lines changed per module; files outside the map; reference matches | stale: what differs
+- conformance only: lines changed per module; files outside the map; reference matches | stale: what differs
 ```
 
 Name the invariant for each drift item and cite the line; a drift item
-without both is not reported.
+without both is not reported. When more than one lane is listed, write each
+location as `<lane>@<commit>:file:line`.

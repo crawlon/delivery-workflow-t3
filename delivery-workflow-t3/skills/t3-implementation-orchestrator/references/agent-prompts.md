@@ -279,18 +279,20 @@ Read the candidate for two things only. Over-engineering: use the
 ponytail-review skill if it is installed where you run, otherwise look for
 reinvented standard library, an unneeded dependency, a speculative abstraction
 or flexibility nothing uses. Drift: for each listed invariant, at risk or
-breached, with file:line; for a range, also where the change went by module
-and whether the reference still matches. Skip what is accepted. Do not review
+breached, with file:line; for a conformance check, also where the change went
+by module and whether the reference still matches, reading each listed lane at
+its own commit. When more than one lane is listed, write each location as
+`<lane>@<commit>:file:line`. Skip what is accepted. Do not review
 correctness, and return no verdict: you clear and block nothing. Use git and
 file reads only; do not edit, stage, commit, push, or run live actions. Name
 the invariant and cite the line for each drift item. Return no prose before:
 
-SECOND OPINION: <phase or range>
+SECOND OPINION: <phase or conformance check>
 SIMPLICITY:
 - none, or file:line — what to cut — what replaces it — rough lines saved
 DRIFT:
 - none, or <invariant id>: at risk | breached — file:line — evidence
-- range only: lines changed per module; files outside the map; reference matches | stale: what differs
+- conformance only: lines changed per module; files outside the map; reference matches | stale: what differs
 ```
 
 Handle the result like this:
@@ -399,11 +401,12 @@ Use a fresh reviewer thread on the profile's
 author: Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /
 high for a Codex-written one. There is no cheaper route for a small change; a
 human-approved override is recorded by name. A mixed range takes the row of
-the author with the larger share of its changed lines and is
+the author with the larger share of its changed lines (of the listed lanes'
+code when the range is empty) and is
 `cross-provider`; a missing route is a stop. The check is also the chunk review: step 5 reviews the
 range's combined diff. Step 6 is the simplicity pass (DESIGN.md H17); it runs
 in the same job, never as a separate one (A12). With `verifier.second` in the
-profile, start the range form of the [second opinion](#second-opinion) at the
+profile, start the conformance form of the [second opinion](#second-opinion) at the
 same time (DESIGN.md H18).
 
 ```text
@@ -451,8 +454,10 @@ Accepted simplicity: [items accepted at earlier checks and why, or none]
    still stands or is gone; every other
    item is `not in range`. Skip what the brief lists as accepted. These
    findings never change the CONFORMANCE verdict.
-Use git and file reads only: do not run tests, builds or the app, and do not
-edit, stage, commit, push, or run live actions. Return no prose before:
+When more than one lane is listed, write each location as
+`<lane>@<commit>:file:line`. Use git and file reads only: do not run tests,
+builds or the app, and do not edit, stage, commit, push, or run live actions.
+Return no prose before:
 
 CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE
 WHERE THE CHANGE WENT:

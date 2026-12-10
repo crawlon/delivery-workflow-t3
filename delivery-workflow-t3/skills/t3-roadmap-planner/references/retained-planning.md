@@ -262,8 +262,11 @@ don't run a check just for one ruling.
   the coordinator puts `CONFORMANCE DUE` in its first line when it is reached,
   as it does for the review checkpoint).
 
-Coalesce triggers that fall together, and record with each check's verdict
-its kind (`milestone` or `between`), each lane it listed with the commit it
+Coalesce triggers that fall together only when one check lists every lane
+they need; when a milestone check does not list a lane another trigger needs,
+run a between-milestone check for that lane too. Record with each check's
+verdict its kind (`milestone <id>`, naming the milestone it was made for, or
+`between`), each lane it listed with the commit it
 checked, and the reference and plan revision it assessed. **What a check
 reads.** The reviewer judges the code at each listed commit against the
 current reference and plan; a lane's range only shows where that code
@@ -286,12 +289,13 @@ profile's `verifier.chunk_review` route, chosen under
 a provider other than the range's author, at high-impact strength,
 whatever the size of the change; a cheaper route counts only as a
 human-approved override recorded by name. A mixed range takes the row of the
-author with the larger share of its changed lines and is `cross-provider`
+author with the larger share of its changed lines (of the listed lanes' code
+when the range is empty) and is `cross-provider`
 (DESIGN.md H6); an unconfirmed range is confirmed first; a missing route is
 a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-the-reviewer)). Use the
 [conformance prompt](../../t3-implementation-orchestrator/references/agent-prompts.md#conformance-check).
 Don't do the review yourself; open only the lines it cites to spot-check. With
-`verifier.second` in the role profile, also start the range form of the
+`verifier.second` in the role profile, also start the conformance form of the
 [second opinion](../../t3-implementation-orchestrator/references/agent-prompts.md#second-opinion)
 in parallel (DESIGN.md H18): spot-check its drift items as you do the
 reviewer's and act only on what you confirm, merge its simplicity items into
