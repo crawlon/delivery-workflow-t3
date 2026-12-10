@@ -35,7 +35,7 @@ From review 2026-12-10 and the sibling releases of the same day (Claude
   sorts transcripts into `role`, `worker` and `other` (a subagent follows its
   parent session), skips Codex's own approval reviewer, survives an unreadable
   parent, and reports totals per kind; its self-test, run from
-  `tests/run.sh`, grows to 20 checks.
+  `tests/run.sh`, grows to 23 checks.
 - **Codex review (Verifier-dw3-1.8.0-1, Astra / high): 9 blockers, 3 minor,
   all fixed.** A second red raised by a `Confirms: sol` re-check or a repair
   round now waits for the consult before its repair; adoption rebuilds the
@@ -59,6 +59,13 @@ From review 2026-12-10 and the sibling releases of the same day (Claude
   tool reads job names (a conformance reviewer is a review), checks a review
   header before the pin, leaves an unstated job unknown, and its
   unreadable-parent test no longer depends on file permissions.
+- **Second Codex re-check (Verifier-dw3-1.8.0-3, Astra / high): 2 blockers,
+  3 minor, all fixed.** A planner named first with a managed orchestrator
+  second asks the owner to launch it (launching the owner when none runs);
+  only an unreachable launcher sends the gap to the human. The metrics tool
+  takes a job name only from "You are <Job>-…", so another job named in a
+  brief or a human's question decides nothing; `pl-handover-check` says to
+  keep H15 receipts; the maintenance guide lists every `job` value.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9). Restated its one role per
 agent (R48) and count-based consult (1.8.8, R58/R61), its tally removal

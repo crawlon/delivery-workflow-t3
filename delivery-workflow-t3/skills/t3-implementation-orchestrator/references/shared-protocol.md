@@ -112,11 +112,15 @@ Keep this cheap by keeping it in the documents the roles already write:
   1. Binds the role named first and does no work of the other role.
   2. Reconciles the threads already running for the delivery. A live thread
      that still holds the other role keeps it; nothing is launched for it.
-  3. Otherwise, if this thread is the other role's launcher, launches it
-     (an owner named first with a managed orchestrator second does this). If
-     it is not (an orchestrator named first, or an owner named first beside a
-     bound planner that launches a standalone orchestrator), it launches
-     nothing and tells the human.
+  3. Otherwise gets the other role launched by its launcher. If this thread is
+     that launcher, it launches it (an owner named first with a managed
+     orchestrator second). If the launcher is another role this thread
+     reaches under its existing authority, it asks that launcher: a planner
+     named first with a managed orchestrator second sends the owner the
+     request, launching the owner first when none runs. Only when the
+     launcher cannot be reached or started that way (an orchestrator named
+     first, which launches no role) does it launch nothing and tell the
+     human.
   4. Has the gap fixed by whoever owns the entry: the planner, or the
      coordinator when there is none.
 - **Exceptions travel with restrictions** (DESIGN.md H15). Wherever a brief,

@@ -37,7 +37,7 @@ for doc in "$@"; do
   [ "$n" -gt 0 ] && info "$doc has $n line(s) with local-only paths: the entry must say what each holds and how a successor gets it"
   # T3 thread ids: bare UUIDs and prefixed ids such as thread:delegated-task:... or mcp:launch:...
   n=$(grep -cE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(thread|mcp):[a-z-]+:[A-Za-z0-9_.:-]+' "$doc")
-  [ "$n" -gt 0 ] && info "$doc has $n line(s) with thread ids: durable text should name roles and files, not threads"
+  [ "$n" -gt 0 ] && info "$doc has $n line(s) with thread ids: durable text should name roles and files, not threads (keep the thread and item ids of a verified standing-exception receipt, DESIGN.md H15)"
 done
 
 [ "$standing" -eq 1 ] && ok "a 'Standing delivery practice' section exists" ||

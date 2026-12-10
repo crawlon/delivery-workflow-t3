@@ -98,8 +98,10 @@ ROLE_NAMED = re.compile(r"\bYou are (Planner|Owner|Orchestrator)-[A-Za-z0-9-]+-g
                         r"/delivery-workflow-t3:t3-|"
                         r"\$t3-(roadmap-planner|delivery-owner|implementation-orchestrator)\b")
 WORKER_AGENT = re.compile(r"agents/pl-(verifier|ui-reviewer|implementer|planner)\b")
-# Canonical job names (sessions.md -> Names), as in "You are Verifier-auth-P3-1".
-JOB_NAME = re.compile(r"\b(Implementer|Verifier|Adjudicator|Design-reviewer|Conformance-reviewer|"
+# A brief names its own job ("You are Verifier-auth-P3-1", sessions.md -> Names).
+# Another job's name in the text ("fix the findings of Verifier-auth-P3-1")
+# says nothing about this thread, so only the self-identifying form counts.
+JOB_NAME = re.compile(r"\bYou are (Implementer|Verifier|Adjudicator|Design-reviewer|Conformance-reviewer|"
                       r"UI-reviewer|Consultant|Planning-worker|Planning-editor|Researcher)-[A-Za-z0-9]")
 REVIEW_WORDS = re.compile(r"read-only (verifier|reviewer)|Act as the review sub-agent")
 ROLE_PIN = re.compile(r"Release pin: delivery-workflow-t3")
@@ -395,6 +397,10 @@ def self_test():
         write(cl, "orch/subagents/agent-5.jsonl", line("You are Conformance-reviewer-dw3r4-1, a fresh read-only reviewer. Repository: /x"), work)
         write(cl, "orch/subagents/agent-6.jsonl", line("Look at cli.py and tell me what it prints."), work)
         write(cl, "impl-header.jsonl", line("Act as the implementation sub-agent for this task.\n\nAdd --upper. See /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md"), work)
+        # Other jobs' names in a brief or a human's question decide nothing.
+        write(cl, "names-impl.jsonl", line("You are Verifier-auth-P3-2. Review the diff Implementer-auth-P3-1 left; see /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md"), work)
+        write(cl, "fix-findings.jsonl", line("Act as the implementation sub-agent for this task.\n\nFix the findings of Verifier-auth-P3-1 (see /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md)."), work)
+        write(cl, "asks-about.jsonl", line("Why did Verifier-auth-P3-1 block P3? skills/t3-implementation-orchestrator/ says what?"), work)
         # An orchestrator launch through T3's generic header is a role.
         write(cl, "orch.jsonl", line("Act as the implementation sub-agent for this task.\n\nYou are Orchestrator-E-g1. Release pin: delivery-workflow-t3 1.8.0"), work)
         write(cl, "idle.jsonl", line(cases["pin"]), line("ok", typ="assistant", t="2026-12-02T10:00:00Z", usage=u, mid="i"),
@@ -443,6 +449,12 @@ def self_test():
         expect("unreadable parent: error kept, child still listed",
                any(r.get("file") == locked and "error" in r for r in out)
                and by.get("claude/locked/subagents/agent-4.jsonl", {}).get("job") == "review")
+        expect("a verifier naming an implementer is a review",
+               by.get("claude/names-impl.jsonl", {}).get("job") == "review")
+        expect("an implementer given a verifier's findings is an implement",
+               by.get("claude/fix-findings.jsonl", {}).get("job") == "implement")
+        expect("a human asking about a verifier is other",
+               by.get("claude/asks-about.jsonl", {}).get("kind") == "other")
         expect("implementation header alone is an implement worker",
                (by.get("claude/impl-header.jsonl", {}).get("kind"), by.get("claude/impl-header.jsonl", {}).get("job")) == ("worker", "implement"))
         expect("review header with a pin is a review worker",

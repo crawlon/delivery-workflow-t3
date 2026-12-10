@@ -53,8 +53,8 @@ only the time since then and append `## Update <HH:MM>`.
    time>`; its JSON is the primary evidence for tokens, compactions and tags.
    It scans archived Codex sessions too, counts only tokens inside the window
    (`tokens`; `session_tokens` is the whole transcript) and sorts each
-   transcript into `role`, `worker` (with `job`: implement or review) or
-   `other`. Report `other` (human sessions about the roles: releases, smoke
+   transcript into `role`, `worker` (with `job`: `implement`, `review`, `plan`,
+   or `null` when the brief states none) or `other`. Report `other` (human sessions about the roles: releases, smoke
    setup) on its own line, never inside delivery figures.
 3. **Deliveries from T3.** List role threads with `t3_thread_list`
    (`allProjects: true`, `includeSubagents: true`, `titleContains` for
