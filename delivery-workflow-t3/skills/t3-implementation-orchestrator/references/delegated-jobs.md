@@ -166,30 +166,33 @@ reach, or the code contradicts the cited one, record the evidence and use the
 clarification and bounded adjudication; do not reclassify it yourself, and do not spend a repair round on it
 before the ruling.
 
-**Root-cause consult.** A full review is the first review of a phase or of a
-revision (a new phase-brief revision, `agent-prompts.md`), not a re-check
-narrowed to a repair diff. When a phase's second or
-later full review in a row is `BLOCKED` and its blockers include a kind no
-earlier full review raised (a new class of defect, not an earlier blocker left
-unfixed or re-raised elsewhere), stop repairing. Count only blockers that
-passed the reach check (confirmed, or upheld on adjudication). A new blocker
-from a `Confirms: sol` re-check first gets its high-impact re-check, as above.
-Before the next repair or revision, the orchestrator commissions one read-only
-deep consult (`consultants.deep` on a `pl-planner` route: Codex Astra / high
-when the planner and owner run on Claude, Sol if Astra is unavailable; Claude
+**Root-cause consult** (DESIGN.md H13). Keep a count of the phase's red
+reviews in a row. A red is a settled review round that ends `BLOCKED` or
+`INCONCLUSIVE` on substance: a full review, a repair re-check (`Confirms: sol`
+included) or a design review of the phase. A round counts once, however many
+retries or fallback reviewers it took. A failed, cancelled or refused job, or
+an `INCONCLUSIVE` caused by an availability or execution limit, is not a
+review result and leaves the count as it was. Only a `PASS` that clears the
+phase resets it; a re-check that passes some named fixes while a blocker stays
+open does not. After each review, write `Reds in a row: <n>` with the verdict
+path in the phase brief.
+
+At the second red in a row, stop: no repair, revision or dependent work on the
+phase until the consult's answer is recorded. Commission one read-only deep
+consult (`consultants.deep` on a `pl-planner` route: Codex Astra / high when
+the planner and owner run on Claude, Sol if Astra is unavailable; Claude
 Fable 5.2 / high when they run on Codex, Opus if Fable is unavailable;
-DESIGN.md H11). It asks why each review
-finds new kinds of defect, whether the design or approach is wrong, and the
-smallest route that converges. Record `Root-cause consult: due; kinds
-r<n>=…, r<n+1>=…` in the phase brief, then the answer with its route, model
-and effort. The review tally's `new=` neither triggers nor excludes it. A route
-within the assignment or approved plan is the orchestrator's to adopt. A change
-to the plan, scope or approach goes with the consult's answer to the planner
-(through the owner, as `WAITING_OWNER`, when managed) or to the human. One
-consult per phase: if the next full review after the adopted route is again
-`BLOCKED` with new kinds, the question goes to the human with the consult's
-answer and the review evidence. Design reviews keep their own rule
-(`shared-protocol.md` → Consequential design review).
+DESIGN.md H11). Give it the candidate, both reviews' findings and what each
+repair changed. Ask for the likely cause, whether the design or approach is
+wrong, the smallest change that converges and the evidence that would show it.
+Record `Root-cause consult: due; reds <n>: <verdict paths>` in the phase brief,
+then the answer with its route, model and effort. A route within the
+assignment or approved plan is the orchestrator's to adopt. A change to the
+plan, scope or approach goes with the consult's answer to the planner (through
+the owner, as `WAITING_OWNER`, when managed) or to the human. One consult per
+phase: after it, two more reds in a row send the question to the human with
+the consult's answer and the review evidence. The consult is advice: it resets
+no repair limit or gate, and the phase still needs its required verification.
 
 Permissions, acceptance, dependencies, evidence meaning, product behavior, and
 operational instructions are substantive even in Markdown. Missing assurance

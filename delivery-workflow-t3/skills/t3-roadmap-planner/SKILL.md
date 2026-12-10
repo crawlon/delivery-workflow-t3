@@ -54,7 +54,11 @@ to planning and direction review.
    name with `t3_thread_update` — [names](../t3-implementation-orchestrator/references/sessions.md#names)).
    Record the absolute path and release of the plugin you run; every launch
    passes that pin ([adopted release](../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
-   Never create a second planner. When the human stopped the previous
+   Never create a second planner. A start prompt that also names this thread
+   as owner or orchestrator does not change the binding: do none of that
+   role's work and launch it as its own thread
+   ([one role per thread](../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness)).
+   When the human stopped the previous
    planner and asked this thread to carry on, follow
    [re-establishment after a human stop](references/retained-planning.md#re-establishment-after-a-human-stop).
    On a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
@@ -139,7 +143,8 @@ repeated assessment.
 A notice or message that starts with `HUMAN NEEDED` lines is a question for the
 human from a thread below you. Start your reply with each new line, unchanged,
 before anything else. Never answer it yourself, by message or
-`t3_pending_request`; the human answers in the linked thread
+`t3_pending_request`; the human answers in the linked thread, because an
+answer typed here does not reach the asking thread
 ([human questions out of view](../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
 
 Before ending a turn in which you wait on the owner or an orchestrator you

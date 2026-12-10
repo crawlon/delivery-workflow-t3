@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.8.0 — 2026-12-10
+
+From review 2026-12-10 and the sibling releases of the same day (Claude
+1.8.9, Codex 1.8.5); the human's decision of 2026-12-10 (DESIGN.md H13–H16).
+
+- **The root-cause consult is due by count** (H13, ledger T12). It used to
+  need two blocked full reviews in a row with a new kind of blocker, a
+  judgement both siblings found rarely fired. Now: the phase's second red
+  review in a row (`BLOCKED` or `INCONCLUSIVE` on substance; full reviews,
+  repair re-checks and design reviews alike, one count per round). A failed
+  or refused job adds nothing; only a `PASS` that clears the phase resets
+  the count. The phase brief keeps `Reds in a row: <n>`. After the consult,
+  two more reds go to the human; the consult resets no repair limit
+  (`delegated-jobs.md` → Root-cause consult; owner `contracts.md`,
+  `shared-protocol.md` → Consultation).
+- **One role per thread** (H14, T19). A start prompt or handover entry never
+  names two roles for one thread; a thread started by one takes the role
+  named first and has the other launched by its usual launcher
+  (`shared-protocol.md` → Handover readiness; planner and owner `SKILL.md`).
+- **Exceptions travel with restrictions** (H15, T20). A brief, launch prompt,
+  handover entry or Standing delivery practice that quotes an action reserved
+  for the human carries its verified standing exceptions beside it, with
+  receipts; a successor checks the sources before asking again.
+- **Shorter `Cost:` line** (H16, T17): wall time, dominant step, and
+  `quota=` only where a reading exists. The review tally is gone; the review
+  counts rounds from job titles and verdict files.
+- **Planner wording** (T16): a `HUMAN NEEDED` question is answered in the
+  linked thread "because an answer typed here does not reach the asking
+  thread", instead of calling such an answer invalid.
+- Thirteen regression scenarios added or rewritten; a 1.8.0 migration note.
+- Maintenance (T15): `dw3-metrics.py` scans `~/.codex/archived_sessions`
+  (round 4's Codex jobs were missing), counts only tokens inside the window,
+  sorts transcripts into `role`, `worker` and `other`, skips Codex's own
+  approval reviewer, and reports totals per kind; eight new self-test checks
+  run from `tests/run.sh`.
+
+Claude sibling: checked `bca271d` (Claude 1.8.9). Restated its one role per
+agent (R48) and count-based consult (1.8.8, R58/R61), its tally removal
+(1.8.7, R59) and window tokens (R49); its owner compaction-window trial uses
+a Claude Code setting T3 does not expose, so it is not adopted.
+Codex sibling: checked `9947be8` (Codex 1.8.5). Restated its repeated review
+stop details (once per round, transport failures excluded, design reviews
+counted), one retained role per chat and standing exceptions beside quoted
+limits; its refusal-fallback scope was already covered.
+
 ## 1.7.0 — 2026-12-09
 
 From the human's decision of 2026-12-09 (DESIGN.md H12).

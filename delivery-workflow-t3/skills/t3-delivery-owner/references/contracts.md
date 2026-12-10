@@ -203,9 +203,9 @@ picks a consultant relative to its own provider. The
 implementation orchestrator's `shared-protocol.md` → Choosing a reviewer or
 consultant says which. Use it for
 consequential architecture or shared contracts, competing approaches at a new
-planning frontier, an assumption exposed by repeated repairs (always after
-two blocked full reviews in a row with new kinds of blocker: the orchestrator's
-root-cause consult in `delegated-jobs.md`), or conflicting
+planning frontier, an assumption exposed by repeated repairs (always at a
+phase's second red review in a row: the orchestrator's root-cause consult in
+`delegated-jobs.md`), or conflicting
 cross-plan evidence. Do not ask both the planner and a consultant the same
 question; reuse recorded answers. Consultants advise; they never dispatch, write
 or grant permissions.

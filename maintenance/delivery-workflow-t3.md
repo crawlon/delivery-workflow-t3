@@ -51,6 +51,11 @@ only the time since then and append `## Update <HH:MM>`.
    contradiction with DESIGN.md. Report; never revert or edit.
 2. **Metrics.** Read the ledger. Run `dw3-metrics.py --since <last review
    time>`; its JSON is the primary evidence for tokens, compactions and tags.
+   It scans archived Codex sessions too, counts only tokens inside the window
+   (`tokens`; `session_tokens` is the whole transcript) and sorts each
+   transcript into `role`, `worker` (with `job`: implement or review) or
+   `other`. Report `other` (human sessions about the roles: releases, smoke
+   setup) on its own line, never inside delivery figures.
 3. **Deliveries from T3.** List role threads with `t3_thread_list`
    (`allProjects: true`, `includeSubagents: true`, `titleContains` for
    `Planner-`, `Owner-`, `Orchestrator-`; also `statuses: ["failed"]`).
@@ -86,7 +91,9 @@ Figures are signals, not thresholds.
 - **C. Token efficiency.** Tokens per phase and landed commit by role and
   provider; coordinator overhead ratio (flag above about 1.5); cache-read
   share; startup tokens; skill text loaded but never needed.
-- **D. Building efficiency.** Repair and review rounds per phase and whether
+- **D. Building efficiency.** Repair and review rounds per phase (counted from
+  `t3_thread_list` job titles `<phase> verify-<n>` and the verdict files; the
+  `Cost:` line carries no tally, DESIGN.md H16) and whether
   each added evidence; model routing against the capability assessment and the
   H5 profile; verifier outcomes by route (real blockers vs false alarms);
   adjudications and their results.

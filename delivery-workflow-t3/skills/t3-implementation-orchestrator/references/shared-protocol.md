@@ -82,7 +82,8 @@ Keep this cheap by keeping it in the documents the roles already write:
   opens with a short **Standing delivery practice** section: where things are
   (in git versus local only), roles and who decides what, scope limits, the
   slice cycle, test and evidence rules, adopted
-  [efficiency changes](#efficiency-review), approvals reserved for the human,
+  [efficiency changes](#efficiency-review), approvals reserved for the human
+  with their standing exceptions,
   and shared-checkout rules. Each rule cites the ruling it summarizes, and the
   ruling wins on conflict. The planner owns the section; without a planner, the
   coordinator does.
@@ -100,6 +101,27 @@ Keep this cheap by keeping it in the documents the roles already write:
   [retained planning](../../t3-roadmap-planner/references/retained-planning.md)). Commits are pushed only under existing push authority; otherwise
   unpushed commits are a recorded gap, reported to the human once, never pushed
   on your own authority.
+- **One role per thread** (DESIGN.md H14). The entry point, and any start
+  prompt that resumes a delivery from it, starts the planner (without one, the
+  coordinator), which starts the rest through
+  [workflow startup](../../t3-roadmap-planner/references/workflow-startup.md).
+  It never names two roles for one thread ("Planner-g2, also acting as
+  Orchestrator-g5"); whoever owns the entry corrects such a line as a gap.
+  A thread started by one takes the role named first and does none of the
+  other's work. Named first as planner (or, without one, as owner), it
+  reconciles running threads and has the other role launched by its usual
+  launcher ([launch a role session](sessions.md#launch-a-role-session)): the
+  planner launches a standalone orchestrator or the owner; a managed
+  orchestrator is launched by its owner. Named first as orchestrator (or as
+  owner beside a planner), it keeps that role, launches no planner or owner,
+  and reports the gap to the human.
+- **Exceptions travel with restrictions** (DESIGN.md H15). Wherever a brief,
+  launch prompt, handover entry or the Standing delivery practice quotes or
+  summarizes an action reserved for the human, put the verified standing
+  exceptions to it beside the restriction, each with its receipt
+  ([approvals](execution-modes.md#human-approvals-across-threads), step 4). A
+  successor that finds a restriction without them reads the original sources
+  before asking the human again; a newer restriction or a withdrawal still wins.
 
 **Check at existing boundaries, not every step:** at each outcome checkpoint or
 direction review, before every handoff, and at plan completion or a halt. Run
@@ -122,12 +144,10 @@ process: how each slice is built, tested, reviewed, coordinated and handed over.
 
 - **Measure as you go.** Each phase report carries one `Cost:` line: the
   phase's wall-clock time, its dominant step and count (for example "installed
-  run ×3, about 45 min each, two red late"), any step repeated without new
-  learning, and the review tally `review: rounds=<n> blockers=<raised>/<upheld>/<rejected> new=<n>`
-  (three numbers summed over all rounds, never one number per round; raised includes `new`; upheld: repaired; rejected: adjudicated false or
-  unreachable; still open: neither; new: blockers first raised after round 1
-  outside the repair). Use timestamps and run
-  records, not impressions.
+  run ×3, about 45 min each, two red late") and any step repeated without new
+  learning (DESIGN.md H16). No review tally: review rounds are counted from
+  the job titles and verdict files. Use timestamps and run records, not
+  impressions.
 - **When.** At every direction review and outcome checkpoint, by whoever runs
   it (planner, owner, or a standalone orchestrator at its checkpoint). Sooner,
   as an early trigger, when one expensive step (an installed run, an Astra
@@ -886,8 +906,8 @@ that it is unreachable and breaks no stated contract):
   under a Codex planner) — the default for bounded technical questions.
 - `consultants.deep` — architecture or shared-contract choices with
   long-lived consequences, root causes still unclear after a repair failed
-  (always after two blocked full reviews in a row with new kinds of blocker:
-  the root-cause consult in `delegated-jobs.md`), a whole-plan or cross-plan
+  (always at a phase's second red review in a row: the root-cause consult in
+  `delegated-jobs.md`), a whole-plan or cross-plan
   consistency review.
 - `consultants.outside_view` — an outside view on a direction the roles
   already lean toward, or a question best answered by running code.

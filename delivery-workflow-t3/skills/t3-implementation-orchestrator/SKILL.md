@@ -151,8 +151,8 @@ branch, and keep asking whether the same verified result could come cheaper.
 At each outcome checkpoint, before a handoff and at completion, run the
 [handover check](references/shared-protocol.md#handover-readiness). Keep the
 `Cost:` line in every phase report, for example
-`Cost: 2h10 wall; dominant Astra review ×3; review: rounds=2 blockers=7/6/1 new=1; quota=+2%`
-(`blockers=` is raised/upheld/rejected summed over all rounds;
+`Cost: 2h10 wall; dominant Astra review ×3; quota=+2%`
+(`quota=` only for a provider with a reading;
 [fields](references/shared-protocol.md#efficiency-review)). Standalone, run the
 [efficiency review](references/shared-protocol.md#efficiency-review) at each
 outcome checkpoint; owner-managed, the owner runs it across lanes. Either way,

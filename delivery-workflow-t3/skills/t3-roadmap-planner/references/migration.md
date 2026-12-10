@@ -13,6 +13,19 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.8.0
+
+- **Root-cause consult by count.** From the next review result on, keep
+  `Reds in a row: <n>` in each open phase's brief, counting the reds already
+  in its verdict files since its last clearing `PASS`. A phase already at two
+  or more with no consult recorded gets its consult before its next repair.
+- **One role per thread.** At your next handover check, look for an entry or
+  start prompt that names two roles for one thread and correct it.
+- **Exceptions beside restrictions.** At the same check, put each standing
+  exception beside the reserved action it relaxes, with its receipt.
+- `Cost:` lines drop the `review:` tally from the next phase on.
+- Re-confirm: nothing.
+
 ## 1.7.0
 
 - **The recommendation follows the planner's provider.** A planner on Codex

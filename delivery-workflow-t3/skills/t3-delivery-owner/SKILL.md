@@ -42,7 +42,9 @@ Record whether a planner is bound; without one, plan progressively
    `select:mcp__t3-code__<name>`; Codex: its own deferred-tool mechanism, names
    `mcp__t3_code__<name>`). First verify, read-only: your thread id from
    `orchestrator_capabilities` (`parentThreadId`), the workspace, your role,
-   the release pin your launcher passed
+   the release pin your launcher passed (one role per thread: a prompt that
+   also names you as orchestrator or planner does not change your role;
+   [handover readiness](../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness))
    ([adopted release](../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)),
    and your model with `t3_thread_configure` (model and every option it
    returns) against your route; also that your `interactionMode` is not
