@@ -23,10 +23,23 @@ it.
   planner (or the coordinator without one) schedules a cleanup slice or
   records each item as accepted; this never holds the milestone
   (`retained-planning.md` → Architecture reference and conformance).
-- **No new job or model** (A12). Both checks run inside the reviews already
-  in the loop, on their H3 and chunk-review routes. Neon (Antigravity) stays
-  an outside view the human may ask for.
-- 18 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+- **No new gating job or model** (A12). Both checks run inside the reviews
+  already in the loop, on their H3 and chunk-review routes.
+- **Neon second opinion and second consultant, a trial** (H18, the human's
+  decision after the parallel re-checks below). Optional profile rows
+  `verifier.second` and `consultants.second` (recommended: Antigravity
+  `gemini-4-neon` / `thought_level` high in `default`, `codex-planner` and
+  `claude-led`). The second opinion runs beside each phase review and
+  conformance check for simplicity and drift only, returns no verdict, and
+  clears or holds nothing; a breach only it reports acts once the gating
+  reviewer or the planner's spot-check confirms it. The second consultant
+  gets each deep or outside-view question, the root-cause consult included,
+  in parallel. A failure gets one retry, then is skipped. Each round records
+  a `Second:` line for the twice-weekly review, which recommends after 20
+  rounds. "No dual review" and "Gemini is not a review route" still hold for
+  gating; `pl-verifier` gains a second-opinion mode; `check-profiles.py`
+  requires both rows to be read-only (two `run.sh` cases).
+- 24 regression scenarios; a 1.9.0 migration note; README Ponytail section.
 - **Codex review (Verifier-dw3-1.9.0-1, Astra / high): 5 blockers, 1 minor,
   all fixed.** The simplicity pass also runs without an architecture
   reference; the verifier's standing conformance output has `SIMPLICITY`;
@@ -57,10 +70,13 @@ it.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no
-simplicity review; nothing to restate.
+simplicity review; nothing to restate. Its "no dual review" and "Gemini is not
+a review route" rules are unchanged; H18 departs from them only as a
+non-gating trial, which the next sync log notes.
 
 Codex sibling: checked `9947be8` (Codex 1.8.5), no commits since the 1.8.0
-check. No ponytail or simplicity review rule; nothing to restate.
+check. No ponytail or simplicity review rule and no second-reviewer route;
+nothing to restate.
 
 ## 1.8.0 — 2026-12-10
 

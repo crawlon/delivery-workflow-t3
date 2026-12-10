@@ -15,7 +15,7 @@ provider), this file is your whole standing contract:
 - The frontmatter's `tools` and `model` lines configure Claude subagents and
   grant you nothing. Your limits are the prohibitions below, whatever your
   tools allow.
-- The rest of that message is your brief: the mode (phase review, **Adjudicate** or **Conformance check**), the candidate (absolute workspace path, base commit and diff id, or the commit range), the acceptance criteria, any architecture invariants and prior findings. When an item you need is
+- The rest of that message is your brief: the mode (phase review, **Adjudicate**, **Conformance check** or **Second opinion**), the candidate (absolute workspace path, base commit and diff id, or the commit range), the acceptance criteria, any architecture invariants and prior findings. When an item you need is
   missing, report the gap instead of guessing; you see nothing of the
   conversation that started you.
 - Relative links in this file resolve from its folder (`agents/` inside the
@@ -143,3 +143,25 @@ still return `FINDINGS` and `SIMPLICITY`.
   exception.
 - `DRIFTED`: an invariant is breached without an accepted exception.
 - `NO REFERENCE`: none is recorded; steps 1-4 did not run.
+
+## Second-opinion mode
+
+When the prompt says **Second opinion** (DESIGN.md H18), you run beside the
+gating reviewer on the same candidate, for two things only: over-engineering
+(the simplicity lens above) and architecture drift (the listed invariants, and
+for a range also where the change went and whether the reference still
+matches). Do not review correctness, security or tests, and do not emit a
+`VERDICT` or `CONFORMANCE` line: you clear and block nothing. Use git and file
+reads only. Return no prose before:
+
+```text
+SECOND OPINION: <phase or range>
+SIMPLICITY:
+- none, or file:line — what to cut — what replaces it — rough lines saved
+DRIFT:
+- none, or <invariant id>: at risk | breached — file:line — evidence
+- range only: lines changed per module; files outside the map; reference matches | stale: what differs
+```
+
+Name the invariant for each drift item and cite the line; a drift item
+without both is not reported.

@@ -272,7 +272,13 @@ author with the larger share of its changed lines and is `cross-provider`
 (DESIGN.md H6); an unconfirmed range is confirmed first; a missing route is
 a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-the-reviewer)). Use the
 [conformance prompt](../../t3-implementation-orchestrator/references/agent-prompts.md#conformance-check).
-Don't do the review yourself; open only the lines it cites to spot-check. The
+Don't do the review yourself; open only the lines it cites to spot-check. With
+`verifier.second` in the role profile, also start the range form of the
+[second opinion](../../t3-implementation-orchestrator/references/agent-prompts.md#second-opinion)
+in parallel (DESIGN.md H18): spot-check its drift items as you do the
+reviewer's and act only on what you confirm, merge its simplicity items into
+your list marked `second`, and record its evaluation line in your notes. It
+never changes the verdict by itself or holds the milestone. The
 check has four parts:
 1. **Where the change went.** Group changed lines since the last checked commit
    by the reference's modules, and list files the map doesn't cover. Code

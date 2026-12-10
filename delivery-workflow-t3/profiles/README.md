@@ -59,13 +59,15 @@ passes its path, and the launch agreement reuses it without asking again
   "planning_worker": ROUTE,                                  // pl-planner
   "implementer":  { "strong": ROUTE, "routine": ROUTE, "basic": ROUTE, "fallback": ROUTE },
   "ui_reviewer":  ROUTE,
-  "consultants":  { "deep": ROUTE, "outside_view": ROUTE },  // optional
+  "consultants":  { "deep": ROUTE, "outside_view": ROUTE,    // optional
+                    "second": ROUTE },                       // optional, H18 trial: parallel consultant
   "verifier": {
     "by_author":       { "<author>": { "ordinary": ROUTE, "high_impact": ROUTE } },
     "provider_domain": { "<provider>": ROUTE },              // work about that provider's own tooling
     "confirm":         ROUTE,                                // optional: human-approved `Confirms: sol`
     "adjudicator":     { "<model id of the disputed reviewer>": ROUTE },
-    "chunk_review":    { "<author>": ROUTE }                 // conformance check + cross-phase review
+    "chunk_review":    { "<author>": ROUTE },                // conformance check + cross-phase review
+    "second":          ROUTE                                 // optional, H18 trial: simplicity and drift second opinion
   },
   "rollover": "automatic" | "manual",
   "notes": "..."
@@ -117,8 +119,19 @@ selection):
    its own ordinary reviewer, `verifier.by_author.openai.ordinary` (Opus), so
    the confirmation never shares the author's provider.
 
-One candidate has one reviewer at a time; separate candidates may be reviewed
-in parallel. No dual review.
+One candidate has one gating reviewer at a time; separate candidates may be
+reviewed in parallel. No dual review.
+
+**Second opinion and second consultant** (DESIGN.md H18, a trial).
+`verifier.second` runs beside each phase review and conformance check, for
+simplicity and architecture drift only; it returns no verdict, and a breach
+only it reports acts only once the gating reviewer or the planner's spot-check
+confirms it. `consultants.second` gets every deep or outside-view question in
+parallel with the first consultant; its answer is advice. Both must be
+read-only (`pl-verifier` and `pl-planner` templates; `tests/check-profiles.py`
+checks that). `default`, `codex-planner` and `claude-led` recommend Antigravity
+`gemini-4-neon` / `thought_level` high for both; the human keeps or removes
+them in the H5 question, and a profile without them runs as before.
 
 ## Recommended role models
 

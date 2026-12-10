@@ -127,6 +127,15 @@ WOULD CHANGE IT:
 - the evidence that would change this recommendation
 ```
 
+**Second consultant** (DESIGN.md H18). When the role profile has
+`consultants.second` and the question goes to `consultants.deep` or
+`consultants.outside_view` (the root-cause consult included), send the same
+prompt to that route in parallel, titled like the first consultant plus
+`-second`. Weigh both answers against the evidence and record your decision
+with one line: `Second consultant: used <what>` or `nothing used`, then
+`; <wall>` (or `failed`). A consult is answered when the first consultant has answered and
+the second has answered or failed after one retry.
+
 Ask follow-ups on the same question in the same consultant thread
 (`t3_thread_send`) while its evidence still holds; it keeps its context, and a
 fresh consultant would rebuild it. Start a new consultant only for a different
@@ -247,6 +256,50 @@ EVIDENCE:
 - tests, diff paths, or inspection basis
 ```
 
+## Second opinion
+
+Only when the role profile has `verifier.second` (DESIGN.md H18). Start it on
+that route, with the same title as the gating review plus `-second`
+(`Verifier-<plan-key>-<phase>-<n>-second`), at the same time as the phase
+review or conformance check it accompanies; it reads the same candidate.
+
+```text
+Second opinion on [Phase N: title | range <last checked>..<HEAD>, lanes in range] as a read-only reviewer. You did not write it.
+
+Repository path and candidate: [path; base commit and diff scope, or range]
+Architecture reference and invariants: [path + ids and text, or none recorded]
+Accepted exceptions and accepted simplicity: [items, or none]
+
+Read the candidate for two things only. Over-engineering: use the
+ponytail-review skill if it is installed where you run, otherwise look for
+reinvented standard library, an unneeded dependency, a speculative abstraction
+or flexibility nothing uses. Drift: for each listed invariant, at risk or
+breached, with file:line; for a range, also where the change went by module
+and whether the reference still matches. Skip what is accepted. Do not review
+correctness, and return no verdict: you clear and block nothing. Use git and
+file reads only; do not edit, stage, commit, push, or run live actions. Return
+the `SECOND OPINION` block from pl-verifier's second-opinion mode, no prose
+before it.
+```
+
+Handle the result like this:
+- Its `SIMPLICITY` items join the recorded findings (phase review) or the
+  open list (conformance check), marked `second`; an item both reviewers
+  report is recorded once.
+- A drift item the gating reviewer did not report: for a phase, send it to
+  the gating reviewer's thread as a clarification ("a second opinion reports
+  <item>; confirm or refute with evidence"). A confirmed breach is a blocker
+  of that round, under the usual rules; a refuted one is recorded. For a
+  conformance check, the commissioner spot-checks it like the gating
+  reviewer's claims and acts only on what it confirms.
+- Wait for both before the commit or the verdict record. A failed or refused
+  second opinion gets one retry, then is recorded as `second: failed` and
+  skipped; it never holds the phase or the milestone.
+- Record one line with the round (phase brief evidence, or the planner's
+  conformance notes): `Second: <n> simplicity, <n> drift; confirmed <n>;
+  only second <n>; <wall>` (or `second: failed`). The twice-weekly review
+  tallies these lines.
+
 ## Adjudication
 
 For one disputed blocking finding that the raising verifier's clarification
@@ -331,7 +384,9 @@ human-approved override is recorded by name. A mixed range takes the row of
 the author with the larger share of its changed lines and is
 `cross-provider`; a missing route is a stop. The check is also the chunk review: step 5 reviews the
 range's combined diff. Step 6 is the simplicity pass (DESIGN.md H17); it runs
-in the same job, never as a separate one (A12).
+in the same job, never as a separate one (A12). With `verifier.second` in the
+profile, start the range form of the [second opinion](#second-opinion) at the
+same time (DESIGN.md H18).
 
 ```text
 Conformance check: does the code still follow the architecture reference?

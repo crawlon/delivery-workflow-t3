@@ -229,9 +229,13 @@ require preservation and the appropriate stop/decision.
 
 ## Verification chain
 
-One candidate has one reviewer at a time; there is no dual review. Separate
+One candidate has one gating reviewer at a time; there is no dual review. Separate
 candidates (different phases or lanes, each with its own diff) may be reviewed
-in parallel.
+in parallel. With `verifier.second` in the profile, a
+[second opinion](agent-prompts.md#second-opinion) on simplicity and drift
+runs beside each review round (DESIGN.md H18); it clears and holds nothing, and
+a breach only it reports acts once the gating reviewer confirms it. A round
+the gating reviewer passes and that confirmation turns `BLOCKED` is one red.
 
 1. **Record the material author** of the candidate in the phase brief: the
    provider that wrote the code — `anthropic`, `openai`, `other`, `human`,

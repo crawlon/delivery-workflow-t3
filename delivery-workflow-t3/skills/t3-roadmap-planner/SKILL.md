@@ -96,7 +96,10 @@ to planning and direction review.
    verifier-selection table, and Codex tier is `default` (Standard). On any
    other provider, recommend no profile and ask for each row. When the human
    puts the owner on another provider than yours, recommend no consultant:
-   ask the human for both consultant rows (DESIGN.md A11). Implementers follow the orchestrator's
+   ask the human for both consultant rows (DESIGN.md A11). Offer the H18
+   trial rows (`verifier.second`, `consultants.second`: Neon beside the
+   simplicity and drift checks and beside the consultant) as part of the
+   recommendation; the human keeps or drops them. Implementers follow the orchestrator's
    provider (DESIGN.md H10): offer the tiers on the provider the human picks
    for the orchestrator (Codex: Sol / high strong, Luna / max routine and basic, Astra fallback;
    Claude: Opus / Sonnet / Haiku, Opus fallback, as in `claude-led`), and
@@ -113,7 +116,8 @@ to planning and direction review.
    [profile shape](../../profiles/README.md#profile-shape) (`roles`,
    `planning_worker`, `implementer`, `ui_reviewer`, `consultants`,
    `verifier.by_author`, `verifier.provider_domain`, `verifier.confirm`,
-   `verifier.adjudicator`, `verifier.chunk_review`, `rollover`), a row the
+   `verifier.adjudicator`, `verifier.chunk_review`, `rollover`, and the
+   optional `verifier.second` and `consultants.second`), a row the
    human removed left absent — with the date and the H5 source receipt
    (thread id, item id), to a snapshot file in your planning state (for
    example `<planning-dir>/role-profile.json`), and commit it with your

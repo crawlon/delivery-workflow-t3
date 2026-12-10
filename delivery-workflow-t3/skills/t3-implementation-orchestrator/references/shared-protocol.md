@@ -780,7 +780,11 @@ the 18 real blockers as blockers, rated 8 more nonblocking, and passed 3 of the
 7 slices that had a real blocker. A false PASS is the worst failure for a gate,
 so never use it as a verifier, a fallback tier or an adjudicator. A human may
 still ask for it as an extra outside view, whose findings are advice for the
-coordinator to check.
+coordinator to check. The human may also put it in the role profile as the
+H18 trial routes `verifier.second` and `consultants.second`: a second opinion
+on simplicity and drift beside the gating reviewer, and a second consultant
+beside the first, neither of which clears or holds anything
+([second opinion](agent-prompts.md#second-opinion)).
 
 **Verification.** One reviewer per candidate, chosen in two steps
 ([verification chain](delegated-jobs.md#verification-chain)):
@@ -851,8 +855,9 @@ the human; without `verifier.provider_domain.<provider>` provider-domain work
 gets the normal choice; without `consultants`, consultation is the
 `planning_worker` route only.
 
-**No dual review.** Never run a second reviewer alongside the first on the same
-candidate. Over 66 measured dual rounds the second reviewer added one serious
+**No dual review.** Never run a second gating reviewer alongside the first on the same
+candidate (the H18 second opinion reviews only simplicity and drift and gates
+nothing; it is not one). Over 66 measured dual rounds the second reviewer added one serious
 catch for about $400; on code and UI phases it added almost nothing. A profile
 or brief that still names `verifier.dual_review` gets one review; tell the
 human the key is no longer used. Separate candidates (other phases or lanes,
@@ -937,7 +942,10 @@ unresolved (`planning_worker` → `consultants.deep`: Opus → Astra in
 `default`, Sol → Fable in `codex-planner`), or when its answer is decisive for a consequential
 choice and contested by evidence; record both. A follow-up question goes to
 the same consultant thread with `t3_thread_send` rather than a new consultant.
-Never ask Fable and Astra the same question by default. A retained planner
+Never ask Fable and Astra the same question by default. With
+`consultants.second` in the profile (DESIGN.md H18), deep and outside-view
+questions also go to that route in parallel
+([second consultant](agent-prompts.md#consultation)). A retained planner
 keeps ownership of planning questions, and recorded answers are reused
 (`contracts.md`, `retained-planning.md`).
 

@@ -22,7 +22,10 @@ per release, not one per lane.
   accepted items) in its notes and sends its path to the coordinator, which
   records it in its brief. Phases already green are not
   reviewed again for this.
-- Re-confirm: nothing. No route or model changes.
+- **Neon second opinion and second consultant (H18 trial).** Optional rows
+  `verifier.second` and `consultants.second`. Re-confirm: at the next
+  checkpoint, the planner asks the human once whether to add them to the
+  role-profile snapshot. Until a yes, the delivery runs without them.
 
 ## 1.8.0
 

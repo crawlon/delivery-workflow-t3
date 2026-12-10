@@ -103,6 +103,16 @@
       "template": "pl-planner",
       "readOnly": true,
       "note": "outside view from the provider other than the Claude planner and owner (DESIGN.md H11)"
+    },
+    "second": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon",
+      "options": {
+        "thought_level": "high"
+      },
+      "template": "pl-planner",
+      "readOnly": true,
+      "note": "DESIGN.md H18 trial: second consultant, parallel to consultants.deep and outside_view; advice only"
     }
   },
   "verifier": {
@@ -289,6 +299,16 @@
         "readOnly": true,
         "note": "conformance check plus cross-phase review at milestones or every 10 phase commits"
       }
+    },
+    "second": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon",
+      "options": {
+        "thought_level": "high"
+      },
+      "template": "pl-verifier",
+      "readOnly": true,
+      "note": "DESIGN.md H18 trial: second opinion on simplicity and drift, parallel to the gating reviewer; never gates"
     }
   },
   "rollover": "automatic",

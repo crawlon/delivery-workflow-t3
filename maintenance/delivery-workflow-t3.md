@@ -56,6 +56,12 @@ only the time since then and append `## Update <HH:MM>`.
    transcript into `role`, `worker` (with `job`: `implement`, `review`, `plan`,
    or `null` when the brief states none) or `other`. Report `other` (human sessions about the roles: releases, smoke
    setup) on its own line, never inside delivery figures.
+   **H18 trial (ledger T22):** collect every `Second:` and `Second
+   consultant:` line from phase briefs, the planner's conformance notes and
+   consult records. Report rounds, items raised, confirmed, only-second,
+   failed runs and added wall time, plus consults where its answer was used.
+   Antigravity transcripts are not in the metrics scan; these lines are the
+   evidence. After 20 rounds, recommend keeping or dropping the trial.
 3. **Deliveries from T3.** List role threads with `t3_thread_list`
    (`allProjects: true`, `includeSubagents: true`, `titleContains` for
    `Planner-`, `Owner-`, `Orchestrator-`; also `statuses: ["failed"]`).

@@ -83,6 +83,12 @@ for f in sorted(folder.glob('*.json')):
                 elif (r.get('provider'), r.get('model'), r.get('options', {}).get(EFFORT_KEY.get(r.get('provider')), '')) \
                         not in CONSULTANT:
                     print(f'{f.stem}.consultants.{kind}: {r.get("model")} is not the H11 consultant'); bad += 1
+    # H18: the optional second opinion and second consultant are read-only
+    # pl-verifier / pl-planner routes.
+    for key, tmpl in (('verifier', 'pl-verifier'), ('consultants', 'pl-planner')):
+        r = prof.get(key, {}).get('second')
+        if r is not None and (r.get('template') != tmpl or r.get('readOnly') is not True):
+            print(f'{f.stem}.{key}.second: must be a read-only {tmpl} route (H18)'); bad += 1
     # Adjudicator independence: never the raising model, and outside the provider
     # of every author whose work that model reviews (unless that review route is
     # itself same-provider, i.e. already degraded, as in claude-only).

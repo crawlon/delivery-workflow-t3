@@ -57,7 +57,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-10 | `8d7dee2` (Claude 1.8.8) | Review 2026-12-10; their review 2026-12-07 (today's not yet written at 07:35Z) | Commits ledger-only (R61 adoptions). R58/R61 → T12; R59 → T17; R57 already in T12; F4 not applicable yet. |
 | 2026-12-10 | `bca271d` (Claude 1.8.9) | Update 2026-12-10 (human request); their review 2026-12-10 | One role per agent → T19; window tokens → T15; owner 200k compaction trial not applicable yet (watch); consult F3 → T12. |
 | 2026-12-10 | `bca271d` (Claude 1.8.9) | Release 1.8.0 | Restated R48 (one role), 1.8.8 count consult, R59 (no tally), R49 (window tokens); owner compaction-window trial not adopted (Claude Code setting). |
-| 2026-12-10 | `bca271d` (Claude 1.8.9) | Release 1.9.0 | No commits since; ponytail instructed in planner and implementer only, no simplicity review. Nothing restated. |
+| 2026-12-10 | `bca271d` (Claude 1.8.9) | Release 1.9.0 | No commits since; ponytail instructed in planner and implementer only, no simplicity review. Nothing restated. Its no-dual-review and Gemini rules unchanged; H18 is this edition's own non-gating trial. |
 
 ## Sync log: Codex sibling
 

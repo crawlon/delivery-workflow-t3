@@ -50,6 +50,8 @@ check "a missing implementer fallback is reported" 'bad_profile "del p[\"impleme
 check "an owner off the planner's provider is reported" 'bad_profile "p[\"roles\"][\"owner\"]=dict(p[\"roles\"][\"orchestrator\"], template=\"t3-delivery-owner\")" "roles.owner: provider codex is not the planner"'
 check "an empty planning_worker is reported" 'bad_profile "p[\"planning_worker\"]={}" "planning_worker: not a complete route"'
 check "a missing openai reviewer group is reported" 'bad_profile "del p[\"verifier\"][\"by_author\"][\"openai\"]" "by_author.openai.ordinary: missing"'
+check "a second opinion on a writable or non-verifier route is reported (H18)" 'bad_profile "p[\"verifier\"][\"second\"][\"template\"]=\"pl-implementer\"; p[\"verifier\"][\"second\"][\"readOnly\"]=False" "verifier.second: must be a read-only pl-verifier route"'
+check "a second consultant on a non-planner route is reported (H18)" 'bad_profile "p[\"consultants\"][\"second\"][\"template\"]=\"pl-verifier\"" "consultants.second: must be a read-only pl-planner route"'
 check "a Codex consultant with the Claude effort key is reported" 'bad_profile "o=p[\"consultants\"][\"deep\"][\"options\"]; o[\"effort\"]=o.pop(\"reasoningEffort\")" "consultants.deep: gpt-6.2-astra is not the H11 consultant"'
 check "a reviewer route without a provider is reported" 'bad_profile "del p[\"verifier\"][\"by_author\"][\"other\"][\"ordinary\"][\"provider\"]" "by_author.other.ordinary: not a complete route"'
 cp "$pm/default.json" "$pm/my-override.json"; rm "$pm/default.json"
