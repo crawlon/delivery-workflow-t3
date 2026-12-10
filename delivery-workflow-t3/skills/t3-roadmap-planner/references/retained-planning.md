@@ -192,7 +192,7 @@ Return a compact advisory result:
 Goal/plan/checkpoints reviewed; evidence limits:
 Last meaningful capability milestone -> current capability, learning and blocker:
 Cumulative prerequisites: needed now vs before broader adoption; approach assessment:
-Conformance: last verdict, its commit and date; invariants at risk:
+Conformance: last verdict, its commit, lanes and date; invariants at risk:
 Efficiency: dominant cost and repeats; proposals (change, what stays, saving, risk):
 Handover: ready | gaps <list> @<sha>:
 Judgment: continue | change approach | pause affected work | need decisive evidence
@@ -262,12 +262,14 @@ don't run a check just for one ruling.
   the coordinator puts `CONFORMANCE DUE` in its first line when it is reached,
   as it does for the review checkpoint).
 
-Coalesce triggers that fall together. Skip the check only when the last one
-checked this same HEAD and listed every lane the work in question includes;
-record each check's lanes with its verdict. Otherwise run it for all those
-lanes, each from the last commit a check listing that lane covered (or the
-lane's start) to HEAD, integration changes included: a lane added at an
-already checked HEAD still gets its whole unreviewed range. Commission a fresh read-only `pl-verifier` on the
+Coalesce triggers that fall together, and record each check's lanes with its
+verdict. **Ranges.** A check between milestones covers each lane from the
+last check that listed it (or the lane's start) to HEAD; skip it when the last
+check already covers HEAD and those lanes. A **milestone check** reviews the
+whole milestone as one range: every lane it includes together, from the
+previous accepted milestone's commit (or the plan's base) to HEAD, integration
+changes included. Only an earlier milestone check of the same HEAD and lanes
+can stand in for it; a check between milestones never does. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,
@@ -339,8 +341,8 @@ seen) is reported `not in range` and stays open. Give the reviewer the lanes
 in the range. Add the new items with their lane and the checked commit. An
 item stays open across checks until it is disposed of: at each milestone,
 dispose of every open item whose lane the milestone includes and whose
-commit seen its HEAD contains, also when the milestone reuses a check that
-already covers HEAD. Other items stay open, and the milestone goes ahead.
+commit seen its HEAD contains, also when it reuses an earlier milestone check
+of the same HEAD and lanes. Other items stay open, and the milestone goes ahead.
 Either schedule a cleanup slice in the plan (an ordinary phase, verified by
 the normal chain) or record it as accepted with the reason, and list accepted
 items in the next check's brief. Between milestones, leave items open unless a

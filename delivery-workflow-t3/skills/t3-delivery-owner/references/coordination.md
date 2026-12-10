@@ -73,9 +73,9 @@ replaced (it goes to the retired thread).
 
 Integration is an assignment to one designated integration orchestrator with
 explicit merge and commit authority over the target. The integration
-orchestrator does not merge a milestone until the chunk review (the
-conformance check) covers its HEAD and listed every lane it includes, with no
-open blocker. Accept a milestone
+orchestrator does not merge a milestone until a milestone check (the
+conformance check over the whole milestone range) covers its HEAD and every
+lane it includes, with no open blocker. Accept a milestone
 only after integration verifies the combined result at the recorded target and
 that chunk review is clear (open simplicity items never hold it; they are
 disposed of at the milestone under

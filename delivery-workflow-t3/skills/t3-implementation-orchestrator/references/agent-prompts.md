@@ -269,9 +269,9 @@ that route, with the same title as the gating review plus `-second`
 review or conformance check it accompanies; it reads the same candidate.
 
 ```text
-Second opinion on [Phase N: title | the same per-lane ranges and lanes in range as the conformance check it accompanies] as a read-only reviewer. You did not write it.
+Second opinion on [Phase N: title | the same range(s) and lanes in range as the conformance check it accompanies] as a read-only reviewer. You did not write it.
 
-Repository path and candidate: [path; base commit and diff scope, or range]
+Repository path and candidate: [path; base commit and diff scope, or the conformance check's range(s)]
 Architecture reference and invariants: [path + ids and text, or none recorded]
 Accepted exceptions and accepted simplicity: [items, or none]
 
@@ -412,7 +412,7 @@ You are read-only and did not write the code or the reference.
 
 Architecture reference: [tracked path, revision, or none recorded: then return NO REFERENCE and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
-Range: per lane in range, [last commit a check listing that lane covered, or the lane's start]..[HEAD], integration changes included; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
+Range: [milestone check: previous accepted milestone or plan base]..[HEAD] for all lanes together | [between milestones: per lane, last check listing it or its start]..[HEAD]; integration changes included; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
 Open simplicity items: [every item not yet disposed of, from phase reviews or earlier checks: id, lane, commit seen, file:line, cut; or none]
