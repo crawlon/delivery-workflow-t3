@@ -26,7 +26,7 @@ it.
 - **No new job or model** (A12). Both checks run inside the reviews already
   in the loop, on their H3 and chunk-review routes. Neon (Antigravity) stays
   an outside view the human may ask for.
-- 15 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+- 18 regression scenarios; a 1.9.0 migration note; README Ponytail section.
 - **Codex review (Verifier-dw3-1.9.0-1, Astra / high): 5 blockers, 1 minor,
   all fixed.** The simplicity pass also runs without an architecture
   reference; the verifier's standing conformance output has `SIMPLICITY`;
@@ -47,6 +47,13 @@ it.
   accepted); the commissioner sends the path and the coordinator records it;
   open simplicity items never hold an owner's acceptance or merge. The
   comparison is in the maintenance ledger (T22).
+- **Second parallel re-check** (Verifier-dw3-1.9.0-4 Astra: 1 blocker, 1
+  minor; Verifier-dw3-1.9.0-5 Neon: 1 blocker, 3 minor; all confirmed and
+  fixed). The conformance brief names the lanes in range, and an open item is
+  in range when its lane is listed and HEAD contains its commit seen (also
+  when that commit predates the range); a milestone disposes only of items it
+  contains; `NO REFERENCE` is reported like `CONFORMS` and defined in the
+  verifier's contract; two scenarios match the repaired fields.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no

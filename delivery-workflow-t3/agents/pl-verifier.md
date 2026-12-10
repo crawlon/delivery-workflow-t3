@@ -128,9 +128,11 @@ SIMPLICITY:
 
 The `CONFORMANCE` verdict covers the architecture only; a chunk-review
 blocker goes under `FINDINGS` whatever the verdict. `SIMPLICITY` is the
-over-engineering pass across the range (DESIGN.md H17): for each open item
-the prompt lists, say whether it still stands or is gone, or `not in range`
-when its lane is outside the range; skip accepted items; never let it change
+over-engineering pass across the range (DESIGN.md H17). An open item is in
+range when the prompt lists its lane in the range and HEAD contains its
+commit seen (`git merge-base --is-ancestor <commit seen> HEAD`), even if that
+commit is older than the range; say at HEAD whether it still stands or is
+gone. Every other item is `not in range`; skip accepted items; never let it change
 the verdict. Without an architecture reference, return `NO REFERENCE` and
 still return `FINDINGS` and `SIMPLICITY`.
 
@@ -140,3 +142,4 @@ still return `FINDINGS` and `SIMPLICITY`.
   path, or the reference is stale, but nothing is breached without an accepted
   exception.
 - `DRIFTED`: an invariant is breached without an accepted exception.
+- `NO REFERENCE`: none is recorded; steps 1-4 did not run.

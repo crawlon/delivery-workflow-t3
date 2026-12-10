@@ -295,8 +295,8 @@ The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
 (the last when none is recorded: only the chunk review and simplicity pass
 ran, and the milestone gate reads their findings). Spot-check its
 key claims and record the verdict, the commit it checked and the date in your
-notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS`
-with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
+notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
+`NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
 role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict and checked
 commit in its brief. Then:
@@ -322,11 +322,14 @@ directly when it commissions the checks), so a successor finds it. Before each c
 the brief of every orchestrator whose phases are in the range; in managed
 delivery, read those briefs through the state paths in the owner index, so a
 milestone that joins several lanes gets each lane's findings. After the check,
-close an item only when the reviewer reports it gone; an item whose lane is
-not in the checked range is reported `not in range` and stays open. Add the
-new items with their lane and the checked commit. An item stays open
-across checks until it is disposed of: at each milestone, dispose of every
-open item, also when the milestone reuses a check that already covers HEAD.
+close an item only when the reviewer reports it gone; an item the check did
+not cover (its lane is not in the range, or HEAD does not contain its commit
+seen) is reported `not in range` and stays open. Give the reviewer the lanes
+in the range. Add the new items with their lane and the checked commit. An
+item stays open across checks until it is disposed of: at each milestone,
+dispose of every open item whose lane the milestone includes and whose
+commit seen its HEAD contains, also when the milestone reuses a check that
+already covers HEAD. Other items stay open, and the milestone goes ahead.
 Either schedule a cleanup slice in the plan (an ordinary phase, verified by
 the normal chain) or record it as accepted with the reason, and list accepted
 items in the next check's brief. Between milestones, leave items open unless a

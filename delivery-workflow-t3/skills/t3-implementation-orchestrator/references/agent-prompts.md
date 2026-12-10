@@ -339,7 +339,7 @@ You are read-only and did not write the code or the reference.
 
 Architecture reference: [tracked path, revision, or none recorded: then return NO REFERENCE and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
-Range: [last checked commit]..[HEAD]; plan and adopted revision: [paths/commit]
+Range: [last checked commit]..[HEAD]; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
 Open simplicity items: [every item not yet disposed of, from phase reviews or earlier checks: id, lane, commit seen, file:line, cut; or none]
@@ -364,9 +364,11 @@ Accepted simplicity: [items accepted at earlier checks and why, or none]
    phases (use the ponytail-review skill if installed, otherwise its four
    targets): a layer, interface or option added for one caller, an abstraction
    only one phase uses, a dependency that a few lines or the standard library
-   would replace, duplicated helpers. For each open item whose lane is in the
-   range, say whether it still stands or is gone; for any other, say `not in
-   range`. Skip what the brief lists as accepted. These
+   would replace, duplicated helpers. An open item is in range when its lane
+   is listed and HEAD contains its commit seen (`git merge-base --is-ancestor
+   <commit seen> HEAD`), even if that commit is older than the range. For
+   each such item, say at HEAD whether it still stands or is gone; every other
+   item is `not in range`. Skip what the brief lists as accepted. These
    findings never change the CONFORMANCE verdict.
 Use git and file reads only: do not run tests, builds or the app, and do not
 edit, stage, commit, push, or run live actions. Return no prose before:
