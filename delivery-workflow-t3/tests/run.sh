@@ -22,6 +22,7 @@ check "handover: no thread ids, no thread-id note" '! printf %s "$h_out" | grep 
   git add ids.md && git commit -qm ids && git push -q 2>/dev/null )
 h_out=$(cd "$hc/w" && pl-handover-check plan.md ids.md); rc=$?
 check "handover: T3 thread ids are info, not gaps" '[ $rc -eq 0 ] && printf %s "$h_out" | grep -q "^info ids.md has 3 line(s) with thread ids"'
+check "handover: the thread-id note says to keep H15 receipts" 'printf %s "$h_out" | grep -q "keep the thread and item ids of a verified standing-exception receipt"'
 
 ( cd "$hc/w" && echo y >> arch.md && git commit -qam more && echo '[gone](missing.md)' >> plan.md )
 h_out=$(cd "$hc/w" && pl-handover-check plan.md arch.md); rc=$?

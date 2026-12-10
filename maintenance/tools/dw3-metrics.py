@@ -98,10 +98,12 @@ ROLE_NAMED = re.compile(r"\bYou are (Planner|Owner|Orchestrator)-[A-Za-z0-9-]+-g
                         r"/delivery-workflow-t3:t3-|"
                         r"\$t3-(roadmap-planner|delivery-owner|implementation-orchestrator)\b")
 WORKER_AGENT = re.compile(r"agents/pl-(verifier|ui-reviewer|implementer|planner)\b")
-# A brief names its own job ("You are Verifier-auth-P3-1", sessions.md -> Names).
-# Another job's name in the text ("fix the findings of Verifier-auth-P3-1")
-# says nothing about this thread, so only the self-identifying form counts.
-JOB_NAME = re.compile(r"\bYou are (Implementer|Verifier|Adjudicator|Design-reviewer|Conformance-reviewer|"
+# A brief opens by naming its own job ("You are Verifier-auth-P3-1",
+# sessions.md -> Names), after T3's optional "Act as the ... sub-agent" line.
+# The same words later in the text (a quotation, another job's findings, a
+# human's question) say nothing about this thread, so only the opening counts.
+JOB_NAME = re.compile(r"(?:Act as the [a-z]+ sub-agent for this task\.\s*)?You are "
+                      r"(Implementer|Verifier|Adjudicator|Design-reviewer|Conformance-reviewer|"
                       r"UI-reviewer|Consultant|Planning-worker|Planning-editor|Researcher)-[A-Za-z0-9]")
 REVIEW_WORDS = re.compile(r"read-only (verifier|reviewer)|Act as the review sub-agent")
 ROLE_PIN = re.compile(r"Release pin: delivery-workflow-t3")
@@ -125,10 +127,9 @@ def note_opening(r, text):
 
 def job_of(text):
     """The job a brief states, or None when it states none."""
-    for rx in (JOB_NAME, WORKER_AGENT):
-        m = rx.search(text)
-        if m:
-            return JOBS[m.group(1)]
+    m = JOB_NAME.match(text) or WORKER_AGENT.search(text)
+    if m:
+        return JOBS[m.group(1)]
     if REVIEW_WORDS.search(text):
         return "review"
     if IMPL_HEADER.search(text):
@@ -143,7 +144,7 @@ def classify(r):
     if ROLE_NAMED.search(t):
         return "role", None
     job = job_of(t)
-    if job and (JOB_NAME.search(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
+    if job and (JOB_NAME.match(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
         return "worker", job
     if ROLE_PIN.search(t):
         return "role", None
@@ -400,6 +401,8 @@ def self_test():
         # Other jobs' names in a brief or a human's question decide nothing.
         write(cl, "names-impl.jsonl", line("You are Verifier-auth-P3-2. Review the diff Implementer-auth-P3-1 left; see /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md"), work)
         write(cl, "fix-findings.jsonl", line("Act as the implementation sub-agent for this task.\n\nFix the findings of Verifier-auth-P3-1 (see /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md)."), work)
+        write(cl, "quotes-brief.jsonl", line('Why did the brief say "You are Verifier-auth-P3-1" for P3? skills/t3-implementation-orchestrator/ explains?'), work)
+        write(cl, "fix-template.jsonl", line('Act as the implementation sub-agent for this task.\n\nFix the template in /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md that reads "You are Verifier-auth-P3-1".'), work)
         write(cl, "asks-about.jsonl", line("Why did Verifier-auth-P3-1 block P3? skills/t3-implementation-orchestrator/ says what?"), work)
         # An orchestrator launch through T3's generic header is a role.
         write(cl, "orch.jsonl", line("Act as the implementation sub-agent for this task.\n\nYou are Orchestrator-E-g1. Release pin: delivery-workflow-t3 1.8.0"), work)
@@ -453,6 +456,10 @@ def self_test():
                by.get("claude/names-impl.jsonl", {}).get("job") == "review")
         expect("an implementer given a verifier's findings is an implement",
                by.get("claude/fix-findings.jsonl", {}).get("job") == "implement")
+        expect("a human quoting a brief is other",
+               by.get("claude/quotes-brief.jsonl", {}).get("kind") == "other")
+        expect("an implementer fixing a quoted template is an implement",
+               by.get("claude/fix-template.jsonl", {}).get("job") == "implement")
         expect("a human asking about a verifier is other",
                by.get("claude/asks-about.jsonl", {}).get("kind") == "other")
         expect("implementation header alone is an implement worker",
