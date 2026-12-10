@@ -114,7 +114,7 @@ check "conformance: an empty milestone range sends the chunk review to the combi
 out=$(cfc between --log "$cf/empty.md" --base "$B" --lane ui="$U1" --start ui="$U1"); rc=$?
 check "conformance: --start sets a lane's range start" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^skip ui@.*nothing since --start"'
 out=$(cfc between --log "$cf/out.md" --base "$B" --lane ui="$U1" 2>&1); rc=$?
-check "conformance: script output pasted into the notes exits 2 (its record line carries a label)" '[ $rc -eq 2 ] && grep -q "^record as (C1 is the next id now): conformance-check:" "$cf/out.md" && printf %s "$out" | grep -q "out.md:[0-9]*: a conformance-check record must be a bare line"'
+check "conformance: script output pasted into the notes exits 2 (its record line carries a label)" '[ $rc -eq 2 ] && grep -q "^record as (C1 is the next id now): conformance-check:" "$cf/out.md" && printf %s "$out" | grep -q "out.md:[0-9]*: a conformance-check line must be a bare record line"'
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision "arch@3+plan@4"); rc=$?
 check "conformance: a revision may hold any characters but spaces" '[ $rc -eq 1 ]'
 # Each bad line 2 must fail for its own reason (the id is otherwise valid, so the sequence check cannot shadow it).
@@ -204,7 +204,11 @@ record as (C2 is the next id now): $c2
 Fixed: conformance-check: verdict=DRIFTING id=C2 kind=${c2#*kind=}
 - conformance-check: id =C2 verdict=${c2#*verdict=}
   $bu
-- conformance-check:
+**conformance-check**: ${c2#conformance-check: }
+- \`conformance-check\`: ${c2#conformance-check: }
+_blocker-update_: ${bu#blocker-update: }
+conformance-check : ${c2#conformance-check: }
+conformance-check ${c2#conformance-check: }
 Conformance-Check: ${c2#conformance-check: }
 Example only: ${ls}$bu
 \`\`\`$bu
@@ -215,13 +219,22 @@ check "conformance: a lone carriage return does not start a record" '[ $rc -eq 2
 printf '%s\r\n%s\r\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" "$c2" > "$cf/crlf.md"
 out=$(cfc gate --log "$cf/crlf.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: CRLF notes read like LF notes" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C2"'
+printf '%s\n- conformance-check:\n  %s\n' "$c1" "${c2#conformance-check: }" > "$cf/wrap.md"
+out=$(cfc gate --log "$cf/wrap.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a record wrapped after its prefix exits 2 on its fields" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "wrap.md:3: a line with id="'
+printf '%s\n%s\n' '```` ``` ```` fences never wrap records.' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" > "$cf/span3.md"
+out=$(cfc gate --log "$cf/span3.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: an inline span of backticks opens no fence" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
+printf '%s\n' "$c1" '```notes``` updated below.' '```' "$bu" '```' > "$cf/flip.md"
+out=$(cfc gate --log "$cf/flip.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: an inline span never flips a later fence into records" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "flip.md:4: .*code fence"'
 printf '%s\n' "$c1" '```text' "$bu" '```' > "$cf/fence.md"
 out=$(cfc gate --log "$cf/fence.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a record quoted in a code fence exits 2, never clears a blocker" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "fence.md:3: .*code fence"'
 printf '%s\n' "$c1" '~~~' 'conformance-check: lines go here' '~~~' "$bu" > "$cf/fence2.md"
 out=$(cfc gate --log "$cf/fence2.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a fence with prose only is read past, and a record after it counts" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
-printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '**blocker-update:** was corrected above.' '` blocker-update: ` was corrected above.' '- `conformance-check:` line 8 had a misspelled verdict' '- `` conformance-check: `` was fixed on line 1.' 'Notes may mention conformance-check: and milestone-accepted: lines freely.' > "$cf/full.md"
+printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '**blocker-update:** was corrected above.' '` blocker-update: ` was corrected above.' '- `conformance-check:` line 8 had a misspelled verdict' '- `` conformance-check: `` was fixed on line 1.' 'Notes may mention conformance-check: and milestone-accepted: lines freely.' '## conformance-check:' 'Fixed the line above (`conformance-check:`).' > "$cf/full.md"
 out=$(cfc gate --log "$cf/full.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: prose that names a record kind with no = after it is not a record" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
 ( cd "$cf/r" && git branch "$M1" "$M1b" 2>/dev/null )

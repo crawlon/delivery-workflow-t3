@@ -28,7 +28,7 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 84 `run.sh` cases for the script; 17 new and three rewritten regression
+- 91 `run.sh` cases for the script; 17 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -118,6 +118,15 @@ and chose to try one script for the part that cost the most review rounds in
   2, as does a record-like line in or on a code fence; the notes split only on
   newlines, so a Unicode line separator or a lone carriage return no longer
   starts a record.
+- **Tenth review** (Verifier-dw3-1.10.0-20 Neon: 2 blockers, 1 minor,
+  confirmed). A colon outside bold or backticks (`**conformance-check**:`) or
+  a missing colon hid a record, and an inline span of three backticks opened a
+  phantom fence that could flip a later fenced example into a record. A line
+  now looks like a record when it names a record kind in any form and holds
+  an `=`, or holds `id=` or `blockers=` (which also catches a record wrapped
+  after its prefix); a prefix with only punctuation after it is prose again;
+  a backtick fence's info string holds no backtick, as in CommonMark; the
+  rule reads the same in DESIGN.md, the docs and the script.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for
