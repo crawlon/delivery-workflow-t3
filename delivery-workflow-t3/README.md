@@ -202,8 +202,11 @@ planner can schedule a cleanup slice or accept it at the milestone.
 
 `bin/pl-handover-check <entry> [docs…]` checks, with git only, that a clone of
 the pushed branch is enough to continue; it reports T3 thread ids in durable
-text as information. Tests: `bash tests/run.sh` (handover check, manifests,
-profiles) and `python3 tests/check-links.py` (cross-references).
+text as information. `bin/pl-conformance between | milestone | gate` reads the
+conformance record lines and prints which lanes a check lists, at which
+commits and over which ranges, or whether the milestone gate's conformance
+condition holds (DESIGN.md H19, a trial); read-only, git only. Tests:
+`bash tests/run.sh` (handover check, conformance script, manifests, profiles) and `python3 tests/check-links.py` (cross-references).
 
 ## Layout
 
@@ -216,7 +219,7 @@ delivery-workflow-t3/
   skills/t3-implementation-orchestrator/
                                   SKILL.md, references/, agents/openai.yaml
   agents/{pl-implementer,pl-planner,pl-ui-reviewer,pl-verifier}.md
-  bin/pl-handover-check
+  bin/{pl-handover-check,pl-conformance}
   profiles/{default,claude-only,cost-tiered}.json
   tests/{run.sh,check-links.py,check-profiles.py,check-profile-keys.py}
 ```

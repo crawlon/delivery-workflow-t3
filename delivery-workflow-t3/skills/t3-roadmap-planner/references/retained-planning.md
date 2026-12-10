@@ -192,7 +192,7 @@ Return a compact advisory result:
 Goal/plan/checkpoints reviewed; evidence limits:
 Last meaningful capability milestone -> current capability, learning and blocker:
 Cumulative prerequisites: needed now vs before broader adoption; approach assessment:
-Conformance: last verdict, its kind, lanes with their commits, reference and plan revision, and date; invariants at risk:
+Conformance: last check's record line; invariants at risk:
 Efficiency: dominant cost and repeats; proposals (change, what stays, saving, risk):
 Handover: ready | gaps <list> @<sha>:
 Judgment: continue | change approach | pause affected work | need decisive evidence
@@ -284,7 +284,16 @@ every lane it includes together: its range starts at the last accepted
 milestone that included every one of those lanes and that this commit
 contains (or the plan's base), integration changes included. No other check
 stands in for it, and where its range is empty the chunk review reads the
-combined code at that commit against the current plan. Commission a fresh read-only `pl-verifier` on the
+combined code at that commit against the current plan. **Compute the
+listing** with `<plugin root>/bin/pl-conformance between` (each lane with its
+current commit; after a structural or new-path revision add `--affected` and
+`--revision`) or `pl-conformance milestone`, run by absolute path over your
+notes (DESIGN.md H19). It applies the rules above and prints the lanes, their
+commits and ranges, or that the check is skipped, and the record line to fill
+in. When a milestone check falls together with a between-milestone trigger,
+run `between` after recording the milestone check: a lane it listed at the
+lane's current commit drops out. If the script names a bad record, fix it; if
+it cannot run, apply the rules above and say so. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the author of the range (or, when it is empty, of the
@@ -324,12 +333,12 @@ check has four parts:
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
 (the last when none is recorded: only the chunk review and simplicity pass
 ran, and the milestone gate reads their findings). Spot-check its
-key claims and record the verdict, its kind, the lanes it listed with their
-commits, the reference and plan revision it assessed and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
+key claims and append its [record line](#records-and-the-milestone-gate) to your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
 `NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
-role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict, kind, lanes
-with their commits and the reference and plan revision in its brief. Then:
+role that accepts or merges the milestone, which waits for it. Each result
+carries its record line, and the coordinator copies the last one into its
+brief unchanged. Then:
 - **DRIFTING:** propose a plan change, or tighten the next slices' scope.
 - **DRIFTED:** bring the human a plan revision. You may ask the coordinator to
   hold a named queued step that would deepen the drift. The coordinator decides,
@@ -342,7 +351,6 @@ phase verified by the normal chain (`high_impact` when the repair touches
 high-impact work), and a milestone is not accepted or merged while one
 is open. Nonblocking chunk findings go with your next message.
 
-**Simplicity items** never change the verdict and never hold a milestone.
 Whoever commissions the check (you, or the coordinator without a planner) keeps
 one **simplicity list** in its notes: open items, each with an id, its lane
 (the orchestrator and plan key whose work it is in), the commit it was seen
@@ -367,6 +375,37 @@ queued step would build on the excess; then tighten that step's scope.
 **Suggested guards.** Where code can enforce an invariant (an import-boundary
 lint, an exported API schema checked in review), propose it as an ordinary plan
 slice for an orchestrator. It is not a prerequisite for other work.
+
+### Records and the milestone gate
+
+Each conformance check and each accepted milestone is one line in the
+commissioner's notes, in this form, so `pl-conformance` can read it (DESIGN.md
+H19). A revision is whatever names the reference and plan revision, without
+spaces; blockers counts the open chunk-review blockers.
+
+```text
+conformance-check: verdict=<CONFORMS|DRIFTING|DRIFTED|NO-REFERENCE> kind=<between|milestone:<id>> lanes=<lane>@<commit>,<lane>@<commit> revision=<revision> blockers=<n> date=<YYYY-MM-DD>
+milestone-accepted: id=<id> head=<integration commit> lanes=<lane>,<lane> date=<YYYY-MM-DD>
+```
+
+Lines are only ever appended. When a blocker closes without new code (an
+adjudication ruled it out), append the check again with the new count and the
+reason beside it. The role that accepts a milestone sends the commissioner its
+`milestone-accepted:` line, which the commissioner appends; without a planner
+the coordinator keeps both kinds in its brief.
+
+**The milestone gate.** A milestone is not accepted or merged until a
+milestone check of the current reference and plan revision was made for this
+milestone at its HEAD over every lane it includes, with no open blocker. The
+role that accepts or merges copies the check's record line into its brief and
+runs `<plugin root>/bin/pl-conformance gate --log <brief> --id <milestone>
+--head <HEAD> --lanes <lanes> --revision <current revision>` by absolute path.
+It records the `READY` line with the milestone; `NOT READY` names what is
+missing. The script checks only this condition, never the milestone's other
+criteria. If it cannot run, check the condition against the record line by
+hand and say so.
+
+**Simplicity items** never change the verdict and never hold a milestone.
 
 ## Events and economical coordination
 

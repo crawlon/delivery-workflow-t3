@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.10.0 — 2026-12-10
+
+The human asked which processes could be code rather than agent bookkeeping,
+and chose to try one script for the part that cost the most review rounds in
+1.9.0: conformance ranges and the milestone gate (DESIGN.md H19, a trial).
+
+- **`bin/pl-conformance`** (H19, ledger T23). `between` lists the lanes a
+  between-milestone check covers, each with its commit and its range from
+  the merge base, or says to skip the check; `--affected` and `--revision`
+  list lanes a structural revision touched. `milestone` gives the milestone
+  range from the last accepted milestone with all its lanes that HEAD
+  contains (or the plan base) and says when the chunk review must read the
+  combined code. `gate` says whether a milestone check of the current revision
+  was made at the milestone's HEAD over every lane with no open blocker. It
+  is read-only and offline, starts no agent, and checks no other acceptance
+  criterion. The written rules stay binding; it applies them.
+- **One record line per check and accepted milestone**
+  (`retained-planning.md` → Records and the milestone gate). The commissioner
+  appends `conformance-check:` and `milestone-accepted:` lines to its notes;
+  the coordinator and the role that accepts or merges copy the check line
+  unchanged. The four gate sentences (owner, coordination, orchestrator,
+  shared protocol) now point to that one section, and the brief, contract and
+  rollover lines carry the record line.
+- **Fallback.** A bad record is fixed, never worked around; when the script
+  cannot run, the role applies the written rules and says so.
+- 16 `run.sh` cases for the script; seven new and two rewritten regression
+  scenarios; a 1.10.0 migration note; README tools section.
+
+Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
+check. Its conformance check is worked out by hand and it ships no script for
+it; nothing to restate.
+
+Codex sibling: checked `9947be8` (Codex 1.8.5), no commits since the 1.9.0
+check. It has no conformance check; nothing to restate.
+
 ## 1.9.0 — 2026-12-10
 
 The human asked for a simplicity checkpoint (DESIGN.md H17): ponytail was an

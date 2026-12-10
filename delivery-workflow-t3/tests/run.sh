@@ -34,6 +34,69 @@ h_out=$(cd "$hc" && pl-handover-check x.md 2>&1); rc=$?
 check "handover: outside a repo exits 2" '[ $rc -eq 2 ]'
 rm -rf "$hc"
 
+# pl-conformance: lane listing between milestones, milestone ranges and the milestone gate.
+cf="$(mktemp -d)"; git init -q -b main "$cf/r"
+cfc() { ( cd "$cf/r" && pl-conformance "$@" ); }
+cfg() { ( cd "$cf/r" && git "$@" ); }
+( cd "$cf/r" && git config user.email t@t && git config user.name t &&
+  echo b > base && git add -A && git commit -qm base &&
+  git switch -qc api && echo 1 > a && git add -A && git commit -qm a1 && echo 2 >> a && git commit -qam a2 &&
+  git switch -q main && git switch -qc ui && echo 1 > u && git add -A && git commit -qm u1 && git switch -q main )
+B=$(cfg rev-parse main); A2=$(cfg rev-parse api); U1=$(cfg rev-parse ui)
+: > "$cf/notes.md"
+out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A2" --lane ui="$B"); rc=$?
+check "conformance: between lists a lane with commits, skips an unmoved one" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^lane api@.* commits=2 (from the plan base)" && printf %s "$out" | grep -q "^skip ui@" && printf %s "$out" | grep -q "kind=between lanes=api@"'
+echo "- \`conformance-check: verdict=CONFORMS kind=between lanes=api@$A2 revision=r1 blockers=0 date=2026-12-10\`" >> "$cf/notes.md"
+out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A2"); rc=$?
+check "conformance: between skips when no lane moved since its last check" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^between: skip the check, no lane listed"'
+out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A2" --affected api --revision r2)
+check "conformance: a structural revision lists an affected lane that did not move" 'printf %s "$out" | grep -q "^lane api@.* commits=0, affected by the revision"'
+out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A2" --affected api --revision r1)
+check "conformance: an affected lane already checked at that commit and revision is covered" 'printf %s "$out" | grep -q "^between: skip"'
+( cd "$cf/r" && git merge -q --no-ff api -m m1 && git merge -q --no-ff ui -m m1b )
+M1=$(cfg rev-parse main)
+out=$(cfc milestone --log "$cf/notes.md" --base "$B" --id M1 --head "$M1" --lanes api,ui); rc=$?
+check "conformance: a first milestone ranges from the plan base over every lane at HEAD" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^milestone M1: list api@${M1:0:12}, ui@${M1:0:12}; range ${B:0:12}..${M1:0:12} commits=5 (from the plan base)"'
+out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: no milestone check is not ready (a between check never stands in)" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "^NOT READY: no milestone check recorded for M1"'
+echo "conformance-check: verdict=CONFORMS kind=milestone:M1 lanes=api@$M1 revision=r1 blockers=0 date=2026-12-10" >> "$cf/notes.md"
+out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: a check missing a lane is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "ui missing"'
+echo "conformance-check: verdict=DRIFTING kind=milestone:M1 lanes=api@$M1,ui@$M1 revision=r1 blockers=1 date=2026-12-10" >> "$cf/notes.md"
+out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: an open blocker is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 open blocker"'
+out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r2); rc=$?
+check "conformance gate: a check of an older revision is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "revision r1, current r2"'
+echo "conformance-check: verdict=DRIFTING kind=milestone:M1 lanes=api@$M1,ui@$M1 revision=r1 blockers=0 date=2026-12-10" >> "$cf/notes.md"
+out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: a re-recorded check with no open blocker is ready, whatever the verdict" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY: milestone check for M1 .* verdict DRIFTING"'
+( cd "$cf/r" && echo x >> base && git commit -qam fix )
+M1b=$(cfg rev-parse main)
+out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1b" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: a check made before the milestone HEAD moved is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "lanes not at HEAD"'
+# The api lane goes on from its own tip after the merge: its range starts at the merge base, not at M1.
+( cd "$cf/r" && git switch -q api && echo 3 >> a && git commit -qam a3 && git switch -q main )
+A3=$(cfg rev-parse api)
+out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A3" --lane ui="$U1")
+check "conformance: a lane that went on after a merge ranges from the merge base" 'printf %s "$out" | grep -q "^lane api@${A3:0:12} range ${A2:0:12}..${A3:0:12} commits=1" && printf %s "$out" | grep -q "^skip ui@"'
+echo "milestone-accepted: id=M1 head=$M1 lanes=api,ui date=2026-12-10" >> "$cf/notes.md"
+( cd "$cf/r" && git switch -qc side "$B" && echo s > s && git add -A && git commit -qm side && git switch -q main )
+echo "milestone-accepted: id=S head=$(cfg rev-parse side) lanes=api,ui date=2026-12-10" >> "$cf/notes.md"
+echo "milestone-accepted: id=P head=$M1b lanes=api date=2026-12-10" >> "$cf/notes.md"
+( cd "$cf/r" && git merge -q --no-ff api -m m2 )
+M2=$(cfg rev-parse main)
+out=$(cfc milestone --log "$cf/notes.md" --base "$B" --id M2 --head "$M2" --lanes api,ui)
+check "conformance: a milestone ranges from the last accepted one with all its lanes that HEAD contains" 'printf %s "$out" | grep -q "range ${M1:0:12}..${M2:0:12} commits=3 (from accepted milestone M1"'
+out=$(cfc milestone --log "$cf/notes.md" --base "$B" --id M1again --head "$M1" --lanes api,ui)
+check "conformance: an empty milestone range sends the chunk review to the combined code" 'printf %s "$out" | grep -q "^range empty: the chunk review reads the combined code"'
+printf 'conformance-check: verdict=OK kind=between lanes=api@%s revision=r1 blockers=0 date=x\n' "$A2" > "$cf/bad.md"
+out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a malformed record exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:1: verdict must be one of"'
+printf 'conformance-check: verdict=CONFORMS kind=between lanes=api@deadbeef revision=r1 blockers=0 date=x\n' > "$cf/bad.md"
+out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a record naming an unknown commit exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "deadbeef is not a commit here"'
+rm -rf "$cf"
+
 # Manifests and profiles parse, and both manifests agree on identity.
 check "manifests and profiles are valid JSON" '(for f in "$plugin"/.claude-plugin/plugin.json "$plugin"/.codex-plugin/plugin.json "$plugin"/profiles/*.json "$plugin"/../.claude-plugin/marketplace.json "$plugin"/../.agents/plugins/marketplace.json; do python3 -m json.tool "$f" >/dev/null || exit 1; done)'
 check "Claude and Codex manifests share name and version" 'python3 -c "import json,sys; a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2])); sys.exit(not (a[\"name\"]==b[\"name\"]==\"delivery-workflow-t3\" and a[\"version\"]==b[\"version\"]))" "$plugin/.claude-plugin/plugin.json" "$plugin/.codex-plugin/plugin.json"'

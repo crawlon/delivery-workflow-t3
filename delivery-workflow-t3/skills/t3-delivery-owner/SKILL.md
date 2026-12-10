@@ -141,9 +141,7 @@ record the `Handover:` result with the milestone. Neither holds a commit.
 
 Accept a milestone only when all its criteria have evidence, the designated
 integration orchestrator has verified the combined result at its recorded
-target, and a milestone check (the conformance check over the whole
-milestone range) of the current reference and plan revision was made for this milestone at its HEAD over every lane it includes, with no open
-blocker. Open simplicity items never hold acceptance or a
+target, and the [milestone gate](../t3-roadmap-planner/references/retained-planning.md#records-and-the-milestone-gate) holds (`pl-conformance gate` reports `READY`). Open simplicity items never hold acceptance or a
 merge; they are disposed of at the milestone as in
 [architecture reference and conformance](../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance). Keep local verification, commit, integration and human acceptance
 distinct. Reuse valid evidence without repeating whole audits.

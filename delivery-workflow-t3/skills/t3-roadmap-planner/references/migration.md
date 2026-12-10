@@ -13,6 +13,18 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## 1.10.0
+
+- **Conformance records and `pl-conformance` (H19 trial).** Before the next
+  conformance check, the commissioner rewrites its last check as a
+  `conformance-check:` line, and each accepted milestone a check range could
+  start from as a `milestone-accepted:` line
+  ([records and the milestone gate](retained-planning.md#records-and-the-milestone-gate)),
+  then uses `pl-conformance` from that check on. The role that accepts or
+  merges copies the line into its brief and runs `pl-conformance gate` at the
+  next milestone. A check already in flight is recorded the same way when it
+  returns; nothing is checked again for this.
+
 ## 1.9.0
 
 - **Simplicity checks.** From the next phase review on, verifiers report
