@@ -28,7 +28,7 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 70 `run.sh` cases for the script; 16 new and three rewritten regression
+- 72 `run.sh` cases for the script; 16 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -96,9 +96,11 @@ and chose to try one script for the part that cost the most review rounds in
   runs in the markers no longer add up to a span, only one run right before
   the prefix opens one; a mention closes the prefix with exactly the span's
   backticks; a backtick run inside a span that would close it early exits 2.
-- **Eighth review** (Verifier-dw3-1.10.0-15 Astra: 2 blockers, 1 minor,
-  confirmed). A pasted diff line (`-blocker-update: id=C1 ...`) and a tab in a
-  task box still slipped past the Markdown marker grammar. Rather than patch
+- **Eighth parallel review** (Verifier-dw3-1.10.0-15 Astra: 2 blockers, 1
+  minor; Verifier-dw3-1.10.0-16 Neon: 1 blocker, 2 minor, 1 simplicity that
+  proposed this very rule; all confirmed). A pasted diff line
+  (`-blocker-update: id=C1 ...`), a tab in a task box and a prefix alone in
+  backticks still slipped past the Markdown marker grammar. Rather than patch
   it again, records are now bare lines (DESIGN.md A13): no list, quote or code
   marker and no label before the prefix, and any other line where a prefix is
   followed by `id=` exits 2. Prose that names a record kind without `id=`

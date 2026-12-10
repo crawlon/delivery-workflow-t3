@@ -197,8 +197,10 @@ $bu\`\`
 conformance-check:\` ${c2#conformance-check: }
 **blocker-update:** ${bu#blocker-update: }
 record as (C2 is the next id now): $c2
+- \`conformance-check:\` ${c2#conformance-check: }
+\`conformance-check:\` \`${c2#conformance-check: }\`
 EOF
-printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '**blocker-update:** was corrected above.' '` blocker-update: ` was corrected above.' '- `conformance-check:` line 8 had verdict=NO REFERENCE' 'Notes may mention conformance-check: and milestone-accepted: lines freely.' > "$cf/full.md"
+printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '**blocker-update:** was corrected above.' '` blocker-update: ` was corrected above.' '- `conformance-check:` line 8 had verdict=NO REFERENCE' '- `` conformance-check: `` was fixed on line 1.' 'Notes may mention conformance-check: and milestone-accepted: lines freely.' > "$cf/full.md"
 out=$(cfc gate --log "$cf/full.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: prose that names a record kind without id= is not a record" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
 ( cd "$cf/r" && git branch "$M1" "$M1b" 2>/dev/null )

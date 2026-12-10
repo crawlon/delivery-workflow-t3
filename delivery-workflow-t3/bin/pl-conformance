@@ -8,10 +8,10 @@ Usage:
   pl-conformance gate      --log F --id M --head C --lanes L,L --revision R
 
 Reads three kinds of record line from the commissioner's notes (--log), in
-file order. A record starts its line, after any indentation, list marker,
-quote marker or backtick; a prefix closed by a backtick is a mention, and a
-line that mentions one later is ignored. Commits
-in records are full commit ids, never refs:
+file order. A record is a bare line that starts with its prefix (indentation
+aside); any other line where a prefix is followed by id= is an error, and
+prose that names a prefix without id= is ignored. Commits in records are full
+commit ids, never refs:
   conformance-check: id=C<n> verdict=V kind=between|milestone:M lanes=L@C,L@C revision=R blockers=N date=D
   blocker-update: id=C<n> blockers=N date=D
   milestone-accepted: id=M head=C lanes=L,L date=D
