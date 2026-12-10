@@ -81,7 +81,8 @@ and chose to try one script for the part that cost the most review rounds in
   is both a branch and a tag exits 2 instead of letting git pick the tag and
   give a false READY; a record wrapped in a double-backtick code span is read.
 - **Sixth parallel review** (Verifier-dw3-1.10.0-11 Astra: 1 blocker, 1
-  minor, confirmed and fixed). Only backticks the record opened are stripped,
+  minor; Verifier-dw3-1.10.0-12 Neon: the same blocker and minor found
+  independently; confirmed and fixed). Only backticks the record opened are stripped,
   and they must close with the same number, so stray backticks on a
   `blocker-update:` can no longer close a blocker and give a false READY; a
   full commit id is accepted when a branch shares its spelling.
