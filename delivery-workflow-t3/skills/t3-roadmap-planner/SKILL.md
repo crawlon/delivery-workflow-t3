@@ -129,7 +129,8 @@ to planning and direction review.
    route ([direction reviews](references/retained-planning.md#direction-reviews)).
    Claim planning custody ([exclusive claims](../t3-implementation-orchestrator/references/sessions.md#exclusive-claims)).
 5. Record the [architecture reference](references/retained-planning.md#architecture-reference-and-conformance)
-   and the last conformance check in your notes, and send them to the
+   and the last conformance check in your notes, with the path of your
+   simplicity list (open and accepted items), and send them to the
    coordinator for its brief. If none exists, write it early; execution does not
    wait for it, and a short plan may skip it.
 
@@ -224,5 +225,5 @@ verify it and send `CONTINUE`. When an acknowledgement names a pending human
 gate, send no `CONTINUE`: the human's verified answer in that thread releases
 it. Carry the last goal assessment, its rationale, next
 observable result, review cadence, open questions, execution gates, the
-architecture reference, the last conformance check and the last `Handover:`
-result.
+architecture reference, the last conformance check, the simplicity list's
+path and the last `Handover:` result.

@@ -879,7 +879,9 @@ chunk review must cover its HEAD with no open blocker.
 handling in `delegated-jobs.md` still holds: never overrule a blocker yourself,
 never rerun a reviewer or switch verifier hoping for a different verdict. When
 you have concrete evidence that a specific blocking finding is wrong (including
-that it is unreachable and breaks no stated contract):
+that it is unreachable and breaks no stated contract, or, for an
+over-engineering finding, that it names no broken criterion, ruling, invariant
+or requirement; the adjudicator upholds that kind only with a named breach):
 
 1. **Clarify first.** Send the evidence to the same verifier, over its own
    transport ([clarification](delegated-jobs.md#verifier-contract), `BLOCKED`),
@@ -1038,7 +1040,7 @@ Next observable result and actor; last outcome checkpoint and next one:
 Profile rows; provider consent; Codex tier (only if not Standard, with source); authority, pending gates and their sources (thread id, item id), platform refusals beside their grants:
 Evidence: accepted commits, tests/UI/verifier results, validity conditions:
 Planner binding and review checkpoint/backstop (if any); coordinator binding (if managed):
-Architecture reference (path, invariant ids); conformance every N phase commits; last check (verdict, commit, date); simplicity findings recorded since it (phase, file:line, cut); open simplicity items: <pointer to the commissioner's notes>:
+Architecture reference (path, invariant ids); conformance every N phase commits; last check (verdict, commit, date); simplicity findings recorded since it (phase, commit, file:line, cut); simplicity list (open and accepted): <path in the commissioner's notes>:
 Handover: ready | gaps <list> @<sha>; last efficiency review (date, adopted changes):
 CTX line:
 ```

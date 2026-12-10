@@ -161,7 +161,7 @@ a round red by themselves: a review with only nonblocking findings and enough
 evidence is a `PASS`, starts no repair round and does not count for the
 root-cause consult. Keep the verdict the reviewer returned: an `INCONCLUSIVE`
 for missing evidence stays one and counts under H13. Record each `simplicity:`
-finding in the brief's architecture line (phase, file:line, the cut); whoever
+finding in the brief's architecture line (phase, commit, file:line, the cut); whoever
 commissions the next conformance check collects it from there. Don't fold a cut into the phase after its `PASS`; a cut you
 make before then is part of the diff and gets the normal review. A
 `simplicity:` finding that names the criterion, ruling, invariant or

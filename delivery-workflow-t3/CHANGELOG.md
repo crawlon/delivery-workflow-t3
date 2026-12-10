@@ -18,7 +18,7 @@ it.
   scope).
 - **The conformance check has a simplicity pass** (H17). Step 6 of the
   conformance prompt looks for over-engineering across the range, says which
-  recorded findings still stand and skips accepted ones, and returns a
+  open simplicity items still stand and skips accepted ones, and returns a
   `SIMPLICITY:` section that never changes the verdict. At a milestone the
   planner (or the coordinator without one) schedules a cleanup slice or
   records each item as accepted; this never holds the milestone
@@ -26,7 +26,7 @@ it.
 - **No new job or model** (A12). Both checks run inside the reviews already
   in the loop, on their H3 and chunk-review routes. Neon (Antigravity) stays
   an outside view the human may ask for.
-- 12 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+- 15 regression scenarios; a 1.9.0 migration note; README Ponytail section.
 - **Codex review (Verifier-dw3-1.9.0-1, Astra / high): 5 blockers, 1 minor,
   all fixed.** The simplicity pass also runs without an architecture
   reference; the verifier's standing conformance output has `SIMPLICITY`;
@@ -35,6 +35,18 @@ it.
   findings through the owner index; a live caller does not make an
   over-engineering blocker (it needs a broken rule); an `INCONCLUSIVE` keeps
   its verdict and counts.
+- **Parallel re-check, a trial of Neon** (the human's request). Codex
+  (Verifier-dw3-1.9.0-2, Astra / high: 2 blockers, 1 minor) and Antigravity
+  (Verifier-dw3-1.9.0-3, Gemini 4 Neon / high: 1 blocker, 4 minor) reviewed
+  the same commit with the same brief; all findings confirmed and fixed. An
+  open simplicity item is tied to its lane and closed only by a check covering
+  that lane (`not in range` otherwise); an adjudicator upholds an
+  over-engineering blocker only with a named breach; a missing reference
+  returns `NO REFERENCE`; the owner's brief, the rollover prompt and the
+  planner's and owner's carry lists keep the simplicity list's path (open and
+  accepted); the commissioner sends the path and the coordinator records it;
+  open simplicity items never hold an owner's acceptance or merge. The
+  comparison is in the maintenance ledger (T22).
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no

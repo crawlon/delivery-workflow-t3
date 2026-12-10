@@ -18,8 +18,9 @@ per release, not one per lane.
 - **Simplicity checks.** From the next phase review on, verifiers report
   `simplicity:` findings. The orchestrator records them in its brief's
   architecture line. Whoever commissions the conformance check (the planner,
-  or the coordinator without one) starts an empty list of open simplicity
-  items in its notes and points the brief to it. Phases already green are not
+  or the coordinator without one) starts an empty simplicity list (open and
+  accepted items) in its notes and sends its path to the coordinator, which
+  records it in its brief. Phases already green are not
   reviewed again for this.
 - Re-confirm: nothing. No route or model changes.
 

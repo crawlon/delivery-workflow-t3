@@ -97,6 +97,10 @@ EVIDENCE:
 
 `REJECTED` needs evidence that the finding is wrong (including that it is
 unreachable and breaks no stated contract), not only that it is unproven; if you cannot tell, answer `UPHELD`.
+A finding raised for over-engineering (`simplicity:`, DESIGN.md H17) is the
+exception: `UPHELD` only when you name the stated criterion, ruling, invariant
+or requirement it breaks and show the breach; a live caller alone is not
+enough. Otherwise `REJECTED`, and it stays a nonblocking suggestion.
 
 ## Conformance mode
 
@@ -106,7 +110,7 @@ defects that only show across phases (the chunk review). Do not review a phase a
 `VERDICT`. Use git and file reads only; do not run tests, builds or the app. Return no prose before:
 
 ```text
-CONFORMANCE: CONFORMS | DRIFTING | DRIFTED
+CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE
 WHERE THE CHANGE WENT:
 - lines changed per module in the range; files outside the map
 INVARIANTS:
@@ -119,15 +123,16 @@ FINDINGS:
 - none, or blocker | nonblocking: cross-phase defect — file:line — Reach: ...
 SIMPLICITY:
 - new: none, or file:line — what to cut — what replaces it — rough lines saved
-- open items: none, or <id>: still stands | gone
+- open items: none, or <id>: still stands | gone | not in range
 ```
 
 The `CONFORMANCE` verdict covers the architecture only; a chunk-review
 blocker goes under `FINDINGS` whatever the verdict. `SIMPLICITY` is the
-over-engineering pass across the range (DESIGN.md H17): say for each open
-item the prompt lists whether it still stands, skip accepted items, and never
-let it change the verdict. Without an architecture reference, still return
-`FINDINGS` and `SIMPLICITY`.
+over-engineering pass across the range (DESIGN.md H17): for each open item
+the prompt lists, say whether it still stands or is gone, or `not in range`
+when its lane is outside the range; skip accepted items; never let it change
+the verdict. Without an architecture reference, return `NO REFERENCE` and
+still return `FINDINGS` and `SIMPLICITY`.
 
 - `CONFORMS`: every invariant holds or is breached only by an accepted
   exception, growth is on the planned path, and the reference matches.

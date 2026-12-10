@@ -262,12 +262,16 @@ implement the phase or raise the finding.
 Finding (verbatim, with its reviewer and evidence): [text]
 Orchestrator's counter-evidence: [text]
 Repository path, base commit and diff scope: [path/base/paths]
-Acceptance criteria, invariants, and contracts that block without a live caller: [from the phase brief]
+Acceptance criteria, rulings, invariants, repository requirements and contracts that block without a live caller: [from the phase brief]
 
 Rule on this finding only. Do not edit or run destructive actions. REJECTED
 needs evidence that the finding is wrong (including that it is unreachable
 and breaks no stated contract), not only that it is unproven; if you cannot
-tell, answer UPHELD. Return no prose before:
+tell, answer UPHELD. A finding raised for over-engineering (`simplicity:`)
+is the exception: UPHELD only when you name the stated criterion, ruling,
+invariant or requirement it breaks and show the breach; a live caller alone
+is not enough. Otherwise REJECTED, and it stays a nonblocking suggestion.
+Return no prose before:
 ADJUDICATION: FINDING <id>: UPHELD | REJECTED
 EVIDENCE:
 - file:line, test, or reasoning that settles the finding
@@ -333,12 +337,12 @@ in the same job, never as a separate one (A12).
 Conformance check: does the code still follow the architecture reference?
 You are read-only and did not write the code or the reference.
 
-Architecture reference: [tracked path, revision, or none recorded: then report "no reference" for steps 1-4 and do steps 5 and 6 only]
+Architecture reference: [tracked path, revision, or none recorded: then return NO REFERENCE and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
 Range: [last checked commit]..[HEAD]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
-Open simplicity items: [every item not yet disposed of, from phase reviews in the range or earlier checks: id, source, file:line, cut; or none]
+Open simplicity items: [every item not yet disposed of, from phase reviews or earlier checks: id, lane, commit seen, file:line, cut; or none]
 Accepted simplicity: [items accepted at earlier checks and why, or none]
 
 1. Where the change went: group changed lines in the range by the reference's
@@ -360,13 +364,14 @@ Accepted simplicity: [items accepted at earlier checks and why, or none]
    phases (use the ponytail-review skill if installed, otherwise its four
    targets): a layer, interface or option added for one caller, an abstraction
    only one phase uses, a dependency that a few lines or the standard library
-   would replace, duplicated helpers. For each open item say whether it still
-   stands. Skip what the brief lists as accepted. These
+   would replace, duplicated helpers. For each open item whose lane is in the
+   range, say whether it still stands or is gone; for any other, say `not in
+   range`. Skip what the brief lists as accepted. These
    findings never change the CONFORMANCE verdict.
 Use git and file reads only: do not run tests, builds or the app, and do not
 edit, stage, commit, push, or run live actions. Return no prose before:
 
-CONFORMANCE: CONFORMS | DRIFTING | DRIFTED
+CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE
 WHERE THE CHANGE WENT:
 - lines changed per module in the range; files outside the map
 INVARIANTS:
@@ -379,13 +384,14 @@ FINDINGS:
 - none, or blocker | nonblocking: cross-phase defect — file:line — Reach: ...
 SIMPLICITY:
 - new: none, or file:line — what to cut — what replaces it — rough lines saved
-- open items: none, or <id>: still stands | gone
+- open items: none, or <id>: still stands | gone | not in range
 
 CONFORMS: every invariant holds or is breached only by an accepted exception,
 growth is on the planned path, and the reference matches. DRIFTING: an invariant
 is at risk, growth is mostly off the planned path, or the reference is stale,
 with no unexcepted breach. DRIFTED: an invariant is breached without an accepted
-exception. A chunk-review blocker goes under FINDINGS whatever the verdict.
+exception. NO REFERENCE: none is recorded; steps 1-4 did not run. A
+chunk-review blocker goes under FINDINGS whatever the verdict.
 ```
 
 ## UI/UX review

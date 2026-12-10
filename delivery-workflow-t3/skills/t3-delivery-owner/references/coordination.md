@@ -76,7 +76,9 @@ explicit merge and commit authority over the target. The integration
 orchestrator does not merge a milestone until the chunk review (the
 conformance check) covers its HEAD with no open blocker. Accept a milestone
 only after integration verifies the combined result at the recorded target and
-that chunk review is clear, then
+that chunk review is clear (open simplicity items never hold it; they are
+disposed of at the milestone under
+[architecture reference and conformance](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance)), then
 report `INTEGRATED` and ask the human for acceptance where required. Report
 remaining unperformed push, deploy or release actions; never perform them without
 their own authority.

@@ -142,7 +142,9 @@ record the `Handover:` result with the milestone. Neither holds a commit.
 Accept a milestone only when all its criteria have evidence, the designated
 integration orchestrator has verified the combined result at its recorded
 target, and the chunk review (the conformance check) covers the milestone's
-HEAD with no open blocker. Keep local verification, commit, integration and human acceptance
+HEAD with no open blocker. Open simplicity items never hold acceptance or a
+merge; they are disposed of at the milestone as in
+[architecture reference and conformance](../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance). Keep local verification, commit, integration and human acceptance
 distinct. Reuse valid evidence without repeating whole audits.
 
 Reassess context after large review/repair cycles and before ending substantive
@@ -161,4 +163,5 @@ read the owner's SKILL.md, the entrypoint matching its role; it acknowledges
 with its brief path and waits, and its overseer checks the acknowledgement and
 brief and sends `CONTINUE` before relying on it. Carry pending decisions,
 approvals with their source thread and item ids, planner binding, the last
-goal assessment and the last `Handover:` result.
+goal assessment, the architecture line of your brief (with the simplicity
+list's path) and the last `Handover:` result.

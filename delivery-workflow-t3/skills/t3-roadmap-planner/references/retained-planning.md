@@ -291,7 +291,9 @@ check has four parts:
    the reviewer your open simplicity items and the accepted ones (below), so
    it says which still stand and doesn't raise accepted ones again.
 
-The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED`. Spot-check its
+The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
+(the last when none is recorded: only the chunk review and simplicity pass
+ran, and the milestone gate reads their findings). Spot-check its
 key claims and record the verdict, the commit it checked and the date in your
 notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS`
 with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
@@ -312,13 +314,17 @@ is open. Nonblocking chunk findings go with your next message.
 
 **Simplicity items** never change the verdict and never hold a milestone.
 Whoever commissions the check (you, or the coordinator without a planner) keeps
-one list of **open simplicity items** in its notes, each with an id, source,
-file:line and cut, and the coordinator's brief points to it so a successor
-can find it. Before each check, add the `simplicity:` findings recorded in
+one **simplicity list** in its notes: open items, each with an id, its lane
+(the orchestrator and plan key whose work it is in), the commit it was seen
+at, file:line and the cut; and accepted items with their reason. Send the
+list's path to the coordinator, which records it in its brief (it records it
+directly when it commissions the checks), so a successor finds it. Before each check, add the `simplicity:` findings recorded in
 the brief of every orchestrator whose phases are in the range; in managed
 delivery, read those briefs through the state paths in the owner index, so a
 milestone that joins several lanes gets each lane's findings. After the check,
-close the items it reports gone and add its new ones. An item stays open
+close an item only when the reviewer reports it gone; an item whose lane is
+not in the checked range is reported `not in range` and stays open. Add the
+new items with their lane and the checked commit. An item stays open
 across checks until it is disposed of: at each milestone, dispose of every
 open item, also when the milestone reuses a check that already covers HEAD.
 Either schedule a cleanup slice in the plan (an ordinary phase, verified by
