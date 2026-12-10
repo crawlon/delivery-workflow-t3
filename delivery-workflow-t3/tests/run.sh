@@ -173,6 +173,12 @@ out=$(cfc gate --log "$cf/bin.md" --id M1 --head "$M1" --lanes api --revision r1
 check "conformance: notes that are not UTF-8 exit 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "not UTF-8 text"'
 out=$( cd "$cf/r" && PATH=/var/empty "$(command -v python3)" "$bin/pl-conformance" gate --log "$cf/nest.md" --id M1 --head HEAD --lanes api --revision r1 2>&1 ); rc=$?
 check "conformance: git missing from PATH exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "cannot run git"'
+( cd "$cf/r" && git tag amb "$M1" && git branch amb "$M1b" )
+out=$(cfc gate --log "$cf/nest.md" --id M1 --head amb --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a name that is both a branch and a tag exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "amb names more than one ref"'
+printf '``conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10``\n' "$M1" > "$cf/span.md"
+out=$(cfc gate --log "$cf/span.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
+check "conformance: a record in a double-backtick code span reads like a bare one" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
 # A partial clone never fetches a recorded commit it lacks: the script stays offline.
 ( cd "$cf/r" && git config uploadpack.allowFilter true ) && git clone -q --filter=blob:none "file://$cf/r" "$cf/pc" 2>/dev/null
 ( cd "$cf/r" && git switch -q main && echo z >> base && git commit -qam later )

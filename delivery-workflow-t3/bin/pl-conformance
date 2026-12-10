@@ -30,9 +30,9 @@ COUNT = re.compile(r"^[0-9]+$")
 # A record: its prefix starts the line (after indentation, list or quote markers, backticks). A prefix
 # closed by a backtick ("`conformance-check:` was fixed") is a mention, not a record; anything else
 # that starts with a prefix is parsed strictly, so a mistyped record is an error, never skipped.
-RECORD = re.compile(r"^(?:\s|[>*+`-]|[0-9]+[.)]|\[[ xX]\])*(conformance-check|blocker-update|milestone-accepted):(?!`)\s*(.*?)`?\s*$")
+RECORD = re.compile(r"^(?:\s|[>*+`-]|[0-9]+[.)]|\[[ xX]\])*(conformance-check|blocker-update|milestone-accepted):(?!`)\s*(.*?)[`\s]*$")
 DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1")  # never fetch a missing object: stay offline
+ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1", LC_ALL="C")  # never fetch a missing object: stay offline
 
 
 class Fail(Exception):
@@ -54,11 +54,14 @@ def git(*args, ok=(0,)):
         raise Fail(f"cannot run git: {e.strerror}")
     if r.returncode not in ok:
         raise Fail(f"git {' '.join(args)}: {r.stderr.strip() or 'exit ' + str(r.returncode)}")
-    return r.returncode, r.stdout.strip()
+    return r.returncode, r.stdout.strip(), r.stderr
 
 
 def commit(ref, where, recorded=False):
-    rc, out = git("rev-parse", "--verify", "--quiet", "--end-of-options", ref + "^{commit}", ok=(0, 1, 128))
+    rc, out, err = git("-c", "core.warnAmbiguousRefs=true", "rev-parse", "--verify", "--end-of-options",
+                       ref + "^{commit}", ok=(0, 1, 128))
+    if "is ambiguous" in err:  # a branch and a tag of one name: git would pick one silently
+        raise Fail(f"{where}: {ref} names more than one ref; give a full commit id or refs/heads/... or refs/tags/...")
     if rc != 0 or not out:
         raise Fail(f"{where}: {ref} is not a commit here (fetch it, or fix the record)")
     if recorded and ref != out:
