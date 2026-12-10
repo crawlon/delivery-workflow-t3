@@ -264,24 +264,23 @@ don't run a check just for one ruling.
 
 Coalesce triggers that fall together, and record with each check's verdict
 its kind (`milestone` or `between`), each lane it listed with the commit it
-checked, and the reference and plan revision it assessed. **Ranges.** A check
-between milestones covers each lane from the merge base of HEAD and the
-commit the last check recorded for it (or the lane's start) to HEAD
-(`git merge-base <commit> HEAD`, so a lane that went on from its own tip after
-a merge is never compared with a commit it does not contain). A **milestone
-check** reviews the whole milestone as one range: every lane it includes
-together, from the last accepted milestone that included every one of those
-lanes and that HEAD contains (or the plan's base) to HEAD, integration
-changes included. **Empty ranges.** Leave out a lane whose range is empty
-(its start is HEAD itself), and skip the check when every lane is left out,
-with two exceptions, where the lane is listed with its commit and the
-reviewer reads that commit's code against the current reference and plan:
-every lane a plan revision that changes structure or adds a new path
-affects, and a milestone whose check has no stand-in. **Stand-in.** An
-earlier milestone check stands in for a milestone's check only when it
-recorded the same commit for every lane the milestone includes (it may have
-listed more lanes), assessed the current reference and plan revision, and
-left no open blocker; a check between milestones never does. Commission a fresh read-only `pl-verifier` on the
+checked, and the reference and plan revision it assessed. **What a check
+reads.** The reviewer judges the code at each listed commit against the
+current reference and plan; a lane's range only shows where that code
+changed, and the chunk review reads it for cross-phase defects. A range runs
+from the merge base of its starting commit and the lane's commit to the
+lane's commit (`git merge-base <start> <commit>`, so a lane that went on from
+its own tip after a merge is never compared with a commit it does not
+contain). **Between milestones**, list each lane whose range from the last
+check that listed it (or from the lane's start) is not empty and,
+after a plan revision that changes structure or adds a new path, every lane
+the revision affects, moved or not; skip the check when no lane is listed. A
+**milestone check** always runs, at the milestone's integration commit, over
+every lane it includes together: its range starts at the last accepted
+milestone that included every one of those lanes and that this commit
+contains (or the plan's base), integration changes included. No other check
+stands in for it, and where its range is empty the chunk review reads the
+combined code at that commit against the current plan. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,
@@ -344,17 +343,16 @@ one **simplicity list** in its notes: open items, each with an id, its lane
 at, file:line and the cut; and accepted items with their reason. Send the
 list's path to the coordinator, which records it in its brief (it records it
 directly when it commissions the checks), so a successor finds it. Before each check, add the `simplicity:` findings recorded in
-the brief of every orchestrator whose phases are in the range; in managed
+the brief of every orchestrator whose lane the check lists; in managed
 delivery, read those briefs through the state paths in the owner index, so a
 milestone that joins several lanes gets each lane's findings. After the check,
-close an item only when the reviewer reports it gone; an item the check did
-not cover (its lane is not in the range, or HEAD does not contain its commit
-seen) is reported `not in range` and stays open. Give the reviewer the lanes
-in the range. Add the new items with their lane and the checked commit. An
+close an item only when the reviewer reports it gone. The reviewer judges
+each item at the commit listed for its lane; an item whose lane is not listed,
+or whose commit seen that commit does not contain, is reported `not in range`
+and stays open. Add the new items with their lane and its checked commit. An
 item stays open across checks until it is disposed of: at each milestone,
 dispose of every open item whose lane the milestone includes and whose
-commit seen its HEAD contains, also when it reuses an earlier milestone check
-that stands in for its own. Other items stay open, and the milestone goes ahead.
+commit seen the milestone's commit contains. Other items stay open, and the milestone goes ahead.
 Either schedule a cleanup slice in the plan (an ordinary phase, verified by
 the normal chain) or record it as accepted with the reason, and list accepted
 items in the next check's brief. Between milestones, leave items open unless a

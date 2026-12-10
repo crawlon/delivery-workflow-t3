@@ -269,9 +269,9 @@ that route, with the same title as the gating review plus `-second`
 review or conformance check it accompanies; it reads the same candidate.
 
 ```text
-Second opinion on [Phase N: title | the same range(s), lanes in range and lanes to read whole, with their commits, as the conformance check it accompanies] as a read-only reviewer. You did not write it.
+Second opinion on [Phase N: title | the same lanes, commits and ranges as the conformance check it accompanies] as a read-only reviewer. You did not write it.
 
-Repository path and candidate: [path; base commit and diff scope, or the conformance check's range(s)]
+Repository path and candidate: [path; base commit and diff scope, or the conformance check's Lanes and commits, Range, and Plan lines]
 Architecture reference and invariants: [path + ids and text, or none recorded]
 Accepted exceptions and accepted simplicity: [items, or none]
 
@@ -408,11 +408,16 @@ same time (DESIGN.md H18).
 
 ```text
 Conformance check: does the code still follow the architecture reference?
-You are read-only and did not write the code or the reference.
+You are read-only and did not write the code or the reference. Judge the code
+at each listed commit against the current reference and plan; a range only
+shows where it changed. Read each lane at its own commit (`git show
+<commit>:<path>`, or a worktree at it).
 
 Architecture reference: [tracked path, revision, or none recorded: then return NO REFERENCE and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
-Range: [milestone check: the last accepted milestone that included every one of these lanes and that HEAD contains, or the plan base]..[HEAD] for all lanes together | [between milestones: per lane, merge base of HEAD and the commit the last check recorded for it, or its start]..[HEAD], lanes with empty ranges left out; integration changes included; lanes in range: [orchestrator and plan key: commit, for each]; lanes to read whole at their commit against the current reference and plan: [lane: commit, and the changed invariants or new path, after a structural or new-path revision or for a milestone with no stand-in; or none]; plan and adopted revision: [paths/commit]
+Lanes and commits: [milestone check: the integration commit, and every lane it includes | between milestones: each listed lane (orchestrator and plan key) with its commit]
+Range: [milestone check: the last accepted milestone that included every one of these lanes and that the commit contains, or the plan base]..[commit] for all lanes together, integration changes included | [between milestones: per lane, merge base of the last check's recorded commit for it (or its start) and its commit]..[commit], or `none` for a lane listed only because the revision affects it
+Plan and adopted revision: [paths/commit]; changed invariants or new path since the last check: [ids or path, or none]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
 Open simplicity items: [every item not yet disposed of, from phase reviews or earlier checks: id, lane, commit seen, file:line, cut; or none]
@@ -433,14 +438,17 @@ Accepted simplicity: [items accepted at earlier checks and why, or none]
    blocker or nonblocking; end each blocker with `Reach:` the live caller or
    input that triggers it, or the contract, invariant or criterion it breaks;
    a defect with neither is nonblocking. Don't repeat single-phase findings already recorded.
+   Where a range is empty, read the code at its commit for what the plan
+   now asks.
 6. Simplicity: read the range for over-engineering that only shows across
    phases (use the ponytail-review skill if installed, otherwise its four
    targets): a layer, interface or option added for one caller, an abstraction
    only one phase uses, a dependency that a few lines or the standard library
    would replace, duplicated helpers. An open item is in range when its lane
-   is listed and HEAD contains its commit seen (`git merge-base --is-ancestor
-   <commit seen> HEAD`), even if that commit is older than the range. For
-   each such item, say at HEAD whether it still stands or is gone; every other
+   is listed and that lane's commit contains its commit seen (`git merge-base
+   --is-ancestor <commit seen> <lane commit>`), even if that commit is older
+   than the range. For each such item, say at the lane's commit whether it
+   still stands or is gone; every other
    item is `not in range`. Skip what the brief lists as accepted. These
    findings never change the CONFORMANCE verdict.
 Use git and file reads only: do not run tests, builds or the app, and do not

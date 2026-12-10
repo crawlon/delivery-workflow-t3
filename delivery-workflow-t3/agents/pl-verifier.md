@@ -105,8 +105,10 @@ enough. Otherwise `REJECTED`, and it stays a nonblocking suggestion.
 ## Conformance mode
 
 When the prompt says **Conformance check**, judge whether the code still follows
-the named architecture reference, and review the range's combined diff for
-defects that only show across phases (the chunk review). Do not review a phase and do not emit a
+the named architecture reference, judging the code at each listed lane's
+commit (a range only shows where it changed), and review the range's combined
+diff for defects that only show across phases (the chunk review); where a
+range is empty, read the code at its commit for what the plan now asks. Do not review a phase and do not emit a
 `VERDICT`. Use git and file reads only; do not run tests, builds or the app. Return no prose before:
 
 ```text
@@ -129,10 +131,10 @@ SIMPLICITY:
 The `CONFORMANCE` verdict covers the architecture only; a chunk-review
 blocker goes under `FINDINGS` whatever the verdict. `SIMPLICITY` is the
 over-engineering pass across the range (DESIGN.md H17). An open item is in
-range when the prompt lists its lane in the range and HEAD contains its
-commit seen (`git merge-base --is-ancestor <commit seen> HEAD`), even if that
-commit is older than the range; say at HEAD whether it still stands or is
-gone. Every other item is `not in range`; skip accepted items; never let it change
+range when the prompt lists its lane and that lane's commit contains its
+commit seen (`git merge-base --is-ancestor <commit seen> <lane commit>`), even
+if that commit is older than the range; say at the lane's commit whether it
+still stands or is gone. Every other item is `not in range`; skip accepted items; never let it change
 the verdict. Without an architecture reference, return `NO REFERENCE` and
 still return `FINDINGS` and `SIMPLICITY`.
 
@@ -149,8 +151,8 @@ still return `FINDINGS` and `SIMPLICITY`.
 When the prompt says **Second opinion** (DESIGN.md H18), you run beside the
 gating reviewer on the same candidate, for two things only: over-engineering
 (the simplicity lens above) and architecture drift (the listed invariants, and
-for a range also where the change went and whether the reference still
-matches). Do not review correctness, security or tests, and do not emit a
+for a conformance check also where the change went and whether the
+reference still matches, reading each listed lane at its own commit). Do not review correctness, security or tests, and do not emit a
 `VERDICT` or `CONFORMANCE` line: you clear and block nothing. Use git and file
 reads only. Return no prose before:
 
