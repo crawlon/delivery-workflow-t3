@@ -179,6 +179,16 @@ check "conformance: a name that is both a branch and a tag exits 2" '[ $rc -eq 2
 printf '``conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10``\n' "$M1" > "$cf/span.md"
 out=$(cfc gate --log "$cf/span.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
 check "conformance: a record in a double-backtick code span reads like a bare one" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
+printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=1 date=2026-12-10\nblocker-update: id=C1 blockers=0 date=2026-12-10``\n' "$M1" > "$cf/stray.md"
+out=$(cfc gate --log "$cf/stray.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: stray closing backticks on a bare record exit 2, never close a blocker" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "stray.md:2"'
+printf '``conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10`\n' "$M1" > "$cf/half.md"
+out=$(cfc gate --log "$cf/half.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a code span closed with fewer backticks than it opened exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "must close with exactly that"'
+( cd "$cf/r" && git branch "$M1" "$M1b" 2>/dev/null )
+out=$(cfc gate --log "$cf/span.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a full commit id is accepted even when a branch shares its spelling" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
+( cd "$cf/r" && git branch -D "$M1" >/dev/null 2>&1 )
 # A partial clone never fetches a recorded commit it lacks: the script stays offline.
 ( cd "$cf/r" && git config uploadpack.allowFilter true ) && git clone -q --filter=blob:none "file://$cf/r" "$cf/pc" 2>/dev/null
 ( cd "$cf/r" && git switch -q main && echo z >> base && git commit -qam later )

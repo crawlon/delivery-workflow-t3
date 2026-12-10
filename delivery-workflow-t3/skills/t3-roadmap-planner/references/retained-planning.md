@@ -388,7 +388,8 @@ Each conformance check, each change to a check's open blockers and each
 accepted milestone is a line of its own in the commissioner's notes, the file
 that holds the simplicity list, so `pl-conformance` can read it (DESIGN.md
 H19). A record starts its line; a list marker, quote marker or backticks
-before it are fine. To mention a record kind in prose, put the prefix in
+before it are fine, and backticks that open the record close it with the same
+number at the end of the line, never stray ones. To mention a record kind in prose, put the prefix in
 backticks (`` `conformance-check:` ``) or not at the start of the line; any
 other line that starts with a prefix is read as a record, so a mistyped one
 stops the script instead of being skipped. A

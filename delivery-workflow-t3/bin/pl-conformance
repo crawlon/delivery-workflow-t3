@@ -30,7 +30,8 @@ COUNT = re.compile(r"^[0-9]+$")
 # A record: its prefix starts the line (after indentation, list or quote markers, backticks). A prefix
 # closed by a backtick ("`conformance-check:` was fixed") is a mention, not a record; anything else
 # that starts with a prefix is parsed strictly, so a mistyped record is an error, never skipped.
-RECORD = re.compile(r"^(?:\s|[>*+`-]|[0-9]+[.)]|\[[ xX]\])*(conformance-check|blocker-update|milestone-accepted):(?!`)\s*(.*?)[`\s]*$")
+# A record opened inside a code span must close it with the same number of backticks.
+RECORD = re.compile(r"^((?:\s|[>*+`-]|[0-9]+[.)]|\[[ xX]\])*)(conformance-check|blocker-update|milestone-accepted):(?!`)\s*(.*?)\s*$")
 DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1", LC_ALL="C")  # never fetch a missing object: stay offline
 
@@ -60,11 +61,13 @@ def git(*args, ok=(0,)):
 def commit(ref, where, recorded=False):
     rc, out, err = git("-c", "core.warnAmbiguousRefs=true", "rev-parse", "--verify", "--end-of-options",
                        ref + "^{commit}", ok=(0, 1, 128))
+    if rc == 0 and out == ref:  # a full commit id names itself, whatever refs share its spelling
+        return out
     if "is ambiguous" in err:  # a branch and a tag of one name: git would pick one silently
         raise Fail(f"{where}: {ref} names more than one ref; give a full commit id or refs/heads/... or refs/tags/...")
     if rc != 0 or not out:
         raise Fail(f"{where}: {ref} is not a commit here (fetch it, or fix the record)")
-    if recorded and ref != out:
+    if recorded:
         raise Fail(f"{where}: {ref} is not a full commit id (records name commits, never refs)")
     return out
 
@@ -102,8 +105,13 @@ def read_records(path):
         m = RECORD.match(line)
         if not m:
             continue
-        kind_of, where, fields = m.group(1), f"{path}:{i}", {}
-        for tok in m.group(2).split():
+        kind_of, where, fields, body = m.group(2), f"{path}:{i}", {}, m.group(3)
+        span = "`" * m.group(1).count("`")
+        if span:
+            if not body.endswith(span) or body.endswith(span + "`"):
+                raise Fail(f"{where}: the record opens with {span} and must close with exactly that")
+            body = body[:-len(span)]
+        for tok in body.split():
             k, eq, v = tok.partition("=")
             if not eq:
                 raise Fail(f"{where}: {tok!r} is not key=value")
