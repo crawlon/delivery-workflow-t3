@@ -265,8 +265,9 @@ for the owner waited until the human typed `go on` (DESIGN.md H8).
   `HUMAN NEEDED: <child's name>: failed run (<error>) → <child's link>` up
   ([human questions out of view](#human-questions-out-of-view)). Never pick a
   provider, model, options or replacement outside a recorded route. An H18
-  second opinion or second consultant is the exception: after its one retry
-  it is recorded and skipped, never passed up
+  second opinion or second consultant is the exception: after its one retry on
+  an execution error, or at once on a denial, refusal or cancellation, it is
+  recorded and skipped, never passed up
   ([second opinion](agent-prompts.md#second-opinion)).
 - **Tell the human what to watch.** When your turn ends waiting on one child,
   your reply names it with its link, so a `failed` status in T3's agent tree

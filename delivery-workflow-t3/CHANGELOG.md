@@ -38,8 +38,8 @@ it.
   a `Second:` line for the twice-weekly review, which recommends after 20
   rounds. "No dual review" and "Gemini is not a review route" still hold for
   gating; `pl-verifier` gains a second-opinion mode; `check-profiles.py`
-  requires both rows to be read-only (two `run.sh` cases).
-- 29 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+  requires both rows to be complete read-only routes (`run.sh` cases).
+- 31 regression scenarios; a 1.9.0 migration note; README Ponytail section.
 - **Codex review (Verifier-dw3-1.9.0-1, Astra / high): 5 blockers, 1 minor,
   all fixed.** The simplicity pass also runs without an architecture
   reference; the verifier's standing conformance output has `SIMPLICITY`;
@@ -76,9 +76,17 @@ it.
   breach goes to the gating reviewer, `at risk` is recorded; the owner, the
   planner's outside view and the root-cause consult use the second
   consultant; A11 covers it; the profile check rejects incomplete second
-  rows (four `run.sh` cases); evaluation lines share one prefix and live in
+  rows; evaluation lines share one prefix and live in
   the commissioner's notes; the migration asks for Antigravity consent; the
   second-opinion prompt carries its own output block.
+- **Fourth parallel re-check** (Verifier-dw3-1.9.0-8 Astra: 2 blockers, 2
+  minor; Verifier-dw3-1.9.0-9 Neon: `PASS` with 3 minor, missing both
+  blockers; all confirmed and fixed). A check is reused only for the same
+  HEAD and every lane; otherwise each lane is checked from the last commit a
+  check listing it covered, so a lane added at a checked HEAD gets its whole
+  range; the check's lanes go into the notes; a migration scenario for
+  Antigravity consent; the profile check rejects a `null` second row; the
+  second-consultant line has one complete format and the refusal rule.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no

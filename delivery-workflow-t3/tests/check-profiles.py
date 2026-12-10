@@ -86,9 +86,9 @@ for f in sorted(folder.glob('*.json')):
     # H18: the optional second opinion and second consultant are read-only
     # pl-verifier / pl-planner routes.
     for key, tmpl in (('verifier', 'pl-verifier'), ('consultants', 'pl-planner')):
-        r = prof.get(key, {}).get('second')
-        if r is None:
+        if 'second' not in prof.get(key, {}):
             continue
+        r = prof[key]['second']
         if not isinstance(r, dict) or not all(k in r for k in ('provider', 'model', 'template', 'readOnly')):
             print(f'{f.stem}.{key}.second: not a complete route (H18)'); bad += 1
         elif r.get('template') != tmpl or r.get('readOnly') is not True:

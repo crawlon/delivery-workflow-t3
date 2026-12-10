@@ -54,6 +54,7 @@ check "a writable second opinion is reported (H18)" 'bad_profile "p[\"verifier\"
 check "a second opinion without a provider is reported (H18)" 'bad_profile "del p[\"verifier\"][\"second\"][\"provider\"]" "verifier.second: not a complete route"'
 check "a second consultant without a provider is reported (H18)" 'bad_profile "del p[\"consultants\"][\"second\"][\"provider\"]" "consultants.second: not a complete route"'
 check "a second opinion that is not a route object is reported (H18)" 'bad_profile "p[\"verifier\"][\"second\"]=\"neon\"" "verifier.second: not a complete route"'
+check "a second opinion set to null is reported (H18)" 'bad_profile "p[\"verifier\"][\"second\"]=None" "verifier.second: not a complete route"'
 check "a second consultant on a non-planner route is reported (H18)" 'bad_profile "p[\"consultants\"][\"second\"][\"template\"]=\"pl-verifier\"" "consultants.second: must be a read-only pl-planner route"'
 check "a Codex consultant with the Claude effort key is reported" 'bad_profile "o=p[\"consultants\"][\"deep\"][\"options\"]; o[\"effort\"]=o.pop(\"reasoningEffort\")" "consultants.deep: gpt-6.2-astra is not the H11 consultant"'
 check "a reviewer route without a provider is reported" 'bad_profile "del p[\"verifier\"][\"by_author\"][\"other\"][\"ordinary\"][\"provider\"]" "by_author.other.ordinary: not a complete route"'

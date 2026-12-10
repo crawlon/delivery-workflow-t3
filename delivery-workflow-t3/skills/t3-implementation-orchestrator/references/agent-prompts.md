@@ -132,10 +132,14 @@ WOULD CHANGE IT:
 `consultants.outside_view` (the root-cause consult included), send the same
 prompt to that route in parallel, titled like the first consultant plus
 `-second`. Weigh both answers against the evidence and record your decision
-with one line: `Second consultant: used <what>` or `nothing used`, then
-`; +<wall past the first consultant>` (or `failed` / `refused`). A consult is
-answered when the first consultant has answered and the second has answered,
-failed after one retry on an execution error, or been refused (no retry).
+with one line in this form, whatever the outcome:
+`Second consultant: <used <what> | nothing used | failed | refused>; +<wall past the first consultant>`.
+Classify a failure under
+[refusals and failures](execution-modes.md#refusals-and-failures): an
+execution error gets one retry; a denial, refusal or cancellation none; it
+never raises `HUMAN NEEDED`. A consult is answered when the first consultant
+has answered and the second has answered, failed after its retry, or been
+refused.
 
 Ask follow-ups on the same question in the same consultant thread
 (`t3_thread_send`) while its evidence still holds; it keeps its context, and a
@@ -408,7 +412,7 @@ You are read-only and did not write the code or the reference.
 
 Architecture reference: [tracked path, revision, or none recorded: then return NO REFERENCE and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
-Range: [last checked commit]..[HEAD]; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
+Range: per lane in range, [last commit a check listing that lane covered, or the lane's start]..[HEAD], integration changes included; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
 Open simplicity items: [every item not yet disposed of, from phase reviews or earlier checks: id, lane, commit seen, file:line, cut; or none]

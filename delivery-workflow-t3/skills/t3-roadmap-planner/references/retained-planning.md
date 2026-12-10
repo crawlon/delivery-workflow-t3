@@ -262,10 +262,12 @@ don't run a check just for one ruling.
   the coordinator puts `CONFORMANCE DUE` in its first line when it is reached,
   as it does for the review checkpoint).
 
-Coalesce triggers that fall together, and skip the check when the last one
-already covers HEAD and listed every lane the work in question includes
-(record each check's lanes with its verdict); otherwise run it for the lanes
-it lacked. Commission a fresh read-only `pl-verifier` on the
+Coalesce triggers that fall together. Skip the check only when the last one
+checked this same HEAD and listed every lane the work in question includes;
+record each check's lanes with its verdict. Otherwise run it for all those
+lanes, each from the last commit a check listing that lane covered (or the
+lane's start) to HEAD, integration changes included: a lane added at an
+already checked HEAD still gets its whole unreviewed range. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,
@@ -303,8 +305,8 @@ check has four parts:
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
 (the last when none is recorded: only the chunk review and simplicity pass
 ran, and the milestone gate reads their findings). Spot-check its
-key claims and record the verdict, the commit it checked and the date in your
-notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
+key claims and record the verdict, the commit it checked, the lanes it listed
+and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
 `NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
 role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict and checked
