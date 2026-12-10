@@ -333,13 +333,13 @@ in the same job, never as a separate one (A12).
 Conformance check: does the code still follow the architecture reference?
 You are read-only and did not write the code or the reference.
 
-Architecture reference: [tracked path, revision, or none recorded: then report "no reference" for steps 1-4 and do step 5 only]
+Architecture reference: [tracked path, revision, or none recorded: then report "no reference" for steps 1-4 and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
 Range: [last checked commit]..[HEAD]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
-Recorded simplicity findings: [phase, file:line and cut from the phase reviews in the range, or none]
-Accepted simplicity: [what the planner accepted at earlier checks and why, or none]
+Open simplicity items: [every item not yet disposed of, from phase reviews in the range or earlier checks: id, source, file:line, cut; or none]
+Accepted simplicity: [items accepted at earlier checks and why, or none]
 
 1. Where the change went: group changed lines in the range by the reference's
    modules (git diff --stat / numstat), and list changed files the map does not
@@ -360,8 +360,8 @@ Accepted simplicity: [what the planner accepted at earlier checks and why, or no
    phases (use the ponytail-review skill if installed, otherwise its four
    targets): a layer, interface or option added for one caller, an abstraction
    only one phase uses, a dependency that a few lines or the standard library
-   would replace, duplicated helpers. For each recorded simplicity finding say
-   whether it still stands. Skip what the brief lists as accepted. These
+   would replace, duplicated helpers. For each open item say whether it still
+   stands. Skip what the brief lists as accepted. These
    findings never change the CONFORMANCE verdict.
 Use git and file reads only: do not run tests, builds or the app, and do not
 edit, stage, commit, push, or run live actions. Return no prose before:
@@ -378,7 +378,8 @@ QUEUED STEPS:
 FINDINGS:
 - none, or blocker | nonblocking: cross-phase defect — file:line — Reach: ...
 SIMPLICITY:
-- none, or file:line — what to cut — what replaces it — rough lines saved; recorded findings: still stands | gone
+- new: none, or file:line — what to cut — what replaces it — rough lines saved
+- open items: none, or <id>: still stands | gone
 
 CONFORMS: every invariant holds or is breached only by an accepted exception,
 growth is on the planned path, and the reference matches. DRIFTING: an invariant

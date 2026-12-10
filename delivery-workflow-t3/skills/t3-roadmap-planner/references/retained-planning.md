@@ -227,7 +227,7 @@ architecture, the reference names which one is authoritative for each topic. If
 none exists, the planner writes it early: describe the code as built, and mark
 each part built, built but switched off, or planned. Execution does not wait for
 it (verifiers get "none recorded" meanwhile), and a short plan may skip it;
-without a reference the check still runs as a chunk review only, so the
+without a reference the check still runs as a chunk review and simplicity pass, so the
 milestone gate can be met. The
 reference is a planning document; add its path to the planner's authorized
 documents in the bounded agreement. For paths outside the planner's custody (for
@@ -288,9 +288,8 @@ check has four parts:
 4. **The simplicity pass** (DESIGN.md H17). Over-engineering across the range:
    layers or options added for one caller, abstractions one phase uses,
    dependencies the standard library would replace, duplicated helpers. Give
-   the reviewer the `simplicity:` findings the coordinator recorded from phase
-   reviews in the range, and what you accepted at earlier checks, so it says
-   which still stand and doesn't raise accepted ones again.
+   the reviewer your open simplicity items and the accepted ones (below), so
+   it says which still stand and doesn't raise accepted ones again.
 
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED`. Spot-check its
 key claims and record the verdict, the commit it checked and the date in your
@@ -311,14 +310,21 @@ phase verified by the normal chain (`high_impact` when the repair touches
 high-impact work), and a milestone is not accepted while one
 is open. Nonblocking chunk findings go with your next message.
 
-**Simplicity findings** never change the verdict and never hold a milestone.
-Read the `SIMPLICITY:` section when you record the verdict (the coordinator
-does this when there is no planner). At a milestone
-check, decide for each finding that still stands: schedule a cleanup slice in
-the plan (an ordinary phase, verified by the normal chain), or record it as
-accepted, with the reason, in your notes, and list it as accepted in the next
-check's brief. Between milestones, leave findings for the next milestone unless
-a queued step would build on the excess; then tighten that step's scope.
+**Simplicity items** never change the verdict and never hold a milestone.
+Whoever commissions the check (you, or the coordinator without a planner) keeps
+one list of **open simplicity items** in its notes, each with an id, source,
+file:line and cut, and the coordinator's brief points to it so a successor
+can find it. Before each check, add the `simplicity:` findings recorded in
+the brief of every orchestrator whose phases are in the range; in managed
+delivery, read those briefs through the state paths in the owner index, so a
+milestone that joins several lanes gets each lane's findings. After the check,
+close the items it reports gone and add its new ones. An item stays open
+across checks until it is disposed of: at each milestone, dispose of every
+open item, also when the milestone reuses a check that already covers HEAD.
+Either schedule a cleanup slice in the plan (an ordinary phase, verified by
+the normal chain) or record it as accepted with the reason, and list accepted
+items in the next check's brief. Between milestones, leave items open unless a
+queued step would build on the excess; then tighten that step's scope.
 
 **Suggested guards.** Where code can enforce an invariant (an import-boundary
 lint, an exported API schema checked in review), propose it as an ordinary plan

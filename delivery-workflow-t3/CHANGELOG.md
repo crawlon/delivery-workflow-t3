@@ -12,9 +12,9 @@ it.
   library, unneeded dependency, speculative abstraction, unused flexibility)
   and report each as a nonblocking `simplicity:` finding with what to cut. It
   blocks only when the excess breaks a stated criterion, ruling, invariant or
-  requirement. A review with only nonblocking findings is a `PASS`, so it is
-  no red under H13 and starts no repair round; the orchestrator records the
-  findings in its notes and brief (`delegated-jobs.md` → Finding and repair
+  requirement. A review with only nonblocking findings and enough evidence is
+  a `PASS`, so it is no red under H13 and starts no repair round; the
+  orchestrator records the findings in its brief (`delegated-jobs.md` → Finding and repair
   scope).
 - **The conformance check has a simplicity pass** (H17). Step 6 of the
   conformance prompt looks for over-engineering across the range, says which
@@ -26,7 +26,15 @@ it.
 - **No new job or model** (A12). Both checks run inside the reviews already
   in the loop, on their H3 and chunk-review routes. Neon (Antigravity) stays
   an outside view the human may ask for.
-- 6 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+- 12 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+- **Codex review (Verifier-dw3-1.9.0-1, Astra / high): 5 blockers, 1 minor,
+  all fixed.** The simplicity pass also runs without an architecture
+  reference; the verifier's standing conformance output has `SIMPLICITY`;
+  open items stay in the commissioner's notes until a milestone disposes of
+  them, also when it reuses a check; the commissioner collects each lane's
+  findings through the owner index; a live caller does not make an
+  over-engineering blocker (it needs a broken rule); an `INCONCLUSIVE` keeps
+  its verdict and counts.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no

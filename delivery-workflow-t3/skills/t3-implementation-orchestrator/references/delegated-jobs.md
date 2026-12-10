@@ -156,14 +156,17 @@ requirement, or an exception used beyond its approved scope, can block. A
 preference or future target is a nonblocking improvement.
 
 **Simplicity findings** (DESIGN.md H17). The verifier reports over-engineering
-as nonblocking findings starting `simplicity:`. A review whose findings are all
-nonblocking is a `PASS`: it is not a red for the root-cause consult and starts
-no repair round. Record each one in your notes (phase, file:line, the cut) and
-pass the list to the next conformance check, which decides what still stands
-for the planner. Don't fold a cut into the phase after its `PASS`; a cut you
+as nonblocking findings starting `simplicity:`. Nonblocking findings never make
+a round red by themselves: a review with only nonblocking findings and enough
+evidence is a `PASS`, starts no repair round and does not count for the
+root-cause consult. Keep the verdict the reviewer returned: an `INCONCLUSIVE`
+for missing evidence stays one and counts under H13. Record each `simplicity:`
+finding in the brief's architecture line (phase, file:line, the cut); whoever
+commissions the next conformance check collects it from there. Don't fold a cut into the phase after its `PASS`; a cut you
 make before then is part of the diff and gets the normal review. A
-`simplicity:` finding that names a broken criterion, ruling, invariant or
-requirement with `Reach:` is an ordinary blocker.
+`simplicity:` finding that names the criterion, ruling, invariant or
+requirement it breaks is an ordinary blocker; a live caller alone shows the
+code is used, not that a rule is broken.
 
 **Reach.** Each blocker states how it is reached (`Reach:` in the finding): the
 live caller, entry point or real input that triggers it, or the acceptance
@@ -173,7 +176,10 @@ defect reachable only through inputs no caller produces, or only by tampering
 with a fixture or harness, is a nonblocking improvement marked `unreachable`.
 Before ordering a repair, open the cited caller or contract. When a blocker
 lacks `Reach:` but you find a live caller or broken contract yourself, record
-it and repair: confirming a blocker is not overruling it. When you find no
+it and repair: confirming a blocker is not overruling it. A blocker raised for
+over-engineering (H17) also needs the criterion, ruling, invariant or
+requirement it breaks; finding its caller does not supply that, so without one
+use the clarification below. When you find no
 reach, or the code contradicts the cited one, record the evidence and use the
 clarification and bounded adjudication; do not reclassify it yourself, and do not spend a repair round on it
 before the ruling.

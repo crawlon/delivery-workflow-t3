@@ -16,10 +16,11 @@ per release, not one per lane.
 ## 1.9.0
 
 - **Simplicity checks.** From the next phase review on, verifiers report
-  `simplicity:` findings. Record them in the brief's architecture line
-  ("recorded simplicity findings since it") and pass them to the next
-  conformance check, whose brief also lists what the planner accepted
-  (none at first). Phases already green are not reviewed again for this.
+  `simplicity:` findings. The orchestrator records them in its brief's
+  architecture line. Whoever commissions the conformance check (the planner,
+  or the coordinator without one) starts an empty list of open simplicity
+  items in its notes and points the brief to it. Phases already green are not
+  reviewed again for this.
 - Re-confirm: nothing. No route or model changes.
 
 ## 1.8.0

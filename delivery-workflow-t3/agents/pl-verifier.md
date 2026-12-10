@@ -117,10 +117,17 @@ QUEUED STEPS:
 - none, or which step would deepen which breach
 FINDINGS:
 - none, or blocker | nonblocking: cross-phase defect — file:line — Reach: ...
+SIMPLICITY:
+- new: none, or file:line — what to cut — what replaces it — rough lines saved
+- open items: none, or <id>: still stands | gone
 ```
 
 The `CONFORMANCE` verdict covers the architecture only; a chunk-review
-blocker goes under `FINDINGS` whatever the verdict.
+blocker goes under `FINDINGS` whatever the verdict. `SIMPLICITY` is the
+over-engineering pass across the range (DESIGN.md H17): say for each open
+item the prompt lists whether it still stands, skip accepted items, and never
+let it change the verdict. Without an architecture reference, still return
+`FINDINGS` and `SIMPLICITY`.
 
 - `CONFORMS`: every invariant holds or is breached only by an accepted
   exception, growth is on the planned path, and the reference matches.
