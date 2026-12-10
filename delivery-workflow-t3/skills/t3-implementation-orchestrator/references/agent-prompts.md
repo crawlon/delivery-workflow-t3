@@ -269,7 +269,7 @@ that route, with the same title as the gating review plus `-second`
 review or conformance check it accompanies; it reads the same candidate.
 
 ```text
-Second opinion on [Phase N: title | the same range(s) and lanes in range as the conformance check it accompanies] as a read-only reviewer. You did not write it.
+Second opinion on [Phase N: title | the same range(s), lanes in range and lanes to read whole, with their commits, as the conformance check it accompanies] as a read-only reviewer. You did not write it.
 
 Repository path and candidate: [path; base commit and diff scope, or the conformance check's range(s)]
 Architecture reference and invariants: [path + ids and text, or none recorded]
@@ -412,7 +412,7 @@ You are read-only and did not write the code or the reference.
 
 Architecture reference: [tracked path, revision, or none recorded: then return NO REFERENCE and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
-Range: [milestone check: merge base of HEAD and the last accepted milestone that included every one of these lanes, or the plan base]..[HEAD] for all lanes together | [between milestones: per lane whose range is not empty, merge base of HEAD and the last check listing it or its start]..[HEAD]; integration changes included; changed invariants to reassess at HEAD: [ids after a structural revision, or none]; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
+Range: [milestone check: the last accepted milestone that included every one of these lanes and that HEAD contains, or the plan base]..[HEAD] for all lanes together | [between milestones: per lane, merge base of HEAD and the commit the last check recorded for it, or its start]..[HEAD], lanes with empty ranges left out; integration changes included; lanes in range: [orchestrator and plan key: commit, for each]; lanes to read whole at their commit against the current reference and plan: [lane: commit, and the changed invariants or new path, after a structural or new-path revision or for a milestone with no stand-in; or none]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
 Open simplicity items: [every item not yet disposed of, from phase reviews or earlier checks: id, lane, commit seen, file:line, cut; or none]

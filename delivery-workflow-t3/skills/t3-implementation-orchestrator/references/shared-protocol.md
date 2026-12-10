@@ -878,7 +878,7 @@ provider (DESIGN.md H6). An unconfirmed range is confirmed first, as for a
 candidate ([verification chain](delegated-jobs.md#verification-chain) step 2). Its blockers become
 repair phases verified by the normal choice (high-impact strength when the
 repair touches high-impact work). Before a milestone is accepted or merged, the
-milestone check (the chunk review over the whole milestone range) must cover
+milestone check (the chunk review over the whole milestone range) of the current reference and plan revision must cover
 its HEAD and every lane it includes, with no open blocker.
 
 **Disputed findings** (`verifier.adjudicator.<raising model id>`). `BLOCKED`
@@ -1050,7 +1050,7 @@ Next observable result and actor; last outcome checkpoint and next one:
 Profile rows; provider consent; Codex tier (only if not Standard, with source); authority, pending gates and their sources (thread id, item id), platform refusals beside their grants:
 Evidence: accepted commits, tests/UI/verifier results, validity conditions:
 Planner binding and review checkpoint/backstop (if any); coordinator binding (if managed):
-Architecture reference (path, invariant ids); conformance every N phase commits; last check (verdict, kind, commit, lanes, reference and plan revision, date); simplicity findings recorded since it (phase, commit, file:line, cut); simplicity list (open and accepted): <path in the commissioner's notes>:
+Architecture reference (path, invariant ids); conformance every N phase commits; last check (verdict, kind, lanes with their commits, reference and plan revision, date); simplicity findings recorded since it (phase, commit, file:line, cut); simplicity list (open and accepted): <path in the commissioner's notes>:
 Handover: ready | gaps <list> @<sha>; last efficiency review (date, adopted changes):
 CTX line:
 ```

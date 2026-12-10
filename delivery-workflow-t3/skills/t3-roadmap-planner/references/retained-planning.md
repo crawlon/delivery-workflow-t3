@@ -192,7 +192,7 @@ Return a compact advisory result:
 Goal/plan/checkpoints reviewed; evidence limits:
 Last meaningful capability milestone -> current capability, learning and blocker:
 Cumulative prerequisites: needed now vs before broader adoption; approach assessment:
-Conformance: last verdict, its kind, commit, lanes, reference and plan revision, and date; invariants at risk:
+Conformance: last verdict, its kind, lanes with their commits, reference and plan revision, and date; invariants at risk:
 Efficiency: dominant cost and repeats; proposals (change, what stays, saving, risk):
 Handover: ready | gaps <list> @<sha>:
 Judgment: continue | change approach | pause affected work | need decisive evidence
@@ -263,23 +263,25 @@ don't run a check just for one ruling.
   as it does for the review checkpoint).
 
 Coalesce triggers that fall together, and record with each check's verdict
-its kind (`milestone` or `between`), its lanes and the reference and plan
-revision it assessed. **Ranges.** Every range starts at the merge base of its
-starting commit and HEAD (`git merge-base <start> HEAD`), so a lane that went
-on from its own tip after a merge is never compared with a commit it does not
-contain; a range is empty when that merge base is HEAD itself. A check between
-milestones covers each lane from the last check that listed it (or the lane's
-start) to HEAD; leave out a lane whose range is empty, and skip the check when
-every lane's is. A **milestone check** reviews the whole milestone as one
-range: every lane it includes together, from the last accepted milestone that
-included every one of those lanes (or the plan's base) to HEAD, integration
-changes included. An earlier milestone check stands in for it only when it
-listed every one of those lanes (it may have listed more), its HEAD contains
-this HEAD, and it assessed the current reference and plan revision; a check
-between milestones never does. A plan revision that changes structure is
-never skipped: its check also reassesses the changed invariants against the
-code at HEAD, even when every range is empty, and a milestone whose range is
-empty with nothing to stand in does the same. Commission a fresh read-only `pl-verifier` on the
+its kind (`milestone` or `between`), each lane it listed with the commit it
+checked, and the reference and plan revision it assessed. **Ranges.** A check
+between milestones covers each lane from the merge base of HEAD and the
+commit the last check recorded for it (or the lane's start) to HEAD
+(`git merge-base <commit> HEAD`, so a lane that went on from its own tip after
+a merge is never compared with a commit it does not contain). A **milestone
+check** reviews the whole milestone as one range: every lane it includes
+together, from the last accepted milestone that included every one of those
+lanes and that HEAD contains (or the plan's base) to HEAD, integration
+changes included. **Empty ranges.** Leave out a lane whose range is empty
+(its start is HEAD itself), and skip the check when every lane is left out,
+with two exceptions, where the lane is listed with its commit and the
+reviewer reads that commit's code against the current reference and plan:
+every lane a plan revision that changes structure or adds a new path
+affects, and a milestone whose check has no stand-in. **Stand-in.** An
+earlier milestone check stands in for a milestone's check only when it
+recorded the same commit for every lane the milestone includes (it may have
+listed more lanes), assessed the current reference and plan revision, and
+left no open blocker; a check between milestones never does. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,
@@ -317,12 +319,12 @@ check has four parts:
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
 (the last when none is recorded: only the chunk review and simplicity pass
 ran, and the milestone gate reads their findings). Spot-check its
-key claims and record the verdict, its kind, the commit it checked, the lanes
-it listed and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
+key claims and record the verdict, its kind, the lanes it listed with their
+commits, the reference and plan revision it assessed and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
 `NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
-role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict, kind, checked
-commit and lanes in its brief. Then:
+role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict, kind, lanes
+with their commits and the reference and plan revision in its brief. Then:
 - **DRIFTING:** propose a plan change, or tighten the next slices' scope.
 - **DRIFTED:** bring the human a plan revision. You may ask the coordinator to
   hold a named queued step that would deepen the drift. The coordinator decides,

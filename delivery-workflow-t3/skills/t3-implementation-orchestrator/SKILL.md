@@ -188,7 +188,7 @@ commits, evidence, deferrals and remaining unperformed tracker, push, deploy or
 release actions. Owner-managed completion is `LOCALLY_VERIFIED` with an
 integration deliverable; milestone acceptance stays with the owner. With merge
 authority, do not merge a milestone until a milestone check (the chunk
-review over the whole milestone range) covers its HEAD and every lane it
+review over the whole milestone range) of the current reference and plan revision covers its HEAD and every lane it
 includes, with no open blocker. Standalone
 completion must cover the whole approved plan.
 
