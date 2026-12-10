@@ -1050,7 +1050,7 @@ Next observable result and actor; last outcome checkpoint and next one:
 Profile rows; provider consent; Codex tier (only if not Standard, with source); authority, pending gates and their sources (thread id, item id), platform refusals beside their grants:
 Evidence: accepted commits, tests/UI/verifier results, validity conditions:
 Planner binding and review checkpoint/backstop (if any); coordinator binding (if managed):
-Architecture reference (path, invariant ids); conformance every N phase commits; last check (verdict, commit, lanes, date); simplicity findings recorded since it (phase, commit, file:line, cut); simplicity list (open and accepted): <path in the commissioner's notes>:
+Architecture reference (path, invariant ids); conformance every N phase commits; last check (verdict, kind, commit, lanes, date); simplicity findings recorded since it (phase, commit, file:line, cut); simplicity list (open and accepted): <path in the commissioner's notes>:
 Handover: ready | gaps <list> @<sha>; last efficiency review (date, adopted changes):
 CTX line:
 ```

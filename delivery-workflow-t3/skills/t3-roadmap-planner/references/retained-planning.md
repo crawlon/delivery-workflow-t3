@@ -192,7 +192,7 @@ Return a compact advisory result:
 Goal/plan/checkpoints reviewed; evidence limits:
 Last meaningful capability milestone -> current capability, learning and blocker:
 Cumulative prerequisites: needed now vs before broader adoption; approach assessment:
-Conformance: last verdict, its commit, lanes and date; invariants at risk:
+Conformance: last verdict, its kind, commit, lanes and date; invariants at risk:
 Efficiency: dominant cost and repeats; proposals (change, what stays, saving, risk):
 Handover: ready | gaps <list> @<sha>:
 Judgment: continue | change approach | pause affected work | need decisive evidence
@@ -262,14 +262,16 @@ don't run a check just for one ruling.
   the coordinator puts `CONFORMANCE DUE` in its first line when it is reached,
   as it does for the review checkpoint).
 
-Coalesce triggers that fall together, and record each check's lanes with its
-verdict. **Ranges.** A check between milestones covers each lane from the
-last check that listed it (or the lane's start) to HEAD; skip it when the last
-check already covers HEAD and those lanes. A **milestone check** reviews the
-whole milestone as one range: every lane it includes together, from the
-previous accepted milestone's commit (or the plan's base) to HEAD, integration
-changes included. Only an earlier milestone check of the same HEAD and lanes
-can stand in for it; a check between milestones never does. Commission a fresh read-only `pl-verifier` on the
+Coalesce triggers that fall together, and record each check's kind
+(`milestone` or `between`) and lanes with its verdict. **Ranges.** A check
+between milestones covers each lane from the last check that listed it (or
+the lane's start) to HEAD; leave out a lane already checked at HEAD, and skip
+the check when every lane is. A **milestone check** reviews the whole
+milestone as one range: every lane it includes together, from the last
+accepted milestone that included every one of those lanes (or the plan's
+base) to HEAD, integration changes included. Only an earlier milestone check
+of the same HEAD and lanes can stand in for it; a check between milestones
+never does. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,
@@ -307,11 +309,11 @@ check has four parts:
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
 (the last when none is recorded: only the chunk review and simplicity pass
 ran, and the milestone gate reads their findings). Spot-check its
-key claims and record the verdict, the commit it checked, the lanes it listed
-and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
+key claims and record the verdict, its kind, the commit it checked, the lanes
+it listed and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
 `NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
-role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict, checked
+role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict, kind, checked
 commit and lanes in its brief. Then:
 - **DRIFTING:** propose a plan change, or tighten the next slices' scope.
 - **DRIFTED:** bring the human a plan revision. You may ask the coordinator to
@@ -322,7 +324,7 @@ The conformance verdict is advisory: it never releases gates, resets repair
 bounds or replaces phase verification. A chunk-review blocker is not advisory:
 send it to the coordinator at once, whatever the verdict. It becomes a repair
 phase verified by the normal chain (`high_impact` when the repair touches
-high-impact work), and a milestone is not accepted while one
+high-impact work), and a milestone is not accepted or merged while one
 is open. Nonblocking chunk findings go with your next message.
 
 **Simplicity items** never change the verdict and never hold a milestone.
