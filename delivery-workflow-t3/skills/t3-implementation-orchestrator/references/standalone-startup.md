@@ -73,7 +73,7 @@ Execution profile (profile: default)  coordination: standalone  execution: gated
 - Provider consent: each reviewer provider receives diffs and briefs (or excerpts) for verification and consultation; no secrets
 - Quota: quota=? unless a provider gives a reading
 - Architecture reference: <tracked path> with invariants I1–In | none yet (the planner, or this thread without one, writes it early; execution does not wait, and short plans may skip it)
-- Checkpoints: design review before <contract>; integration check after P<n>; outcome check at P<m>; conformance check with chunk review outside the range's authors (Astra for a Claude-written range, Fable for a Codex-written one) every 10 phase commits and before each milestone is accepted
+- Checkpoints: design review before <contract>; integration check after P<n>; outcome check at P<m>; conformance check with chunk review on a provider other than the range's author (Astra for a Claude-written range, Fable for a Codex-written one; a mixed range by the larger share, an empty range by the listed lanes' code) every 10 phase commits and before each milestone is accepted
 - Bounds: [targets, allowed actions, repair/retry bounds, exclusions]
 - Continuation: after approval, commit Phase N and start Phase N+1
 

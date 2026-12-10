@@ -111,7 +111,8 @@ selection):
    so the ruling is degraded like its verdicts. `tests/check-profiles.py`
    enforces both checks.
 6. Chunk and conformance reviews use `chunk_review.<author>`: on a provider
-   other than the range's author (a mixed range by the larger share), with no
+   other than the range's author (a mixed range by the larger share; an empty
+   range by the listed lanes' code), with no
    cheaper route for small changes.
 7. `confirm` re-checks named fixes only, and only with the human's approval; it
    never alone clears a high-impact phase. The `confirm` row (Sol) serves
