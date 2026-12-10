@@ -191,6 +191,12 @@ check "conformance: a backtick after a bare prefix is a mistyped record, not a m
 printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n`>` blocker-update: id=C1 blockers=0 date=2026-12-10``\n' "$M1" > "$cf/runs.md"
 out=$(cfc gate --log "$cf/runs.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: backtick runs in the markers do not add up to a code span" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "only open one code span"'
+printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n``conformance-check:` id=C2 verdict=DRIFTING kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10``\n' "$M1" "$M1" > "$cf/tick2.md"
+out=$(cfc gate --log "$cf/tick2.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a single backtick after a prefix in a double-backtick span is not a mention" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "tick2.md:2"'
+printf '`conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1` blockers=0 date=2026-12-10`\n' "$M1" > "$cf/early.md"
+out=$(cfc gate --log "$cf/early.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a backtick that closes the span early exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "close its code span early"'
 ( cd "$cf/r" && git branch "$M1" "$M1b" 2>/dev/null )
 out=$(cfc gate --log "$cf/span.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a full commit id is accepted even when a branch shares its spelling" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'

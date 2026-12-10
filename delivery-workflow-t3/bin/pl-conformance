@@ -111,13 +111,15 @@ def read_records(path):
         span = re.search(r"`*$", lead.rstrip()).group()
         if "`" in lead.rstrip()[:len(lead.rstrip()) - len(span)]:
             raise Fail(f"{where}: backticks before the record may only open one code span right before it")
-        if span and body.startswith("`"):
-            continue  # a mention of the prefix in a code span
+        if span and body.startswith(span) and not body.startswith(span + "`"):
+            continue  # a mention: the prefix closes its own code span
         body = body.strip()
         if span:
             if not body.endswith(span) or body.endswith(span + "`"):
                 raise Fail(f"{where}: the record opens with {span} and must close with exactly that")
             body = body[:-len(span)]
+            if re.search(f"(?<!`){span}(?!`)", body):
+                raise Fail(f"{where}: a {span} inside the record would close its code span early")
         for tok in body.split():
             k, eq, v = tok.partition("=")
             if not eq:

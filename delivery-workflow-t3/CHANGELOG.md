@@ -26,7 +26,7 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 62 `run.sh` cases for the script; 17 new and three rewritten regression
+- 64 `run.sh` cases for the script; 18 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -86,12 +86,14 @@ and chose to try one script for the part that cost the most review rounds in
   and they must close with the same number, so stray backticks on a
   `blocker-update:` can no longer close a blocker and give a false READY; a
   full commit id is accepted when a branch shares its spelling.
-- **Seventh parallel review** (Verifier-dw3-1.10.0-13 Astra: 2 blockers,
-  confirmed and fixed). A prefix followed by a backtick is a mention only
+- **Seventh parallel review** (Verifier-dw3-1.10.0-13 Astra: 2 blockers;
+  Verifier-dw3-1.10.0-14 Neon: the same 2 blockers and 1 minor; all confirmed
+  and fixed). A prefix followed by a backtick is a mention only
   inside a code span the line opened, so `conformance-check:` followed directly
   by a backtick with no opening one exits 2 instead of being skipped; backtick
   runs in the markers no longer add up to a span, only one run right before
-  the prefix opens one.
+  the prefix opens one; a mention closes the prefix with exactly the span's
+  backticks; a backtick run inside a span that would close it early exits 2.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for
