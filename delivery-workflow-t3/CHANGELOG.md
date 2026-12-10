@@ -26,7 +26,7 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 55 `run.sh` cases for the script; 13 new and three rewritten regression
+- 57 `run.sh` cases for the script; 14 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -76,6 +76,10 @@ and chose to try one script for the part that cost the most review rounds in
   errors, not "none"; a rejected line is corrected in place with a note, valid
   lines stay append-only; each bad-record test asserts its own error so the
   id-sequence check cannot shadow it.
+- **Fifth parallel review** (Verifier-dw3-1.10.0-9 Astra: 1 blocker, 1
+  minor, confirmed and fixed; Verifier-dw3-1.10.0-10 Neon: pass). A name that
+  is both a branch and a tag exits 2 instead of letting git pick the tag and
+  give a false READY; a record wrapped in a double-backtick code span is read.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for
