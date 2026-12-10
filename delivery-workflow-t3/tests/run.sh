@@ -70,7 +70,7 @@ out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revisi
 check "conformance gate: an open blocker is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "open blocker(s) recorded at .*1 in C3"'
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r2); rc=$?
 check "conformance gate: a check of an older revision is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "revision r1, current r2"'
-printf -- "blocker-update: id=C3 blockers=0 date=2026-12-10\n  Reason: the adjudicator ruled it out. Notes may mention conformance-check: and milestone-accepted: lines freely.\n- \`conformance-check:\` line 8 had verdict=NO REFERENCE; fixed below.\n" >> "$cf/notes.md"
+printf -- "blocker-update: id=C3 blockers=0 date=2026-12-10\n  Reason: the adjudicator ruled it out. Notes may mention conformance-check: and milestone-accepted: lines freely.\n- \`conformance-check:\` line 8 had a misspelled verdict; fixed below.\n" >> "$cf/notes.md"
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
 check "conformance gate: a blocker update to 0 is ready, whatever the verdict; reason and prose lines are not records" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY: milestone check C3 for M1 .* verdict DRIFTING"'
 check "conformance gate: READY prints the acceptance line to send" 'printf %s "$out" | grep -q "^on acceptance, send the commissioner: milestone-accepted: id=M1 head=$M1 lanes=api,ui"'
@@ -150,9 +150,9 @@ check "conformance: a lane name with a comma exits 2" '[ $rc -eq 2 ] && printf %
 echo "conformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@$A2 revision=r1 blockers=0 date=2026-12-10" > "$cf/bad.md"
 out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: check ids out of sequence exit 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "out of sequence, expected C1"'
-printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n    conformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n' "$M1" "$M1" > "$cf/nest.md"
+printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\nconformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n' "$M1" "$M1" > "$cf/nest.md"
 out=$(cfc gate --log "$cf/nest.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
-check "conformance: an indented bare record counts" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C2"'
+check "conformance: a blocking check of another lane set at HEAD holds the gate" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C2"'
 for bad in "ID=C2 verdict=CONFORMS" "C2 verdict=CONFORMS kind=between" "id=C2 verdict=CONFORMS kind=between lanes=api@$M1 revision=r1 blockers=1 date=<YYYY-MM-DD>"; do
   printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\nconformance-check: %s\n' "$M1" "$bad" > "$cf/bad.md"
   out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
@@ -179,6 +179,7 @@ check "conformance: a name that is both a branch and a tag exits 2" '[ $rc -eq 2
 c1="conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@$M1 revision=r1 blockers=1 date=2026-12-10"
 c2="conformance-check: id=C2 verdict=DRIFTING kind=between lanes=api@$M1 revision=r1 blockers=1 date=2026-12-10"
 bu="blocker-update: id=C1 blockers=0 date=2026-12-10"
+ls=$(printf '\342\200\250')  # U+2028, a line separator to Python's splitlines but not to the notes
 n=0
 while IFS= read -r l; do
   n=$((n+1)); printf '%s\n%s\n' "$c1" "$l" > "$cf/nb$n.md"
@@ -199,10 +200,24 @@ conformance-check:\` ${c2#conformance-check: }
 record as (C2 is the next id now): $c2
 - \`conformance-check:\` ${c2#conformance-check: }
 \`conformance-check:\` \`${c2#conformance-check: }\`
+- conformance-check: verdict=DRIFTING id=C2 kind=${c2#*kind=}
+Fixed: conformance-check: verdict=DRIFTING id=C2 kind=${c2#*kind=}
+- conformance-check: id =C2 verdict=${c2#*verdict=}
+  $bu
+- conformance-check:
+Conformance-Check: ${c2#conformance-check: }
+Example only: ${ls}$bu
+\`\`\`$bu
 EOF
-printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '**blocker-update:** was corrected above.' '` blocker-update: ` was corrected above.' '- `conformance-check:` line 8 had verdict=NO REFERENCE' '- `` conformance-check: `` was fixed on line 1.' 'Notes may mention conformance-check: and milestone-accepted: lines freely.' > "$cf/full.md"
+printf '%s\n' "$c1" '```text' "$bu" '```' > "$cf/fence.md"
+out=$(cfc gate --log "$cf/fence.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a record quoted in a code fence exits 2, never clears a blocker" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "fence.md:3: .*code fence"'
+printf '%s\n' "$c1" '~~~' 'conformance-check: lines go here' '~~~' "$bu" > "$cf/fence2.md"
+out=$(cfc gate --log "$cf/fence2.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a fence with prose only is read past, and a record after it counts" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
+printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '**blocker-update:** was corrected above.' '` blocker-update: ` was corrected above.' '- `conformance-check:` line 8 had a misspelled verdict' '- `` conformance-check: `` was fixed on line 1.' 'Notes may mention conformance-check: and milestone-accepted: lines freely.' > "$cf/full.md"
 out=$(cfc gate --log "$cf/full.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
-check "conformance: prose that names a record kind without id= is not a record" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
+check "conformance: prose that names a record kind with no = after it is not a record" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
 ( cd "$cf/r" && git branch "$M1" "$M1b" 2>/dev/null )
 out=$(cfc gate --log "$cf/full.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a full commit id is accepted even when a branch shares its spelling" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'

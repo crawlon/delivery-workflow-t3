@@ -387,12 +387,15 @@ slice for an orchestrator. It is not a prerequisite for other work.
 Each conformance check, each change to a check's open blockers and each
 accepted milestone is a line of its own in the commissioner's notes, the file
 that holds the simplicity list, so `pl-conformance` can read it (DESIGN.md
-H19, A13). A record is a bare line that starts with its prefix; indentation
-is fine, but no list, quote or code marker and no label may come before it.
-Any other line where a prefix is followed by `id=` stops the script, and so
-does a bare line that starts with a prefix but is not a valid record, so a
-record is never skipped because of how it was written. In prose, name a
-record kind without a following `id=` (`` `conformance-check:` lines ``). A
+H19, A13). A record is a bare line that starts with its prefix in the first
+column, outside any code fence: no indentation, list, quote or code marker
+and no label may come before it. The script stops on any other line that
+names a prefix with a `key=` later in the line or with only punctuation
+after it, on a record-like line in a code fence, and on a bare line that
+starts with a prefix but is not a valid record, so a record is never skipped
+because of how it was written. In prose, name a record kind with no `=` after
+it (`` `conformance-check:` lines ``), and quote no record example in the
+notes. A
 coordinator without a planner keeps that file beside its brief and names it
 there, never inside the brief, which is rewritten.
 
