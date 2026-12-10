@@ -126,7 +126,15 @@ and chose to try one script for the part that cost the most review rounds in
   an `=`, or holds `id=` or `blockers=` (which also catches a record wrapped
   after its prefix); a prefix with only punctuation after it is prose again;
   a backtick fence's info string holds no backtick, as in CommonMark; the
-  rule reads the same in DESIGN.md, the docs and the script.
+  rule reads the same in DESIGN.md, the docs and the script. Astra's tenth
+  review (Verifier-dw3-1.10.0-19 on 7c95435: 2 blockers, 2 minor, confirmed)
+  shared the colon case and found two more: a fence opened in a list item
+  was missed, so its closer opened a phantom fence and a later fenced example
+  cleared a blocker; and a no-break space after a closing marker closed the
+  fence. Fences are now read twice, strictly and with list, quote or any
+  indentation before the marker; a record-like line that either reading puts
+  in a fence stops the script, and only spaces or tabs may follow a closer.
+  The README names python3 as a dependency.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for

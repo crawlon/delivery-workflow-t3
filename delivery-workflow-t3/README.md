@@ -205,7 +205,7 @@ the pushed branch is enough to continue; it reports T3 thread ids in durable
 text as information. `bin/pl-conformance between | milestone | gate` reads the
 conformance record lines and prints which lanes a check lists, at which
 commits and over which ranges, or whether the milestone gate's conformance
-condition holds (DESIGN.md H19, a trial); read-only, git only. Tests:
+condition holds (DESIGN.md H19, a trial); read-only, needs git and python3. Tests:
 `bash tests/run.sh` (handover check, conformance script, manifests, profiles) and `python3 tests/check-links.py` (cross-references).
 
 ## Layout

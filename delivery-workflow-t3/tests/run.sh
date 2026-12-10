@@ -234,6 +234,15 @@ check "conformance: a record quoted in a code fence exits 2, never clears a bloc
 printf '%s\n' "$c1" '~~~' 'conformance-check: lines go here' '~~~' "$bu" > "$cf/fence2.md"
 out=$(cfc gate --log "$cf/fence2.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a fence with prose only is read past, and a record after it counts" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
+printf '%s\n' "$c1" '- ```text' '  sample' '  ```' '' '```' "$bu" '```' > "$cf/listfence.md"
+out=$(cfc gate --log "$cf/listfence.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a fence opened in a list item never flips a later fence into records" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "listfence.md:7: .*code fence"'
+printf '%s\n' "$c1" '```text' "$(printf '``` \302\240')" "$bu" '```' > "$cf/nbsp.md"
+out=$(cfc gate --log "$cf/nbsp.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a no-break space after a fence marker does not close the fence" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "nbsp.md:4: .*code fence"'
+printf '%s\n' "$c1" '- ```text' '  sample' '  ```' "$bu" > "$cf/listfence2.md"
+out=$(cfc gate --log "$cf/listfence2.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a record after a fence in a list item stops the script (the two fence readings differ)" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "listfence2.md:5: .*code fence"'
 printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '**blocker-update:** was corrected above.' '` blocker-update: ` was corrected above.' '- `conformance-check:` line 8 had a misspelled verdict' '- `` conformance-check: `` was fixed on line 1.' 'Notes may mention conformance-check: and milestone-accepted: lines freely.' '## conformance-check:' 'Fixed the line above (`conformance-check:`).' > "$cf/full.md"
 out=$(cfc gate --log "$cf/full.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: prose that names a record kind with no = after it is not a record" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'

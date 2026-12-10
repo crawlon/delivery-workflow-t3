@@ -395,7 +395,9 @@ holds an `id=` or `blockers=` field; on a record-like line in or on a code
 fence; and on a bare line that starts with a prefix but is not a valid
 record. So a record is never skipped because of how it was written. In prose,
 name a record kind with no `=` in the line (`` `conformance-check:` lines ``),
-and quote no record example in the notes. A
+and quote no record example in the notes. A fence marker behind a list or
+quote marker counts as a fence too, so write records above any fenced example
+in a list, or keep such examples out of the notes. A
 coordinator without a planner keeps that file beside its brief and names it
 there, never inside the brief, which is rewritten.
 
