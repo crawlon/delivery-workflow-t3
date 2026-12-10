@@ -70,7 +70,7 @@ out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revisi
 check "conformance gate: an open blocker is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "open blocker(s) recorded at .*1 in C3"'
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r2); rc=$?
 check "conformance gate: a check of an older revision is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "revision r1, current r2"'
-printf -- "- blocker-update: id=C3 blockers=0 date=2026-12-10\n  Reason: the adjudicator ruled it out. Notes may mention conformance-check: and milestone-accepted: lines freely.\n" >> "$cf/notes.md"
+printf -- "- blocker-update: id=C3 blockers=0 date=2026-12-10\n  Reason: the adjudicator ruled it out. Notes may mention conformance-check: and milestone-accepted: lines freely.\n- \`conformance-check:\` line 8 had verdict=NO REFERENCE; fixed below.\n" >> "$cf/notes.md"
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
 check "conformance gate: a blocker update to 0 is ready, whatever the verdict; reason and prose lines are not records" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY: milestone check C3 for M1 .* verdict DRIFTING"'
 check "conformance gate: READY prints the acceptance line to send" 'printf %s "$out" | grep -q "^on acceptance, send the commissioner: milestone-accepted: id=M1 head=$M1 lanes=api,ui"'
@@ -132,6 +132,8 @@ for bad in "--lanes api,api --id M9" "--lanes ,api --id M9" "--lanes api --id M\
   out=$(eval cfc milestone --log "$cf/empty.md" --base "$B" --head "$M1" $bad 2>&1); rc=$?
   check "conformance: bad milestone names exit 2 ($bad)" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "^error: "'
 done
+out=$(cfc between --log "$cf/empty.md" --base "$B" --lane api="$A2" --start ap="$A2" 2>&1); rc=$?
+check "conformance: a --start lane with no --lane tip exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "lane ap has no --lane tip"'
 out=$(cfc between --log "$cf/empty.md" --base "$B" --lane "api,ui=HEAD" 2>&1); rc=$?
 check "conformance: a lane name with a comma exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "^error: --lane: bad name"'
 # A partial clone never fetches a recorded commit it lacks: the script stays offline.

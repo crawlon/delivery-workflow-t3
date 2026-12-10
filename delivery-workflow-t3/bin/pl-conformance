@@ -9,7 +9,8 @@ Usage:
 
 Reads three kinds of record line from the commissioner's notes (--log), in
 file order. A record starts its line, after any indentation, list marker,
-quote marker or backtick; a line that only mentions one is ignored. Commits
+quote marker or backtick, and a key=value field follows its prefix; a line
+that only mentions one is ignored. Commits
 in records are full commit ids, never refs:
   conformance-check: id=C<n> verdict=V kind=between|milestone:M lanes=L@C,L@C revision=R blockers=N date=D
   blocker-update: id=C<n> blockers=N date=D
@@ -26,7 +27,9 @@ VERDICTS = ("CONFORMS", "DRIFTING", "DRIFTED", "NO-REFERENCE")
 NAME = re.compile(r"^[A-Za-z0-9._/-]+$")       # lane names, milestone ids and check ids
 WORD = re.compile(r"^\S+$")                      # a revision
 COUNT = re.compile(r"^[0-9]+$")
-RECORD = re.compile(r"^[\s>*+`-]*(?:[0-9]+[.)]\s+)?`?(conformance-check|blocker-update|milestone-accepted):\s*(.*?)`?\s*$")
+# A record: its prefix starts the line (after indentation, list or quote markers, backticks) and a
+# key=value field follows; "`conformance-check:` was fixed" is prose, not a broken record.
+RECORD = re.compile(r"^[\s>*+`-]*(?:[0-9]+[.)]\s+)?`?(conformance-check|blocker-update|milestone-accepted):\s*([a-z]+=.*?)`?\s*$")
 ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1")  # never fetch a missing object: stay offline
 
 
@@ -161,9 +164,9 @@ def between(a, checks, accepts):
     affected = names(a.affected, "--affected") if a.affected else []
     if affected and not a.revision:
         raise Fail("--affected needs --revision (the revision that changed structure)")
-    for lane in affected:
+    for lane in affected + list(starts):
         if lane not in tips:
-            raise Fail(f"--affected lane {lane} has no --lane tip")
+            raise Fail(f"--affected or --start lane {lane} has no --lane tip")
     if bool(a.milestone_head) != bool(a.milestone_lanes):
         raise Fail("--milestone-head and --milestone-lanes go together")
     m_head = commit(a.milestone_head, "--milestone-head") if a.milestone_head else None

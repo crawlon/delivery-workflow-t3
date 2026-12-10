@@ -101,7 +101,9 @@ change, never re-approval of the whole mapping.
 
 An integration assignment additionally names the incoming verified commits, the
 target worktree/branch and baseline HEAD, the exclusive target writer, explicit
-merge and commit authority, combined acceptance checks, and that conflict repairs
+merge and commit authority, combined acceptance checks, the path of the
+commissioner's notes that hold the conformance records (for the milestone
+gate), and that conflict repairs
 go back through a worker, affected checks and independent verification.
 
 ## Checkpoint

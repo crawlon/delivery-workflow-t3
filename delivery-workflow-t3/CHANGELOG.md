@@ -26,7 +26,7 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 41 `run.sh` cases for the script; 11 new and three rewritten regression
+- 42 `run.sh` cases for the script; 11 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -42,6 +42,20 @@ and chose to try one script for the part that cost the most review rounds in
   triggers are listed before either check is recorded; the migration writes
   the last check of every active lane; the gate sentences no longer require
   the script, and the script's output is kept as trial evidence.
+- **Second parallel review** (Verifier-dw3-1.10.0-3 Astra: 6 blockers, 3
+  minor, 1 simplicity; Verifier-dw3-1.10.0-4 Neon: 3 blockers, 3 minor, 1
+  simplicity; overlapping on name validation, git errors and loose record
+  parsing; all confirmed and fixed). Rather than patch re-recorded checks,
+  checks are numbered and a blocker closes with a `blocker-update:` line, so
+  closing an old blocker never moves a lane's last check. One `--log`; records
+  need the full commit id exactly and exactly their fields; a record's fields
+  must follow its prefix, so prose that starts with one is ignored, and any
+  list or quote marker still counts; git errors exit 2 instead of giving an
+  empty range; `between` drops the milestone's own lane-and-commit pairs
+  itself (`--milestone-head`, `--milestone-lanes`) and checks `--start`
+  lanes; migration writes every recorded check with its open blockers; every
+  gate result is kept; the integration assignment and the planner's
+  checkpoint carry the notes path.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for

@@ -134,7 +134,7 @@ Plan/goal/acceptance/rationale: [paths and committed revision].
 Planning writer and documents: [Planner-<key>-g<N> (thread id) owns <paths/sections> | none].
 Execution adoption: [approved revision and authority].
 Last goal assessment and next observable outcome: [result or "not yet assessed"].
-Architecture reference and invariants: [tracked path, invariant ids, last conformance check | "none yet: the planner writes it early; execution does not wait"]; simplicity list (open and accepted): [path | none yet].
+Architecture reference and invariants: [tracked path, invariant ids, last conformance check | "none yet: the planner writes it early; execution does not wait"]; simplicity list (open and accepted) and conformance records: [path | none yet].
 Planner review checkpoint, max interval and recovery route: [values].
 Workspace: [T3 project id and root folder, isolation shared | worktree, branch, HEAD, dirty paths and their owner].
 Your route and permitted fallback: [provider, model, effort, Codex service tier; approved row and selection source].

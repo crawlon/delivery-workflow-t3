@@ -22,9 +22,8 @@ per release, not one per lane.
   as a `milestone-accepted:` line ([records and the milestone gate](retained-planning.md#records-and-the-milestone-gate)),
   then uses `pl-conformance` from that check on. A coordinator without a
   planner first moves these into a notes file beside its brief and names it
-  there. The role that accepts or
-  merges copies the line into its brief and runs `pl-conformance gate` at the
-  next milestone. A check already in flight is recorded the same way when it
+  there. The role that accepts or merges gets that notes path in its brief
+  and runs `pl-conformance gate` over it at the next milestone. A check already in flight is recorded the same way when it
   returns; nothing is checked again for this.
 
 ## 1.9.0

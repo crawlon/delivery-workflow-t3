@@ -286,8 +286,8 @@ contains (or the plan's base), integration changes included. No other check
 stands in for it, and where its range is empty the chunk review reads the
 combined code at that commit against the current plan. **Compute the
 listing** with `<plugin root>/bin/pl-conformance between` (each lane with its
-current commit; after a structural or new-path revision add `--affected` and
-`--revision`) or `pl-conformance milestone`, run by absolute path over your
+current commit; `--start` for a lane that began after the plan base; after a
+structural or new-path revision add `--affected` and `--revision`) or `pl-conformance milestone`, run by absolute path over your
 notes (DESIGN.md H19). It applies the rules above and prints the lanes, their
 commits and ranges, or that the check is skipped, and the record line to fill
 in. When a milestone check and a between-milestone trigger fall together,
@@ -387,8 +387,9 @@ slice for an orchestrator. It is not a prerequisite for other work.
 Each conformance check, each change to a check's open blockers and each
 accepted milestone is a line of its own in the commissioner's notes, the file
 that holds the simplicity list, so `pl-conformance` can read it (DESIGN.md
-H19). A record starts its line; a list marker, quote marker or backticks
-before it are fine, and a line that only mentions one is not a record. A
+H19). A record starts its line, and its fields follow the prefix; a list
+marker, quote marker or backticks before it are fine, and a line that only
+mentions one is not a record. A
 coordinator without a planner keeps that file beside its brief and names it
 there, never inside the brief, which is rewritten.
 
