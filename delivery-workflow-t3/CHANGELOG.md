@@ -39,7 +39,7 @@ it.
   rounds. "No dual review" and "Gemini is not a review route" still hold for
   gating; `pl-verifier` gains a second-opinion mode; `check-profiles.py`
   requires both rows to be complete read-only routes (`run.sh` cases).
-- 38 regression scenarios; a 1.9.0 migration note; README Ponytail section.
+- 40 regression scenarios; a 1.9.0 migration note; README Ponytail section.
 - **Codex review (Verifier-dw3-1.9.0-1, Astra / high): 5 blockers, 1 minor,
   all fixed.** The simplicity pass also runs without an architecture
   reference; the verifier's standing conformance output has `SIMPLICITY`;
@@ -117,6 +117,14 @@ it.
   all the lanes (and maybe more) stands in for a smaller milestone; the
   conformance prompt names only lanes not yet checked at HEAD; two scenarios
   carry the check's kind.
+- **Ninth parallel re-check** (Verifier-dw3-1.9.0-18 Astra: 1 new blocker;
+  Verifier-dw3-1.9.0-19b Neon, retried once after a network error: 1 new
+  blocker, 1 minor; different blockers, all confirmed and fixed). Each check
+  records the reference and plan revision it assessed; a structural revision
+  always reassesses its changed invariants at HEAD, and only a check of the
+  current revision can stand in. A lane is left out when its range is empty
+  (its merge base is HEAD), and a milestone check whose HEAD contains this
+  HEAD can stand in.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no

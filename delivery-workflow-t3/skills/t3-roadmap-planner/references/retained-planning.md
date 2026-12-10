@@ -192,7 +192,7 @@ Return a compact advisory result:
 Goal/plan/checkpoints reviewed; evidence limits:
 Last meaningful capability milestone -> current capability, learning and blocker:
 Cumulative prerequisites: needed now vs before broader adoption; approach assessment:
-Conformance: last verdict, its kind, commit, lanes and date; invariants at risk:
+Conformance: last verdict, its kind, commit, lanes, reference and plan revision, and date; invariants at risk:
 Efficiency: dominant cost and repeats; proposals (change, what stays, saving, risk):
 Handover: ready | gaps <list> @<sha>:
 Judgment: continue | change approach | pause affected work | need decisive evidence
@@ -262,19 +262,24 @@ don't run a check just for one ruling.
   the coordinator puts `CONFORMANCE DUE` in its first line when it is reached,
   as it does for the review checkpoint).
 
-Coalesce triggers that fall together, and record each check's kind
-(`milestone` or `between`) and lanes with its verdict. **Ranges.** A check
-between milestones covers each lane from the last check that listed it (or
-the lane's start) to HEAD; leave out a lane already checked at HEAD, and skip
-the check when every lane is. A **milestone check** reviews the whole
-milestone as one range: every lane it includes together, from the last
-accepted milestone that included every one of those lanes (or the plan's
-base) to HEAD, integration changes included. Every range starts at the merge
-base of its starting commit and HEAD (`git merge-base <start> HEAD`), so a
-lane that went on from its own tip after a merge is never compared with a
-commit it does not contain. Only an earlier milestone check of the same HEAD
-that listed every one of those lanes (it may have listed more) can stand in
-for it; a check between milestones never does. Commission a fresh read-only `pl-verifier` on the
+Coalesce triggers that fall together, and record with each check's verdict
+its kind (`milestone` or `between`), its lanes and the reference and plan
+revision it assessed. **Ranges.** Every range starts at the merge base of its
+starting commit and HEAD (`git merge-base <start> HEAD`), so a lane that went
+on from its own tip after a merge is never compared with a commit it does not
+contain; a range is empty when that merge base is HEAD itself. A check between
+milestones covers each lane from the last check that listed it (or the lane's
+start) to HEAD; leave out a lane whose range is empty, and skip the check when
+every lane's is. A **milestone check** reviews the whole milestone as one
+range: every lane it includes together, from the last accepted milestone that
+included every one of those lanes (or the plan's base) to HEAD, integration
+changes included. An earlier milestone check stands in for it only when it
+listed every one of those lanes (it may have listed more), its HEAD contains
+this HEAD, and it assessed the current reference and plan revision; a check
+between milestones never does. A plan revision that changes structure is
+never skipped: its check also reassesses the changed invariants against the
+code at HEAD, even when every range is empty, and a milestone whose range is
+empty with nothing to stand in does the same. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,
@@ -347,7 +352,7 @@ in the range. Add the new items with their lane and the checked commit. An
 item stays open across checks until it is disposed of: at each milestone,
 dispose of every open item whose lane the milestone includes and whose
 commit seen its HEAD contains, also when it reuses an earlier milestone check
-of the same HEAD that listed all its lanes. Other items stay open, and the milestone goes ahead.
+that stands in for its own. Other items stay open, and the milestone goes ahead.
 Either schedule a cleanup slice in the plan (an ordinary phase, verified by
 the normal chain) or record it as accepted with the reason, and list accepted
 items in the next check's brief. Between milestones, leave items open unless a
