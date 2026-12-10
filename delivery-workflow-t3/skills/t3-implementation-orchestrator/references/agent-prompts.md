@@ -412,7 +412,7 @@ You are read-only and did not write the code or the reference.
 
 Architecture reference: [tracked path, revision, or none recorded: then return NO REFERENCE and do steps 5 and 6 only]
 Invariants: [ids and text, or "in the reference"]
-Range: [milestone check: last accepted milestone that included every one of these lanes, or the plan base]..[HEAD] for all lanes together | [between milestones: per lane, last check listing it or its start]..[HEAD]; integration changes included; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
+Range: [milestone check: merge base of HEAD and the last accepted milestone that included every one of these lanes, or the plan base]..[HEAD] for all lanes together | [between milestones: per lane not yet checked at HEAD, merge base of HEAD and the last check listing it or its start]..[HEAD]; integration changes included; lanes in range: [orchestrator and plan keys]; plan and adopted revision: [paths/commit]
 Queued plan steps: [next slices, with one line each]
 Known accepted exceptions: [ids and decision, or none]
 Open simplicity items: [every item not yet disposed of, from phase reviews or earlier checks: id, lane, commit seen, file:line, cut; or none]

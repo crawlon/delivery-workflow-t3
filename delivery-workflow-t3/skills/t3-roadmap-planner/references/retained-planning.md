@@ -269,9 +269,12 @@ the lane's start) to HEAD; leave out a lane already checked at HEAD, and skip
 the check when every lane is. A **milestone check** reviews the whole
 milestone as one range: every lane it includes together, from the last
 accepted milestone that included every one of those lanes (or the plan's
-base) to HEAD, integration changes included. Only an earlier milestone check
-of the same HEAD and lanes can stand in for it; a check between milestones
-never does. Commission a fresh read-only `pl-verifier` on the
+base) to HEAD, integration changes included. Every range starts at the merge
+base of its starting commit and HEAD (`git merge-base <start> HEAD`), so a
+lane that went on from its own tip after a merge is never compared with a
+commit it does not contain. Only an earlier milestone check of the same HEAD
+that listed every one of those lanes (it may have listed more) can stand in
+for it; a check between milestones never does. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the range's author, at high-impact strength,
@@ -344,7 +347,7 @@ in the range. Add the new items with their lane and the checked commit. An
 item stays open across checks until it is disposed of: at each milestone,
 dispose of every open item whose lane the milestone includes and whose
 commit seen its HEAD contains, also when it reuses an earlier milestone check
-of the same HEAD and lanes. Other items stay open, and the milestone goes ahead.
+of the same HEAD that listed all its lanes. Other items stay open, and the milestone goes ahead.
 Either schedule a cleanup slice in the plan (an ordinary phase, verified by
 the normal chain) or record it as accepted with the reason, and list accepted
 items in the next check's brief. Between milestones, leave items open unless a
