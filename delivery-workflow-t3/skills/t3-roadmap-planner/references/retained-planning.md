@@ -291,9 +291,10 @@ current commit; after a structural or new-path revision add `--affected` and
 notes (DESIGN.md H19). It applies the rules above and prints the lanes, their
 commits and ranges, or that the check is skipped, and the record line to fill
 in. When a milestone check and a between-milestone trigger fall together,
-run `between` and `milestone` on the same records before recording either
-check, and drop from the between-milestone check only a lane the milestone
-lists at the same commit (a lane whose commit is the milestone's HEAD). Keep
+run both before recording either check, giving `between` the milestone's HEAD
+and lanes (`--milestone-head`, `--milestone-lanes`): it drops only a lane the
+milestone lists at the same commit, that is, a lane whose commit is the
+milestone's HEAD. Keep
 the script's output with the check in your notes: the listing or the skip,
 and any error with how you fixed it. If the script names a bad record, fix
 it; if it cannot run, apply the rules above and say so. Commission a fresh read-only `pl-verifier` on the
@@ -383,26 +384,33 @@ slice for an orchestrator. It is not a prerequisite for other work.
 
 ### Records and the milestone gate
 
-Each conformance check and each accepted milestone is a line of its own in
-the commissioner's notes, the file that holds the simplicity list, in this
-form, so `pl-conformance` can read it (DESIGN.md H19). A coordinator without a
-planner keeps that file beside its brief and names it there, never inside the
-brief, which is rewritten. Commits are commit ids, as the script prints them,
-never a branch name or `HEAD`. A revision is whatever names the reference and
-plan revision; it, milestone ids and lane names are one word each, without
-spaces or commas. Blockers counts the open chunk-review blockers.
+Each conformance check, each change to a check's open blockers and each
+accepted milestone is a line of its own in the commissioner's notes, the file
+that holds the simplicity list, so `pl-conformance` can read it (DESIGN.md
+H19). A record starts its line; a list marker, quote marker or backticks
+before it are fine, and a line that only mentions one is not a record. A
+coordinator without a planner keeps that file beside its brief and names it
+there, never inside the brief, which is rewritten.
 
 ```text
-conformance-check: verdict=<CONFORMS|DRIFTING|DRIFTED|NO-REFERENCE> kind=<between|milestone:<id>> lanes=<lane>@<commit>,<lane>@<commit> revision=<revision> blockers=<n> date=<YYYY-MM-DD>
+conformance-check: id=C<n> verdict=<CONFORMS|DRIFTING|DRIFTED|NO-REFERENCE> kind=<between|milestone:<id>> lanes=<lane>@<commit>,<lane>@<commit> revision=<revision> blockers=<n> date=<YYYY-MM-DD>
+blocker-update: id=C<n> blockers=<n> date=<YYYY-MM-DD>
 milestone-accepted: id=<id> head=<integration commit> lanes=<lane>,<lane> date=<YYYY-MM-DD>
 ```
 
-Lines are only ever appended. When a blocker closes without new code (an
-adjudication ruled it out), append the check's line again with the new count
-and put the reason on the next line. A blocker closed by a repair needs no
-line: the repair moves HEAD, so the milestone check runs again. The role that
-accepts a milestone sends the commissioner its `milestone-accepted:` line,
-which the commissioner appends.
+Each field appears once and no other field is allowed. Commits are full
+commit ids, as the script prints them, never a branch name, `HEAD` or a short
+id. Check ids, milestone ids and lane names use letters, digits, `.`, `_`,
+`/` and `-`; a revision is whatever names the reference and plan revision,
+without spaces. Blockers counts the check's open chunk-review blockers; the
+script numbers the next check in the line it prints.
+
+Lines are only ever appended. When a check's blocker closes without new code
+(an adjudication ruled it out), append a `blocker-update:` line for that check
+with its new open count, and put the reason on the next line. A blocker
+closed by a repair needs no line: the repair moves HEAD, so the milestone
+check runs again. The role that accepts a milestone sends the commissioner
+its `milestone-accepted:` line, which the commissioner appends.
 
 **The milestone gate.** A milestone is not accepted or merged until a
 milestone check of the current reference and plan revision was made for this
@@ -411,8 +419,9 @@ role that accepts or merges runs `<plugin root>/bin/pl-conformance gate --log
 <the commissioner's notes> --id <milestone> --head <HEAD> --lanes <lanes>
 --revision <current revision>` by absolute path (the notes' path is in its
 brief). It also refuses while any check recorded at that HEAD over one of the
-milestone's lanes still has open blockers. Record the `READY` line with the
-milestone; `NOT READY` names what is missing. The script checks only this
+milestone's lanes still has open blockers. Record every gate result with
+the milestone's evidence, `NOT READY` and errors included; `NOT READY` names
+what is missing. The script checks only this
 condition: a blocker still open as a repair phase, and the milestone's other
 criteria, are checked as before. If it cannot run, check the condition
 against the record lines by hand and say so.

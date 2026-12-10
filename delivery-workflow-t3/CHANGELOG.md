@@ -16,16 +16,17 @@ and chose to try one script for the part that cost the most review rounds in
   was made at the milestone's HEAD over every lane with no open blocker. It
   is read-only and offline, starts no agent, and checks no other acceptance
   criterion. The written rules stay binding; it applies them.
-- **One record line per check and accepted milestone**
+- **One record line per check, blocker change and accepted milestone**
   (`retained-planning.md` → Records and the milestone gate). The commissioner
-  appends `conformance-check:` and `milestone-accepted:` lines to its notes;
+  appends numbered `conformance-check:`, `blocker-update:` and
+  `milestone-accepted:` lines, with full commit ids, to its notes;
   the coordinator and the role that accepts or merges copy the check line
   unchanged. The four gate sentences (owner, coordination, orchestrator,
   shared protocol) now point to that one section, and the brief, contract and
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 30 `run.sh` cases for the script; nine new and three rewritten regression
+- 41 `run.sh` cases for the script; 11 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
