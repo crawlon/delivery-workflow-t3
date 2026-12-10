@@ -185,6 +185,12 @@ check "conformance: stray closing backticks on a bare record exit 2, never close
 printf '``conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10`\n' "$M1" > "$cf/half.md"
 out=$(cfc gate --log "$cf/half.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a code span closed with fewer backticks than it opened exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "must close with exactly that"'
+printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\nconformance-check:` id=C2 verdict=DRIFTING kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n' "$M1" "$M1" > "$cf/tick.md"
+out=$(cfc gate --log "$cf/tick.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a backtick after a bare prefix is a mistyped record, not a mention" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "tick.md:2"'
+printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n`>` blocker-update: id=C1 blockers=0 date=2026-12-10``\n' "$M1" > "$cf/runs.md"
+out=$(cfc gate --log "$cf/runs.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: backtick runs in the markers do not add up to a code span" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "only open one code span"'
 ( cd "$cf/r" && git branch "$M1" "$M1b" 2>/dev/null )
 out=$(cfc gate --log "$cf/span.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a full commit id is accepted even when a branch shares its spelling" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
