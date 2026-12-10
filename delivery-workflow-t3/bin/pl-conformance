@@ -27,12 +27,13 @@ VERDICTS = ("CONFORMS", "DRIFTING", "DRIFTED", "NO-REFERENCE")
 NAME = re.compile(r"^[A-Za-z0-9._/-]+$")       # lane names, milestone ids and check ids
 WORD = re.compile(r"^\S+$")                      # a revision
 COUNT = re.compile(r"^[0-9]+$")
-# A record: its prefix starts the line (after indentation, list or quote markers, task boxes). One run
-# of backticks right before the prefix opens a code span the record must close with the same run.
-# Inside such a span, a prefix closed at once ("`conformance-check:` was fixed") is a mention, not a
-# record. Anything else that starts with a prefix is parsed strictly, so a mistyped record is an
-# error, never skipped.
-RECORD = re.compile(r"^((?:\s|[>*+`-]|[0-9]+[.)]|\[[ xX]\])*)(conformance-check|blocker-update|milestone-accepted):(.*)$")
+# A record is a bare line that starts with its prefix (indentation aside): no list, quote or code
+# marker and no label before it. Any other line where a prefix is followed by "id=" (with only
+# spaces or punctuation between) looks like a record and stops the script, so a record is never
+# skipped because of how it was written. Prose names a record kind without a following "id=".
+PREFIX = r"(conformance-check|blocker-update|milestone-accepted):"
+RECORD = re.compile(r"^[ \t]*" + PREFIX + r"(.*)$")
+LOOKS = re.compile(PREFIX + r"\W*id=")
 DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1", LC_ALL="C")  # never fetch a missing object: stay offline
 
@@ -104,22 +105,14 @@ def read_records(path):
         raise Fail(f"cannot read {path}: not UTF-8 text")
     for i, line in enumerate(lines, 1):
         m = RECORD.match(line)
-        if not m:
-            continue
-        lead, kind_of, body = m.groups()
         where, fields = f"{path}:{i}", {}
-        span = re.search(r"`*$", lead.rstrip()).group()
-        if "`" in lead.rstrip()[:len(lead.rstrip()) - len(span)]:
-            raise Fail(f"{where}: backticks before the record may only open one code span right before it")
-        if span and body.startswith(span) and not body.startswith(span + "`"):
-            continue  # a mention: the prefix closes its own code span
-        body = body.strip()
-        if span:
-            if not body.endswith(span) or body.endswith(span + "`"):
-                raise Fail(f"{where}: the record opens with {span} and must close with exactly that")
-            body = body[:-len(span)]
-            if re.search(f"(?<!`){span}(?!`)", body):
-                raise Fail(f"{where}: a {span} inside the record would close its code span early")
+        if not m:
+            seen = LOOKS.search(line)
+            if seen:
+                raise Fail(f"{where}: a {seen.group(1)} record must be a bare line of its own, with no list, "
+                           "quote or code marker and no label before it; prose names a record kind without id=")
+            continue
+        kind_of, body = m.groups()
         for tok in body.split():
             k, eq, v = tok.partition("=")
             if not eq:

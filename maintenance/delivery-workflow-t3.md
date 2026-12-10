@@ -65,8 +65,8 @@ only the time since then and append `## Update <HH:MM>`.
    evidence. After 20 rounds, recommend keeping or dropping the trial.
    **H19 trial (ledger T23):** for each delivery with conformance checks,
    collect the `conformance-check:`, `blocker-update:` and `milestone-accepted:`
-   lines and the `pl-conformance` output and gate results the commissioner and
-   the accepting role recorded.
+   lines from the commissioner's notes, and the `pl-conformance` output and
+   gate results the commissioner and the accepting role reported.
    Report runs, records the script rejected, runs where it could not run,
    and any listing or gate result that differs from the written rules in
    `retained-planning.md`. After the first delivery that reaches a milestone

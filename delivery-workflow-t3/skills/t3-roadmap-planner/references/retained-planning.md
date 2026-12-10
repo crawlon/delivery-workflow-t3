@@ -294,9 +294,9 @@ in. When a milestone check and a between-milestone trigger fall together,
 run both before recording either check, giving `between` the milestone's HEAD
 and lanes (`--milestone-head`, `--milestone-lanes`): it drops only a lane the
 milestone lists at the same commit, that is, a lane whose commit is the
-milestone's HEAD. Keep
-the script's output with the check in your notes: the listing or the skip,
-and any error with how you fixed it. If the script names a bad record, fix
+milestone's HEAD. Report
+the script's output with the check's result, not in your notes: the listing
+or the skip, and any error with how you fixed it. If the script names a bad record, fix
 it; if it cannot run, apply the rules above and say so. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
@@ -387,13 +387,12 @@ slice for an orchestrator. It is not a prerequisite for other work.
 Each conformance check, each change to a check's open blockers and each
 accepted milestone is a line of its own in the commissioner's notes, the file
 that holds the simplicity list, so `pl-conformance` can read it (DESIGN.md
-H19). A record starts its line; list and quote markers before it are fine,
-and so is one run of backticks right before the prefix, which the record
-closes with the same run at the end of the line and never uses inside. To mention a record kind in
-prose, put the prefix in its own backticks (`` `conformance-check:` ``) or not
-at the start of the line; any
-other line that starts with a prefix is read as a record, so a mistyped one
-stops the script instead of being skipped. A
+H19, A13). A record is a bare line that starts with its prefix; indentation
+is fine, but no list, quote or code marker and no label may come before it.
+Any other line where a prefix is followed by `id=` stops the script, and so
+does a bare line that starts with a prefix but is not a valid record, so a
+record is never skipped because of how it was written. In prose, name a
+record kind without a following `id=` (`` `conformance-check:` lines ``). A
 coordinator without a planner keeps that file beside its brief and names it
 there, never inside the brief, which is rewritten.
 
@@ -429,8 +428,9 @@ role that accepts or merges runs `<plugin root>/bin/pl-conformance gate --log
 <the commissioner's notes> --id <milestone> --head <HEAD> --lanes <lanes>
 --revision <current revision>` by absolute path (the notes' path is in its
 brief). It also refuses while any check recorded at that HEAD over one of the
-milestone's lanes still has open blockers. Record every gate result with
-the milestone's evidence, `NOT READY` and errors included; `NOT READY` names
+milestone's lanes still has open blockers. Report every gate result with
+the milestone's evidence, `NOT READY` and errors included, never in the
+commissioner's notes; `NOT READY` names
 what is missing. The script checks only this
 condition: a blocker still open as a repair phase, and the milestone's other
 criteria, are checked as before. If it cannot run, check the condition

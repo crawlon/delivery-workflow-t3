@@ -19,14 +19,16 @@ and chose to try one script for the part that cost the most review rounds in
 - **One record line per check, blocker change and accepted milestone**
   (`retained-planning.md` → Records and the milestone gate). The commissioner
   appends numbered `conformance-check:`, `blocker-update:` and
-  `milestone-accepted:` lines, with full commit ids, to its notes;
+  `milestone-accepted:` lines, with full commit ids, to its notes as bare
+  lines (A13: no list, quote or code marker; any other line that looks like a
+  record stops the script);
   the coordinator and the role that accepts or merges copy the check line
   unchanged. The four gate sentences (owner, coordination, orchestrator,
   shared protocol) now point to that one section, and the brief, contract and
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 64 `run.sh` cases for the script; 18 new and three rewritten regression
+- 70 `run.sh` cases for the script; 16 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -94,6 +96,15 @@ and chose to try one script for the part that cost the most review rounds in
   runs in the markers no longer add up to a span, only one run right before
   the prefix opens one; a mention closes the prefix with exactly the span's
   backticks; a backtick run inside a span that would close it early exits 2.
+- **Eighth review** (Verifier-dw3-1.10.0-15 Astra: 2 blockers, 1 minor,
+  confirmed). A pasted diff line (`-blocker-update: id=C1 ...`) and a tab in a
+  task box still slipped past the Markdown marker grammar. Rather than patch
+  it again, records are now bare lines (DESIGN.md A13): no list, quote or code
+  marker and no label before the prefix, and any other line where a prefix is
+  followed by `id=` exits 2. Prose that names a record kind without `id=`
+  (`**blocker-update:** was corrected`) is read past. Script output and gate
+  results are reported with the result, not pasted into the notes. The
+  marker, task-list and span cases became one table of lines that must exit 2.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for
