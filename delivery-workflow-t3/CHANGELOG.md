@@ -26,7 +26,7 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 50 `run.sh` cases for the script; 13 new and three rewritten regression
+- 55 `run.sh` cases for the script; 13 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -67,6 +67,15 @@ and chose to try one script for the part that cost the most review rounds in
   exit 2; a ruled-out blocker lowers the open count by one; migration runs
   before the first listing or gate; tests no longer write to an inherited
   `LOG`.
+- **Fourth parallel review** (Verifier-dw3-1.10.0-7 Astra: 3 blockers, 2
+  minor; Verifier-dw3-1.10.0-8 Neon: 2 blockers, 4 minor; overlapping on
+  repeated options, shallow clones, task-list markers and the append-only
+  wording; all confirmed and fixed). Every single-value option given twice
+  exits 2; `between` and `milestone` refuse a shallow clone; records in task
+  lists and notes with a byte-order mark are read; empty option values are
+  errors, not "none"; a rejected line is corrected in place with a note, valid
+  lines stay append-only; each bad-record test asserts its own error so the
+  id-sequence check cannot shadow it.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for

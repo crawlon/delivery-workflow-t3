@@ -115,14 +115,23 @@ out=$(cfc between --log "$cf/out.md" --base "$B" --lane ui="$U1" --start ui="$U1
 check "conformance: saved output is not a record, and --start sets a lane's range start" '[ $rc -eq 0 ] && grep -q "^record as (C1 is the next id now): conformance-check:" "$cf/out.md" && printf %s "$out" | grep -q "^skip ui@.*nothing since --start"'
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision "arch@3+plan@4"); rc=$?
 check "conformance: a revision may hold any characters but spaces" '[ $rc -eq 1 ]'
-n=0; for bad in "id=C9 kind=between lanes=api@main" "id=C9 kind=between lanes=api@${A2:0:12}" "id=C9 kind=between lanes=api@$A2,api@$A2" \
-  "id=C9 kind=between lanes=api@$A2 blockers=1" "id=C9 kind=between lanes=api@$A2 reason=x" "id=C9 kind=between lanes=api@$A2 extra" \
-  "kind=between lanes=api@$A2" "id=C1 kind=between lanes=api@$A2" "id=C9 kind=milestone:M\\ 1 lanes=api@$A2"; do
-  n=$((n+1)); printf 'conformance-check: id=C1 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n' "$A2" > "$cf/bad.md"
+# Each bad line 2 must fail for its own reason (the id is otherwise valid, so the sequence check cannot shadow it).
+while IFS='|' read -r bad why; do
+  printf 'conformance-check: id=C1 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n' "$A2" > "$cf/bad.md"
   echo "conformance-check: verdict=CONFORMS $bad revision=r1 blockers=0 date=2026-12-10" >> "$cf/bad.md"
   out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
-  check "conformance: a bad record exits 2 naming its line ($n)" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:2: "'
-done
+  check "conformance: a bad record exits 2: $why" '[ $rc -eq 2 ] && printf %s "$out" | grep -qF "bad.md:2: " && printf %s "$out" | grep -qF "$why"'
+done <<EOF
+id=C2 kind=between lanes=api@main|main is not a full commit id
+id=C2 kind=between lanes=api@${A2:0:12}|${A2:0:12} is not a full commit id
+id=C2 kind=between lanes=api@$A2,api@$A2|lane api is listed twice
+id=C2 kind=between lanes=api@$A2 blockers=1|blockers is given twice
+id=C2 kind=between lanes=api@$A2 reason=x|needs exactly id, verdict
+id=C2 kind=between lanes=api@$A2 extra|'extra' is not key=value
+kind=between lanes=api@$A2|needs exactly id, verdict
+id=C1 kind=between lanes=api@$A2|out of sequence, expected C2
+id=C2 kind=milestone:M,1 lanes=api@$A2|kind must be between or milestone
+EOF
 for bad in "blocker-update: id=C7 blockers=0 date=2026-12-10" "blocker-update: id=C1 blockers=² date=2026-12-10"; do
   printf 'conformance-check: id=C1 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n%s\n' "$A2" "$bad" > "$cf/bad.md"
   out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
@@ -150,6 +159,8 @@ done
 out=$(cfc gate --log "$cf/nest.md" --log "$cf/empty.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a second --log exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q -- "--log is given twice"'
 out=$(cfc gate --log "$cf/nest.md" --id M1 --head "$M1" --lanes ui --lanes api --revision r1 2>&1); rc=$?
+out2=$(cfc between --log "$cf/empty.md" --base "$B" --lane api="$A2" --affected "" --revision r2 2>&1); rc2=$?
+check "conformance: an empty --affected exits 2 instead of meaning none" '[ $rc2 -eq 2 ]'
 check "conformance: a repeated --lanes exits 2 instead of keeping the last" '[ $rc -eq 2 ] && printf %s "$out" | grep -q -- "--lanes is given twice"'
 printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n- [x] conformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n' "$M1" "$M1" > "$cf/task.md"
 out=$(cfc gate --log "$cf/task.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
