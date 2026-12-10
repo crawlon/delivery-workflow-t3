@@ -29,13 +29,13 @@ From review 2026-12-10 and the sibling releases of the same day (Claude
 - **Planner wording** (T16): a `HUMAN NEEDED` question is answered in the
   linked thread "because an answer typed here does not reach the asking
   thread", instead of calling such an answer invalid.
-- 16 regression scenarios added or rewritten; a 1.8.0 migration note.
+- 18 regression scenarios added or rewritten; a 1.8.0 migration note.
 - Maintenance (T15): `dw3-metrics.py` scans `~/.codex/archived_sessions`
   (round 4's Codex jobs were missing), counts only tokens inside the window,
   sorts transcripts into `role`, `worker` and `other` (a subagent follows its
   parent session), skips Codex's own approval reviewer, survives an unreadable
   parent, and reports totals per kind; its self-test, run from
-  `tests/run.sh`, grows to 16 checks.
+  `tests/run.sh`, grows to 20 checks.
 - **Codex review (Verifier-dw3-1.8.0-1, Astra / high): 9 blockers, 3 minor,
   all fixed.** A second red raised by a `Confirms: sol` re-check or a repair
   round now waits for the consult before its repair; adoption rebuilds the
@@ -48,6 +48,17 @@ From review 2026-12-10 and the sibling releases of the same day (Claude
   filtering, caches an unreadable parent, reads worker briefs before the
   release pin and counts UI reviews as reviews; the self-test fails when any
   of these is removed.
+- **Codex re-check (Verifier-dw3-1.8.0-2, Astra / high): 6 blockers, 3
+  minor, all fixed.** An Opus `Confirms: sol` red waits for the consult too,
+  and a limited confirmation's red follows the phase's actual count (consult
+  or human); the one-role rule names each role's launcher, so an owner
+  named first launches its managed orchestrator, and a live orchestrator
+  keeps its role instead of being duplicated; H15 receipts may carry thread
+  and item ids in durable text; the `Cost:` example and the review's title
+  index (verifier and design-reviewer jobs) match H13 and H16; the metrics
+  tool reads job names (a conformance reviewer is a review), checks a review
+  header before the pin, leaves an unstated job unknown, and its
+  unreadable-parent test no longer depends on file permissions.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9). Restated its one role per
 agent (R48) and count-based consult (1.8.8, R58/R61), its tally removal

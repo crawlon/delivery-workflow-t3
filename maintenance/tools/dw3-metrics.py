@@ -97,9 +97,18 @@ T3_PREFIX = re.compile(r"^\[T3 Code: [^\]]*\]\s*")
 ROLE_NAMED = re.compile(r"\bYou are (Planner|Owner|Orchestrator)-[A-Za-z0-9-]+-g\d+|"
                         r"/delivery-workflow-t3:t3-|"
                         r"\$t3-(roadmap-planner|delivery-owner|implementation-orchestrator)\b")
-WORKER_AGENT = re.compile(r"agents/pl-(verifier|ui-reviewer|implementer|planner)\b|fresh read-only verifier")
+WORKER_AGENT = re.compile(r"agents/pl-(verifier|ui-reviewer|implementer|planner)\b")
+# Canonical job names (sessions.md -> Names), as in "You are Verifier-auth-P3-1".
+JOB_NAME = re.compile(r"\b(Implementer|Verifier|Adjudicator|Design-reviewer|Conformance-reviewer|"
+                      r"UI-reviewer|Consultant|Planning-worker|Planning-editor|Researcher)-[A-Za-z0-9]")
+REVIEW_WORDS = re.compile(r"read-only (verifier|reviewer)|Act as the review sub-agent")
 ROLE_PIN = re.compile(r"Release pin: delivery-workflow-t3")
-WORKER_HEADER = re.compile(r"Act as the (review|implementation) sub-agent")
+IMPL_HEADER = re.compile(r"Act as the implementation sub-agent")
+JOBS = {"verifier": "review", "ui-reviewer": "review", "implementer": "implement",
+        "planner": "plan", "Implementer": "implement", "Verifier": "review",
+        "Adjudicator": "review", "Design-reviewer": "review", "Conformance-reviewer": "review",
+        "UI-reviewer": "review", "Consultant": "plan", "Planning-worker": "plan",
+        "Planning-editor": "plan", "Researcher": "plan"}
 
 
 def note_opening(r, text):
@@ -113,24 +122,31 @@ def note_opening(r, text):
 
 
 def job_of(text):
-    m = WORKER_AGENT.search(text)
-    if m:
-        return {"verifier": "review", "ui-reviewer": "review", "planner": "plan",
-                "implementer": "implement", None: "review"}[m.group(1)]
-    m = WORKER_HEADER.search(text)
-    return {"review": "review", "implementation": "implement"}[m.group(1)] if m else None
+    """The job a brief states, or None when it states none."""
+    for rx in (JOB_NAME, WORKER_AGENT):
+        m = rx.search(text)
+        if m:
+            return JOBS[m.group(1)]
+    if REVIEW_WORDS.search(text):
+        return "review"
+    if IMPL_HEADER.search(text):
+        return "implement"
+    return None
 
 
 def classify(r):
+    """Named role first; then any stated job (a worker brief may carry the
+    release pin too); then the pin alone."""
     t = r.pop("opening", None) or ""
     if ROLE_NAMED.search(t):
         return "role", None
-    if WORKER_AGENT.search(t):
-        return "worker", job_of(t)
+    job = job_of(t)
+    if job and (JOB_NAME.search(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
+        return "worker", job
     if ROLE_PIN.search(t):
         return "role", None
-    if WORKER_HEADER.search(t):
-        return "worker", job_of(t)
+    if job:
+        return "worker", job
     return "other", None
 
 
@@ -285,7 +301,7 @@ def collect(since, claude_roots, codex_roots):
                 elif p["relevant"] and p["kind"] in ("role", "worker"):
                     # A subagent of a role is that role's worker, marker or not.
                     r["relevant"] = True
-                    r["kind"], r["job"] = "worker", r["job"] or "implement"
+                    r["kind"] = "worker"  # job stays None when nothing states it
                 else:
                     r["kind"], r["job"] = "other", None
             # A parent that is missing or unreadable decides nothing: the
@@ -315,7 +331,7 @@ def collect(since, claude_roots, codex_roots):
 
 
 def self_test():
-    import tempfile
+    import builtins, tempfile
     since = ts("2026-12-03T00:00:00Z")
     def line(text, cwd="/Users/x/dev/dw3-smoke", t="2026-12-04T10:00:00Z", typ="user", usage=None, mid=None):
         o = {"type": typ, "timestamp": t, "cwd": cwd,
@@ -365,14 +381,20 @@ def self_test():
         write(cl, "gone/subagents/agent-3.jsonl", line("Summarize skills/t3-delivery-owner/SKILL.md"), work)
         # An unreadable parent, older than the window (so only the subagent
         # lookup reads it), must not abort the report.
+        locked = os.path.join(cl, "locked.jsonl")
         write(cl, "locked.jsonl", line(cases["pin"]), work)
         old = ts("2026-12-01T00:00:00Z").timestamp()
-        os.utime(os.path.join(cl, "locked.jsonl"), (old, old))
+        os.utime(locked, (old, old))
         write(cl, "locked/subagents/agent-4.jsonl", line("Act as the review sub-agent. Read /p/delivery-workflow-t3/agents/pl-verifier.md"), work)
-        os.chmod(os.path.join(cl, "locked.jsonl"), 0)
         # Worker briefs: a UI review, and a verifier brief that carries a release pin.
         write(cl, "ui.jsonl", line("Act as the implementation sub-agent for this task. First read /p/delivery-workflow-t3/agents/pl-ui-reviewer.md"), work)
         write(cl, "pinned-verify.jsonl", line("Release pin: delivery-workflow-t3 1.8.0 at /p. First read /p/delivery-workflow-t3/agents/pl-verifier.md"), work)
+        # A T3 review header with a release pin and no agent file; a
+        # conformance reviewer's real opening (its job name only).
+        write(cl, "pinned-header.jsonl", line("Act as the review sub-agent for this task.\n\nRelease pin: delivery-workflow-t3 1.8.0 at /p. Verify P2."), work)
+        write(cl, "orch/subagents/agent-5.jsonl", line("You are Conformance-reviewer-dw3r4-1, a fresh read-only reviewer. Repository: /x"), work)
+        write(cl, "orch/subagents/agent-6.jsonl", line("Look at cli.py and tell me what it prints."), work)
+        write(cl, "impl-header.jsonl", line("Act as the implementation sub-agent for this task.\n\nAdd --upper. See /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md"), work)
         # An orchestrator launch through T3's generic header is a role.
         write(cl, "orch.jsonl", line("Act as the implementation sub-agent for this task.\n\nYou are Orchestrator-E-g1. Release pin: delivery-workflow-t3 1.8.0"), work)
         write(cl, "idle.jsonl", line(cases["pin"]), line("ok", typ="assistant", t="2026-12-02T10:00:00Z", usage=u, mid="i"),
@@ -391,13 +413,19 @@ def self_test():
               cx_line("2026-12-04T10:00:00Z", "turn_context", {"model": "codex-auto-review", "cwd": "/x"}),
               cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "message", "role": "user", "content": [{"type": "input_text", "text": cases["pin"]}]}),
               cx_tok("2026-12-04T10:01:00Z", 50))
+        real_open = builtins.open
+        def guarded_open(path, *a, **k):
+            if os.path.abspath(str(path)) == locked:
+                raise PermissionError(13, "Permission denied", locked)
+            return real_open(path, *a, **k)
+        builtins.open = guarded_open
         try:
             out, totals = collect(since, [cl], [cx])
         except OSError as e:
             out, totals = [], {}
             fails.append("unreadable parent aborted the report: %s" % e)
         finally:
-            os.chmod(os.path.join(cl, "locked.jsonl"), 0o600)
+            builtins.open = real_open
         by = {os.path.relpath(r["file"], d): r for r in out}
         h = by.get("claude/human.jsonl", {})
         expect("human session is other", h.get("kind") == "other")
@@ -413,7 +441,16 @@ def self_test():
         expect("a human session's subagent is other", by.get("claude/human/subagents/agent-2.jsonl", {}).get("kind") == "other")
         expect("an orphan subagent keeps its own kind", by.get("claude/gone/subagents/agent-3.jsonl", {}).get("kind") == "other")
         expect("unreadable parent: error kept, child still listed",
-               any("error" in r for r in out) and by.get("claude/locked/subagents/agent-4.jsonl", {}).get("job") == "review")
+               any(r.get("file") == locked and "error" in r for r in out)
+               and by.get("claude/locked/subagents/agent-4.jsonl", {}).get("job") == "review")
+        expect("implementation header alone is an implement worker",
+               (by.get("claude/impl-header.jsonl", {}).get("kind"), by.get("claude/impl-header.jsonl", {}).get("job")) == ("worker", "implement"))
+        expect("review header with a pin is a review worker",
+               (by.get("claude/pinned-header.jsonl", {}).get("kind"), by.get("claude/pinned-header.jsonl", {}).get("job")) == ("worker", "review"))
+        expect("conformance reviewer under a role is a review",
+               by.get("claude/orch/subagents/agent-5.jsonl", {}).get("job") == "review")
+        expect("a role's subagent with no stated job keeps job unknown",
+               (by.get("claude/orch/subagents/agent-6.jsonl", {}).get("kind"), by.get("claude/orch/subagents/agent-6.jsonl", {}).get("job")) == ("worker", None))
         expect("UI review brief is a review", (by.get("claude/ui.jsonl", {}).get("kind"), by.get("claude/ui.jsonl", {}).get("job")) == ("worker", "review"))
         expect("pinned verifier brief is a worker", by.get("claude/pinned-verify.jsonl", {}).get("kind") == "worker")
         expect("orchestrator launch is a role", by.get("claude/orch.jsonl", {}).get("kind") == "role")

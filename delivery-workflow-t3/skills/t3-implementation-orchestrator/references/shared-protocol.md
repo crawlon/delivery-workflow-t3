@@ -93,7 +93,9 @@ Keep this cheap by keeping it in the documents the roles already write:
   without the local folder loses detail, never a decision. The entry names each
   local-only location, what it holds and how a successor obtains it.
 - **Tool-neutral durable text.** Durable documents name roles, files, commits
-  and commands, not thread ids or harness-only tools. Thread mechanics stay in
+  and commands, not thread ids or harness-only tools. One exception: the
+  receipt beside a standing exception (thread id and item id, below) stays,
+  because it is how a successor verifies the grant. Thread mechanics stay in
   briefs and packets. A rule that only one harness can follow says so and gives
   the plain-git equivalent.
 - **Committed and reachable.** Planning documents are committed when they
@@ -101,21 +103,20 @@ Keep this cheap by keeping it in the documents the roles already write:
   [retained planning](../../t3-roadmap-planner/references/retained-planning.md)). Commits are pushed only under existing push authority; otherwise
   unpushed commits are a recorded gap, reported to the human once, never pushed
   on your own authority.
-- **One role per thread** (DESIGN.md H14). Each thread holds one role. The
-  entry point, and any prompt that resumes a delivery from it, starts the
-  planner (or, without one, the coordinator); the rest start through
-  [workflow startup](../../t3-roadmap-planner/references/workflow-startup.md).
-  A prompt that gives one thread two roles ("Planner-g2, also acting as
-  Orchestrator-g5") is a handover gap. The thread it starts:
+- **One role per thread** (DESIGN.md H14). Each thread holds one role, and
+  each role has one launcher ([launch a role session](sessions.md#launch-a-role-session)):
+  the planner launches the owner or a standalone orchestrator; the owner
+  launches managed orchestrators. A prompt that gives one thread two roles
+  ("Planner-g2, also acting as Orchestrator-g5") is a handover gap. The
+  thread it starts:
   1. Binds the role named first and does no work of the other role.
-  2. Reconciles the threads already running for the delivery before anything
-     is launched, so no role ends up with two live generations.
-  3. Leaves the other role to the launcher that owns it
-     ([launch a role session](sessions.md#launch-a-role-session)): the
-     planner launches the owner or a standalone orchestrator; the owner
-     launches a managed orchestrator, so its notices reach the owner. A thread
-     that is not that launcher (an orchestrator, or an owner where a planner
-     is bound) launches nothing and tells the human.
+  2. Reconciles the threads already running for the delivery. A live thread
+     that still holds the other role keeps it; nothing is launched for it.
+  3. Otherwise, if this thread is the other role's launcher, launches it
+     (an owner named first with a managed orchestrator second does this). If
+     it is not (an orchestrator named first, or an owner named first beside a
+     bound planner that launches a standalone orchestrator), it launches
+     nothing and tells the human.
   4. Has the gap fixed by whoever owns the entry: the planner, or the
      coordinator when there is none.
 - **Exceptions travel with restrictions** (DESIGN.md H15). Wherever a brief,
@@ -147,7 +148,7 @@ process: how each slice is built, tested, reviewed, coordinated and handed over.
 
 - **Measure as you go.** Each phase report carries one `Cost:` line: the
   phase's wall-clock time, its dominant step and count (for example "installed
-  run ×3, about 45 min each, two red late"), plus `quota=` where a reading
+  run ×3"), plus `quota=` where a reading
   exists (DESIGN.md H16). No review tally: review rounds are counted from the
   job titles and verdict files. Note a step repeated without new learning in
   the phase report, for the efficiency review below. Use timestamps and run

@@ -93,7 +93,8 @@ Figures are signals, not thresholds.
   share; startup tokens; skill text loaded but never needed.
 - **D. Building efficiency.** Repair and review rounds per phase (counted from
   the verdict files, with `t3_thread_list` job titles
-  `Verifier-<key>-<phase>-<n>` as the index; `<n>` counts attempts, so a retry
+  `Verifier-<key>-<phase>-<n>` and `Design-reviewer-<key>-<phase>-<n>` as the
+  index (both count toward the H13 consult); `<n>` counts attempts, so a retry
   or fallback of the same round is still one round; the `Cost:` line carries
   no tally, DESIGN.md H16) and whether
   each added evidence; model routing against the capability assessment and the
