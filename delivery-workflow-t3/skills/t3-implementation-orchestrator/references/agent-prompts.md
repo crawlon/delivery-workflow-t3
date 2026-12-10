@@ -269,7 +269,7 @@ that route, with the same title as the gating review plus `-second`
 review or conformance check it accompanies; it reads the same candidate.
 
 ```text
-Second opinion on [Phase N: title | range <last checked>..<HEAD>, lanes in range] as a read-only reviewer. You did not write it.
+Second opinion on [Phase N: title | the same per-lane ranges and lanes in range as the conformance check it accompanies] as a read-only reviewer. You did not write it.
 
 Repository path and candidate: [path; base commit and diff scope, or range]
 Architecture reference and invariants: [path + ids and text, or none recorded]

@@ -285,7 +285,7 @@ reviewer's and act only on what you confirm, merge its simplicity items into
 your list marked `second`, and record its evaluation line in your notes. It
 never changes the verdict by itself or holds the milestone. The
 check has four parts:
-1. **Where the change went.** Group changed lines since the last checked commit
+1. **Where the change went.** Group changed lines in the range
    by the reference's modules, and list files the map doesn't cover. Code
    growing outside the planned path while the planned path stands still is the
    earliest warning. Measuring it costs almost nothing.
@@ -309,8 +309,8 @@ key claims and record the verdict, the commit it checked, the lanes it listed
 and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
 `NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
-role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict and checked
-commit in its brief. Then:
+role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict, checked
+commit and lanes in its brief. Then:
 - **DRIFTING:** propose a plan change, or tighten the next slices' scope.
 - **DRIFTED:** bring the human a plan revision. You may ask the coordinator to
   hold a named queued step that would deepen the drift. The coordinator decides,

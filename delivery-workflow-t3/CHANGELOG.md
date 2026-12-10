@@ -87,6 +87,13 @@ it.
   range; the check's lanes go into the notes; a migration scenario for
   Antigravity consent; the profile check rejects a `null` second row; the
   second-consultant line has one complete format and the refusal rule.
+- **Fifth parallel re-check** (Verifier-dw3-1.9.0-10 Astra: 2 blockers, 1
+  minor; Verifier-dw3-1.9.0-11 Neon: `PASS` with 3 minor, one of them Astra's
+  first blocker rated minor; all confirmed and fixed). The second opinion gets
+  the conformance check's per-lane ranges; accepting or merging a milestone
+  needs a chunk review that covers HEAD and listed every lane it includes,
+  and briefs and the rollover prompt carry the checked lanes; the root-cause
+  scenario covers a refused second consultant.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.8.0
 check. It instructs ponytail in its planner and implementer and has no
