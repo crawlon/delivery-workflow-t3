@@ -90,11 +90,16 @@ def new_record(path, provider):
 # (system reminders, Codex AGENTS.md and environment blocks) and T3's
 # "[T3 Code: the agent in T3 thread ... sent this message, not the user.]" line.
 T3_PREFIX = re.compile(r"^\[T3 Code: [^\]]*\]\s*")
-ROLE_START = re.compile(r"Release pin: delivery-workflow-t3|/delivery-workflow-t3:t3-|"
-                        r"\$t3-(roadmap-planner|delivery-owner|implementation-orchestrator)\b|"
-                        r"\bYou are (Planner|Owner|Orchestrator)-[A-Za-z0-9-]+-g\d+")
-REVIEW_START = re.compile(r"agents/pl-verifier|Act as the review sub-agent|fresh read-only verifier")
-WORKER_START = re.compile(r"agents/pl-(implementer|planner|ui-reviewer)|Act as the implementation sub-agent")
+# Strongest evidence first. A role launch names the role ("You are Owner-x-g1")
+# or is a /delivery-workflow-t3: command; a worker brief names its agent file.
+# Only then the release pin (worker briefs may carry it too), then T3's
+# generic "Act as the ... sub-agent" header, which role launches also carry.
+ROLE_NAMED = re.compile(r"\bYou are (Planner|Owner|Orchestrator)-[A-Za-z0-9-]+-g\d+|"
+                        r"/delivery-workflow-t3:t3-|"
+                        r"\$t3-(roadmap-planner|delivery-owner|implementation-orchestrator)\b")
+WORKER_AGENT = re.compile(r"agents/pl-(verifier|ui-reviewer|implementer|planner)\b|fresh read-only verifier")
+ROLE_PIN = re.compile(r"Release pin: delivery-workflow-t3")
+WORKER_HEADER = re.compile(r"Act as the (review|implementation) sub-agent")
 
 
 def note_opening(r, text):
@@ -107,14 +112,25 @@ def note_opening(r, text):
     r["opening"] = t[:4000]
 
 
+def job_of(text):
+    m = WORKER_AGENT.search(text)
+    if m:
+        return {"verifier": "review", "ui-reviewer": "review", "planner": "plan",
+                "implementer": "implement", None: "review"}[m.group(1)]
+    m = WORKER_HEADER.search(text)
+    return {"review": "review", "implementation": "implement"}[m.group(1)] if m else None
+
+
 def classify(r):
     t = r.pop("opening", None) or ""
-    if ROLE_START.search(t):
+    if ROLE_NAMED.search(t):
         return "role", None
-    if REVIEW_START.search(t):
-        return "worker", "review"
-    if WORKER_START.search(t):
-        return "worker", "implement"
+    if WORKER_AGENT.search(t):
+        return "worker", job_of(t)
+    if ROLE_PIN.search(t):
+        return "role", None
+    if WORKER_HEADER.search(t):
+        return "worker", job_of(t)
     return "other", None
 
 
@@ -230,7 +246,7 @@ def subagent_parent(path):
 
 def collect(since, claude_roots, codex_roots):
     cutoff = since.timestamp()
-    out, kinds = [], {}
+    out, scanned, parents = [], [], {}
     for roots, fn in ((claude_roots, scan_claude), (codex_roots, scan_codex)):
         for root in roots:
             for path in glob.glob(os.path.join(root, "**", "*.jsonl"), recursive=True):
@@ -240,34 +256,56 @@ def collect(since, claude_roots, codex_roots):
                     r = fn(path, since)
                 except OSError as e:
                     out.append({"file": path, "error": str(e)})
+                    parents[path] = None
                     continue
-                kind, job = classify(r)
-                if fn is scan_claude:
-                    kinds[path] = kind
-                if not r["relevant"] or r.pop("maintenance", False) or not r["last"] or r["last"] < since:
-                    continue
-                if r["models"] and set(r["models"]) <= {"codex-auto-review"}:
-                    continue
-                if not any(r["tokens"].values()):
-                    continue  # touched in the window (T3 settles old threads) but no work
-                r.pop("relevant")
-                r["kind"], r["job"] = kind, job
-                r["first"], r["last"] = r["first"].isoformat(), r["last"].isoformat()
-                for k in ("roles", "tags", "models"):
-                    r[k] = dict(r[k])
-                out.append(r)
+                r["kind"], r["job"] = classify(r)
+                scanned.append(r)
+                parents[path] = r
+
+    def parent_record(path):
+        """The parent session's record, scanned once; None when unreadable or missing."""
+        if path not in parents:
+            try:
+                p = scan_claude(path) if os.path.exists(path) else None
+            except OSError as e:
+                out.append({"file": path, "error": str(e)})
+                p = None
+            if p is not None:
+                p["kind"], p["job"] = classify(p)
+            parents[path] = p
+        return parents[path]
+
+    for r in scanned:
+        parent = subagent_parent(r["file"])
+        if parent:
+            p = parent_record(parent)
+            if p is not None:
+                if p.get("maintenance"):
+                    r["maintenance"] = True
+                elif p["relevant"] and p["kind"] in ("role", "worker"):
+                    # A subagent of a role is that role's worker, marker or not.
+                    r["relevant"] = True
+                    r["kind"], r["job"] = "worker", r["job"] or "implement"
+                else:
+                    r["kind"], r["job"] = "other", None
+            # A parent that is missing or unreadable decides nothing: the
+            # subagent keeps its own classification.
+        if not r["relevant"] or r.get("maintenance") or not r["last"] or r["last"] < since:
+            continue
+        if r["models"] and set(r["models"]) <= {"codex-auto-review"}:
+            continue
+        if not any(r["tokens"].values()):
+            continue  # touched in the window (T3 settles old threads) but no work
+        out.append(r)
+    # Parents are read above, so the records are only reshaped now.
     for r in out:
-        parent = subagent_parent(r.get("file", ""))
-        if parent and "kind" in r:
-            if parent not in kinds and os.path.exists(parent):
-                p = scan_claude(parent)
-                p.pop("maintenance", None)
-                kinds[parent] = classify(p)[0]
-            # A subagent of a human's own session is "other"; of a role, a worker.
-            if kinds.get(parent) == "other":
-                r["kind"], r["job"] = "other", None
-            elif r["kind"] != "worker":
-                r["kind"], r["job"] = "worker", r["job"] or "implement"
+        if "error" in r:
+            continue
+        r.pop("relevant", None)
+        r.pop("maintenance", None)
+        r["first"], r["last"] = r["first"].isoformat(), r["last"].isoformat()
+        for k in ("roles", "tags", "models"):
+            r[k] = dict(r[k])
     totals = collections.defaultdict(collections.Counter)
     for r in out:
         if "kind" in r:
@@ -319,7 +357,24 @@ def self_test():
         work = line("ok", typ="assistant", usage=u, mid="w")
         write(cl, "role.jsonl", line('[T3 Code: the agent in T3 thread "x" sent this message, not the user.]\n\n' + cases["pin"]), work)
         write(cl, "verify.jsonl", line("Act as the review sub-agent for this task. First read /p/delivery-workflow-t3/agents/pl-verifier.md"), work)
-        write(cl, "role/subagents/agent-1.jsonl", line("Implement P1. Read /p/delivery-workflow-t3/agents/pl-implementer.md"), work)
+        # A role's subagent whose own text names no marker and no brief.
+        write(cl, "role/subagents/agent-1.jsonl", line("Fix the typo in cli.py and run the tests."), work)
+        # A human session's subagent that mentions a skill path.
+        write(cl, "human/subagents/agent-2.jsonl", line("First read /p/delivery-workflow-t3/agents/pl-verifier.md and review my draft"), work)
+        # An orphan subagent (no parent file) that only mentions a skill path.
+        write(cl, "gone/subagents/agent-3.jsonl", line("Summarize skills/t3-delivery-owner/SKILL.md"), work)
+        # An unreadable parent, older than the window (so only the subagent
+        # lookup reads it), must not abort the report.
+        write(cl, "locked.jsonl", line(cases["pin"]), work)
+        old = ts("2026-12-01T00:00:00Z").timestamp()
+        os.utime(os.path.join(cl, "locked.jsonl"), (old, old))
+        write(cl, "locked/subagents/agent-4.jsonl", line("Act as the review sub-agent. Read /p/delivery-workflow-t3/agents/pl-verifier.md"), work)
+        os.chmod(os.path.join(cl, "locked.jsonl"), 0)
+        # Worker briefs: a UI review, and a verifier brief that carries a release pin.
+        write(cl, "ui.jsonl", line("Act as the implementation sub-agent for this task. First read /p/delivery-workflow-t3/agents/pl-ui-reviewer.md"), work)
+        write(cl, "pinned-verify.jsonl", line("Release pin: delivery-workflow-t3 1.8.0 at /p. First read /p/delivery-workflow-t3/agents/pl-verifier.md"), work)
+        # An orchestrator launch through T3's generic header is a role.
+        write(cl, "orch.jsonl", line("Act as the implementation sub-agent for this task.\n\nYou are Orchestrator-E-g1. Release pin: delivery-workflow-t3 1.8.0"), work)
         write(cl, "idle.jsonl", line(cases["pin"]), line("ok", typ="assistant", t="2026-12-02T10:00:00Z", usage=u, mid="i"),
               line("settled", t="2026-12-04T10:00:00Z"))
         # Codex archive: cumulative counts, one auto-review rollout.
@@ -334,8 +389,15 @@ def self_test():
               cx_tok("2026-12-02T10:01:00Z", 100), cx_tok("2026-12-04T10:00:00Z", 160))
         write(cx, "rollout-b.jsonl",
               cx_line("2026-12-04T10:00:00Z", "turn_context", {"model": "codex-auto-review", "cwd": "/x"}),
-              cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "message", "role": "user", "content": [{"type": "input_text", "text": cases["pin"]}]}))
-        out, totals = collect(since, [cl], [cx])
+              cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "message", "role": "user", "content": [{"type": "input_text", "text": cases["pin"]}]}),
+              cx_tok("2026-12-04T10:01:00Z", 50))
+        try:
+            out, totals = collect(since, [cl], [cx])
+        except OSError as e:
+            out, totals = [], {}
+            fails.append("unreadable parent aborted the report: %s" % e)
+        finally:
+            os.chmod(os.path.join(cl, "locked.jsonl"), 0o600)
         by = {os.path.relpath(r["file"], d): r for r in out}
         h = by.get("claude/human.jsonl", {})
         expect("human session is other", h.get("kind") == "other")
@@ -348,6 +410,13 @@ def self_test():
         expect("archived Codex job found, window from cumulative counts", a.get("kind") == "worker" and a.get("tokens", {}).get("total_tokens") == 60)
         expect("codex-auto-review skipped", "archived/rollout-b.jsonl" not in by)
         expect("touched without work in the window skipped", "claude/idle.jsonl" not in by)
+        expect("a human session's subagent is other", by.get("claude/human/subagents/agent-2.jsonl", {}).get("kind") == "other")
+        expect("an orphan subagent keeps its own kind", by.get("claude/gone/subagents/agent-3.jsonl", {}).get("kind") == "other")
+        expect("unreadable parent: error kept, child still listed",
+               any("error" in r for r in out) and by.get("claude/locked/subagents/agent-4.jsonl", {}).get("job") == "review")
+        expect("UI review brief is a review", (by.get("claude/ui.jsonl", {}).get("kind"), by.get("claude/ui.jsonl", {}).get("job")) == ("worker", "review"))
+        expect("pinned verifier brief is a worker", by.get("claude/pinned-verify.jsonl", {}).get("kind") == "worker")
+        expect("orchestrator launch is a role", by.get("claude/orch.jsonl", {}).get("kind") == "role")
         expect("totals keep other apart", "other/claude" in totals and "worker/codex" in totals)
     ok = not fails
     print("self-test", "ok" if ok else "FAIL: %s" % "; ".join(fails))

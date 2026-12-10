@@ -101,20 +101,23 @@ Keep this cheap by keeping it in the documents the roles already write:
   [retained planning](../../t3-roadmap-planner/references/retained-planning.md)). Commits are pushed only under existing push authority; otherwise
   unpushed commits are a recorded gap, reported to the human once, never pushed
   on your own authority.
-- **One role per thread** (DESIGN.md H14). The entry point, and any start
-  prompt that resumes a delivery from it, starts the planner (without one, the
-  coordinator), which starts the rest through
+- **One role per thread** (DESIGN.md H14). Each thread holds one role. The
+  entry point, and any prompt that resumes a delivery from it, starts the
+  planner (or, without one, the coordinator); the rest start through
   [workflow startup](../../t3-roadmap-planner/references/workflow-startup.md).
-  It never names two roles for one thread ("Planner-g2, also acting as
-  Orchestrator-g5"); whoever owns the entry corrects such a line as a gap.
-  A thread started by one takes the role named first and does none of the
-  other's work. Named first as planner (or, without one, as owner), it
-  reconciles running threads and has the other role launched by its usual
-  launcher ([launch a role session](sessions.md#launch-a-role-session)): the
-  planner launches a standalone orchestrator or the owner; a managed
-  orchestrator is launched by its owner. Named first as orchestrator (or as
-  owner beside a planner), it keeps that role, launches no planner or owner,
-  and reports the gap to the human.
+  A prompt that gives one thread two roles ("Planner-g2, also acting as
+  Orchestrator-g5") is a handover gap. The thread it starts:
+  1. Binds the role named first and does no work of the other role.
+  2. Reconciles the threads already running for the delivery before anything
+     is launched, so no role ends up with two live generations.
+  3. Leaves the other role to the launcher that owns it
+     ([launch a role session](sessions.md#launch-a-role-session)): the
+     planner launches the owner or a standalone orchestrator; the owner
+     launches a managed orchestrator, so its notices reach the owner. A thread
+     that is not that launcher (an orchestrator, or an owner where a planner
+     is bound) launches nothing and tells the human.
+  4. Has the gap fixed by whoever owns the entry: the planner, or the
+     coordinator when there is none.
 - **Exceptions travel with restrictions** (DESIGN.md H15). Wherever a brief,
   launch prompt, handover entry or the Standing delivery practice quotes or
   summarizes an action reserved for the human, put the verified standing
@@ -144,10 +147,11 @@ process: how each slice is built, tested, reviewed, coordinated and handed over.
 
 - **Measure as you go.** Each phase report carries one `Cost:` line: the
   phase's wall-clock time, its dominant step and count (for example "installed
-  run ×3, about 45 min each, two red late") and any step repeated without new
-  learning (DESIGN.md H16). No review tally: review rounds are counted from
-  the job titles and verdict files. Use timestamps and run records, not
-  impressions.
+  run ×3, about 45 min each, two red late"), plus `quota=` where a reading
+  exists (DESIGN.md H16). No review tally: review rounds are counted from the
+  job titles and verdict files. Note a step repeated without new learning in
+  the phase report, for the efficiency review below. Use timestamps and run
+  records, not impressions.
 - **When.** At every direction review and outcome checkpoint, by whoever runs
   it (planner, owner, or a standalone orchestrator at its checkpoint). Sooner,
   as an early trigger, when one expensive step (an installed run, an Astra

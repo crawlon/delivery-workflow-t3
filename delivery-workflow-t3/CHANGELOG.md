@@ -29,12 +29,25 @@ From review 2026-12-10 and the sibling releases of the same day (Claude
 - **Planner wording** (T16): a `HUMAN NEEDED` question is answered in the
   linked thread "because an answer typed here does not reach the asking
   thread", instead of calling such an answer invalid.
-- Thirteen regression scenarios added or rewritten; a 1.8.0 migration note.
+- 16 regression scenarios added or rewritten; a 1.8.0 migration note.
 - Maintenance (T15): `dw3-metrics.py` scans `~/.codex/archived_sessions`
   (round 4's Codex jobs were missing), counts only tokens inside the window,
-  sorts transcripts into `role`, `worker` and `other`, skips Codex's own
-  approval reviewer, and reports totals per kind; eight new self-test checks
-  run from `tests/run.sh`.
+  sorts transcripts into `role`, `worker` and `other` (a subagent follows its
+  parent session), skips Codex's own approval reviewer, survives an unreadable
+  parent, and reports totals per kind; its self-test, run from
+  `tests/run.sh`, grows to 16 checks.
+- **Codex review (Verifier-dw3-1.8.0-1, Astra / high): 9 blockers, 3 minor,
+  all fixed.** A second red raised by a `Confirms: sol` re-check or a repair
+  round now waits for the consult before its repair; adoption rebuilds the
+  count and holds a phase already at two; the planner leaves a managed
+  orchestrator to the owner; the H15 scenario uses a real commit grant (an
+  autopilot envelope), not a reviewer choice; the asking role's approval is a
+  verified typed reply, not one valid only in its own thread (H4); the
+  one-role paragraph is rewritten as T3 steps; the `Cost:` line keeps only
+  H16's fields; the metrics tool resolves a subagent's parent before
+  filtering, caches an unreadable parent, reads worker briefs before the
+  release pin and counts UI reviews as reviews; the self-test fails when any
+  of these is removed.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9). Restated its one role per
 agent (R48) and count-based consult (1.8.8, R58/R61), its tally removal

@@ -15,10 +15,13 @@ per release, not one per lane.
 
 ## 1.8.0
 
-- **Root-cause consult by count.** From the next review result on, keep
-  `Reds in a row: <n>` in each open phase's brief, counting the reds already
-  in its verdict files since its last clearing `PASS`. A phase already at two
-  or more with no consult recorded gets its consult before its next repair.
+- **Root-cause consult by count.** On adoption, rebuild `Reds in a row: <n>`
+  for each open phase from its verdict files since its last clearing `PASS`,
+  and write it in the phase brief. A phase at two or more with no consult
+  recorded is held at once (no repair, revision or dependent work) until its
+  consult's answer is recorded. A phase whose consult already ran counts the
+  reds after that answer: two or more go to the human with the answer and the
+  review evidence.
 - **One role per thread.** At your next handover check, look for an entry or
   start prompt that names two roles for one thread and correct it.
 - **Exceptions beside restrictions.** At the same check, put each standing

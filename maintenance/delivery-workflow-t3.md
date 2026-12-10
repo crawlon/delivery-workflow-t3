@@ -92,8 +92,10 @@ Figures are signals, not thresholds.
   provider; coordinator overhead ratio (flag above about 1.5); cache-read
   share; startup tokens; skill text loaded but never needed.
 - **D. Building efficiency.** Repair and review rounds per phase (counted from
-  `t3_thread_list` job titles `<phase> verify-<n>` and the verdict files; the
-  `Cost:` line carries no tally, DESIGN.md H16) and whether
+  the verdict files, with `t3_thread_list` job titles
+  `Verifier-<key>-<phase>-<n>` as the index; `<n>` counts attempts, so a retry
+  or fallback of the same round is still one round; the `Cost:` line carries
+  no tally, DESIGN.md H16) and whether
   each added evidence; model routing against the capability assessment and the
   H5 profile; verifier outcomes by route (real blockers vs false alarms);
   adjudications and their results.

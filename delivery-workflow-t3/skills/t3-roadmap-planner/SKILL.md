@@ -56,7 +56,9 @@ to planning and direction review.
    passes that pin ([adopted release](../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
    Never create a second planner. A start prompt that also names this thread
    as owner or orchestrator does not change the binding: do none of that
-   role's work and launch it as its own thread
+   role's work; reconcile running threads, then have it launched by its usual
+   launcher (you launch a standalone orchestrator or the owner; a managed
+   orchestrator is the owner's to launch)
    ([one role per thread](../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness)).
    When the human stopped the previous
    planner and asked this thread to carry on, follow

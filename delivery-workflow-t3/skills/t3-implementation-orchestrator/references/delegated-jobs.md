@@ -125,7 +125,8 @@ Classify terminal results:
   of the author's row (Codex-written work: Opus, never the Sol `confirm` row)
   instead of the high-impact one, when the repair changes no approach or
   contract. It never alone clears a high-impact phase: a new blocker it raises
-  is repaired and re-checked at high-impact strength, an approach-changing
+  is a second red in a row, so the root-cause consult below comes first; it is
+  then repaired and re-checked at high-impact strength, an approach-changing
   repair stays there, and the phase's clearing verdict comes from the
   high-impact reviewer. Never shop for another verifier to overrule a BLOCKED.
   The only exception is the clarification and bounded adjudication in

@@ -289,7 +289,8 @@ asking thread.
   tool, and passes it to its launcher
   ([send what no notice will carry](#events-instead-of-polling)). For a
   plain question the line is the question, so an approval asked this way
-  still needs the human's typed reply in this thread.
+  still needs the human's typed reply, verified at its source; the line
+  points the human to this thread to give it.
 - **Each launcher on the way up.** Put the line unchanged (keep the asking
   thread's name and link) at the top of your own turn and pass it to your own
   current launcher the same way: your notice carries it when a message
