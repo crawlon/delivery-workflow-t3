@@ -29,7 +29,8 @@ WORD = re.compile(r"^\S+$")                      # a revision
 COUNT = re.compile(r"^[0-9]+$")
 # A record: its prefix starts the line (after indentation, list or quote markers, backticks) and a
 # key=value field follows; "`conformance-check:` was fixed" is prose, not a broken record.
-RECORD = re.compile(r"^[\s>*+`-]*(?:[0-9]+[.)]\s+)?`?(conformance-check|blocker-update|milestone-accepted):\s*([a-z]+=.*?)`?\s*$")
+RECORD = re.compile(r"^(?:\s|[>*+`-]|[0-9]+[.)])*(conformance-check|blocker-update|milestone-accepted):\s*([^\s=`]+=.*?)`?\s*$")
+DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1")  # never fetch a missing object: stay offline
 
 
@@ -38,7 +39,10 @@ class Fail(Exception):
 
 
 def git(*args, ok=(0,)):
-    r = subprocess.run(["git", *args], capture_output=True, text=True, env=ENV)
+    try:
+        r = subprocess.run(["git", *args], capture_output=True, text=True, env=ENV)
+    except OSError as e:
+        raise Fail(f"cannot run git: {e.strerror}")
     if r.returncode not in ok:
         raise Fail(f"git {' '.join(args)}: {r.stderr.strip() or 'exit ' + str(r.returncode)}")
     return r.returncode, r.stdout.strip()
@@ -80,6 +84,8 @@ def read_records(path):
         lines = open(path, encoding="utf-8").read().splitlines()
     except OSError as e:
         raise Fail(f"cannot read {path}: {e.strerror}")
+    except UnicodeDecodeError:
+        raise Fail(f"cannot read {path}: not UTF-8 text")
     for i, line in enumerate(lines, 1):
         m = RECORD.match(line)
         if not m:
@@ -95,6 +101,8 @@ def read_records(path):
         if set(fields) != set(KEYS[kind_of]) or not all(fields.values()):
             raise Fail(f"{where}: {kind_of} needs exactly {', '.join(KEYS[kind_of])}")
         name(fields["id"], where)
+        if not DATE.match(fields["date"]):
+            raise Fail(f"{where}: date must be YYYY-MM-DD")
         if "blockers" in fields and not COUNT.match(fields["blockers"]):
             raise Fail(f"{where}: blockers must be a count")
         if kind_of == "milestone-accepted":
@@ -107,8 +115,8 @@ def read_records(path):
                 raise Fail(f"{where}: no earlier check {fields['id']}")
             updates[fields["id"]] = int(fields["blockers"])
             continue
-        if any(c["id"] == fields["id"] for c in checks):
-            raise Fail(f"{where}: check id {fields['id']} is used twice")
+        if fields["id"] != f"C{len(checks) + 1}":
+            raise Fail(f"{where}: check id {fields['id']} out of sequence, expected C{len(checks) + 1}")
         if fields["verdict"] not in VERDICTS:
             raise Fail(f"{where}: verdict must be one of {', '.join(VERDICTS)}")
         kind = fields["kind"]
@@ -151,7 +159,7 @@ def pairs(items, flag):
 
 def record_line(checks, kind, listed, revision):
     lanes = ",".join(f"{lane}@{c}" for lane, c in listed)
-    return (f"record as: conformance-check: id=C{len(checks) + 1} verdict=<verdict> kind={kind} lanes={lanes} "
+    return (f"record as (C{len(checks) + 1} is the next id now): conformance-check: id=C<next> verdict=<verdict> kind={kind} lanes={lanes} "
             f"revision={revision or '<revision>'} blockers=<n> date=<YYYY-MM-DD>")
 
 
@@ -249,7 +257,7 @@ def main():
     p = argparse.ArgumentParser(prog="pl-conformance", description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     for cmd in ("between", "milestone", "gate"):
-        sub.add_parser(cmd).add_argument("--log", required=True)
+        sub.add_parser(cmd).add_argument("--log", required=True, action="append")
     b = sub.choices["between"]
     b.add_argument("--base", required=True)
     b.add_argument("--lane", action="append")
@@ -271,8 +279,10 @@ def main():
             name(a.id, "--id")
         if getattr(a, "revision", None) is not None:
             name(a.revision, "--revision", WORD)
+        if len(a.log) != 1:
+            raise Fail("give exactly one --log: the commissioner's notes")
         git("rev-parse", "--git-dir")
-        checks, accepts = read_records(a.log)
+        checks, accepts = read_records(a.log[0])
         return {"between": between, "milestone": milestone, "gate": gate}[a.cmd](a, checks, accepts)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)

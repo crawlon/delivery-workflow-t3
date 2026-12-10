@@ -403,12 +403,16 @@ Each field appears once and no other field is allowed. Commits are full
 commit ids, as the script prints them, never a branch name, `HEAD` or a short
 id. Check ids, milestone ids and lane names use letters, digits, `.`, `_`,
 `/` and `-`; a revision is whatever names the reference and plan revision,
-without spaces. Blockers counts the check's open chunk-review blockers; the
-script numbers the next check in the line it prints.
+without spaces. Blockers counts the check's open chunk-review blockers. Checks
+are numbered `C1`, `C2`… in the order they are appended; give a check the next
+number when you append its result (two checks listed together get consecutive
+numbers), and the script refuses a log out of sequence. Dates are
+`YYYY-MM-DD`.
 
-Lines are only ever appended. When a check's blocker closes without new code
-(an adjudication ruled it out), append a `blocker-update:` line for that check
-with its new open count, and put the reason on the next line. A blocker
+Lines are only ever appended. When one of a check's blockers closes without
+new code (an adjudication ruled it out), append a `blocker-update:` line for
+that check with the count still open (from 2 to 1 if one of two is ruled
+out), and put the reason on the next line. A blocker
 closed by a repair needs no line: the repair moves HEAD, so the milestone
 check runs again. The role that accepts a milestone sends the commissioner
 its `milestone-accepted:` line, which the commissioner appends.

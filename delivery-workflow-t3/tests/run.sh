@@ -35,10 +35,10 @@ check "handover: outside a repo exits 2" '[ $rc -eq 2 ]'
 rm -rf "$hc"
 
 # pl-conformance: lane listing between milestones, milestone ranges and the milestone gate.
-cf="$(mktemp -d)"; git init -q -b main "$cf/r"
+cf="$(mktemp -d)"; git init -q -b main "$cf/r"; RLOG="$cf/notes.md"
 cfc() { ( cd "$cf/r" && pl-conformance "$@" ); }
 cfg() { ( cd "$cf/r" && git "$@" ); }
-rec() { echo "conformance-check: id=$1 verdict=${6:-CONFORMS} kind=$2 lanes=$3 revision=$4 blockers=$5 date=2026-12-10" >> "${LOG:-$cf/notes.md}"; }
+rec() { echo "conformance-check: id=$1 verdict=${6:-CONFORMS} kind=$2 lanes=$3 revision=$4 blockers=$5 date=2026-12-10" >> "$RLOG"; }
 ( cd "$cf/r" && git config user.email t@t && git config user.name t &&
   echo b > base && git add -A && git commit -qm base &&
   git switch -qc api && echo 1 > a && git add -A && git commit -qm a1 && echo 2 >> a && git commit -qam a2 &&
@@ -46,7 +46,7 @@ rec() { echo "conformance-check: id=$1 verdict=${6:-CONFORMS} kind=$2 lanes=$3 r
 B=$(cfg rev-parse main); A2=$(cfg rev-parse api); U1=$(cfg rev-parse ui)
 : > "$cf/notes.md"
 out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A2" --lane ui="$B"); rc=$?
-check "conformance: between lists a lane with commits, skips an unmoved one, numbers the record" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^lane api@.* commits=2 (from the plan base)" && printf %s "$out" | grep -q "^skip ui@" && printf %s "$out" | grep -q "id=C1 verdict=<verdict> kind=between lanes=api@$A2 "'
+check "conformance: between lists a lane with commits, skips an unmoved one, numbers the record" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^lane api@.* commits=2 (from the plan base)" && printf %s "$out" | grep -q "^skip ui@" && printf %s "$out" | grep -q "(C1 is the next id now): conformance-check: id=C<next> verdict=<verdict> kind=between lanes=api@$A2 "'
 rec C1 between "api@$A2" r1 0
 out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A2")
 check "conformance: between skips when no lane moved since its last check" 'printf %s "$out" | grep -q "^between: skip the check, no lane listed"'
@@ -74,10 +74,10 @@ printf -- "- blocker-update: id=C3 blockers=0 date=2026-12-10\n  Reason: the adj
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
 check "conformance gate: a blocker update to 0 is ready, whatever the verdict; reason and prose lines are not records" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY: milestone check C3 for M1 .* verdict DRIFTING"'
 check "conformance gate: READY prints the acceptance line to send" 'printf %s "$out" | grep -q "^on acceptance, send the commissioner: milestone-accepted: id=M1 head=$M1 lanes=api,ui"'
-echo "1. conformance-check: id=C4 verdict=CONFORMS kind=between lanes=api@$M1 revision=r1 blockers=1 date=x" >> "$cf/notes.md"
+echo "1. conformance-check: id=C4 verdict=CONFORMS kind=between lanes=api@$M1 revision=r1 blockers=1 date=2026-12-10" >> "$cf/notes.md"
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
 check "conformance gate: an open blocker from another check at HEAD holds it (numbered-list record)" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C4"'
-echo "+ \`blocker-update: id=C4 blockers=0 date=x\`" >> "$cf/notes.md"
+echo "+ \`blocker-update: id=C4 blockers=0 date=2026-12-10\`" >> "$cf/notes.md"
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
 check "conformance gate: a '+' list record in backticks counts" '[ $rc -eq 0 ]'
 out=$(cfc gate --log "$cf/notes.md" --id M2 --head "$M1" --lanes api,ui --revision r1); rc=$?
@@ -93,8 +93,8 @@ check "conformance gate: a check made before the milestone HEAD moved is not rea
 A3=$(cfg rev-parse api)
 out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A3" --lane ui="$U1")
 check "conformance: a lane that went on after a merge ranges from the merge base" 'printf %s "$out" | grep -q "^lane api@${A3:0:12} range ${A2:0:12}..${A3:0:12} commits=1" && printf %s "$out" | grep -q "^skip ui@"'
-LOG="$cf/order.md"; rec C1 between "api@$A2" r1 1; rec C2 between "api@$A3" r1 0
-echo "blocker-update: id=C1 blockers=0 date=x" >> "$LOG"; unset LOG
+RLOG="$cf/order.md"; rec C1 between "api@$A2" r1 1; rec C2 between "api@$A3" r1 0
+echo "blocker-update: id=C1 blockers=0 date=2026-12-10" >> "$RLOG"; RLOG="$cf/notes.md"
 out=$(cfc between --log "$cf/order.md" --base "$B" --lane api="$A3")
 check "conformance: closing an older check's blocker does not move the lane's last check" 'printf %s "$out" | grep -q "^between: skip"'
 echo "milestone-accepted: id=M1 head=$M1 lanes=api,ui date=2026-12-10" >> "$cf/notes.md"
@@ -104,27 +104,27 @@ echo "milestone-accepted: id=P head=$M1b lanes=api date=2026-12-10" >> "$cf/note
 ( cd "$cf/r" && git merge -q --no-ff api -m m2 )
 M2=$(cfg rev-parse main)
 out=$(cfc milestone --log "$cf/notes.md" --base "$B" --id M2 --head "$M2" --lanes api,ui)
-check "conformance: a milestone ranges from the last accepted one with all its lanes that HEAD contains" 'printf %s "$out" | grep -q "range ${M1:0:12}..${M2:0:12} commits=3 (from accepted milestone M1" && printf %s "$out" | grep -q "id=C5 "'
-printf 'milestone-accepted: id=M1 head=%s lanes=api,ui date=x\nmilestone-accepted: id=M0 head=%s lanes=api,ui date=x\n' "$M1" "$B" > "$cf/acc.md"
+check "conformance: a milestone ranges from the last accepted one with all its lanes that HEAD contains" 'printf %s "$out" | grep -q "range ${M1:0:12}..${M2:0:12} commits=3 (from accepted milestone M1" && printf %s "$out" | grep -q "(C5 is the next id now)"'
+printf 'milestone-accepted: id=M1 head=%s lanes=api,ui date=2026-12-10\nmilestone-accepted: id=M0 head=%s lanes=api,ui date=2026-12-10\n' "$M1" "$B" > "$cf/acc.md"
 out=$(cfc milestone --log "$cf/acc.md" --base "$B" --id M2 --head "$M2" --lanes api,ui)
 check "conformance: the last recorded acceptance wins over a newer commit" 'printf %s "$out" | grep -q "range ${B:0:12}..${M2:0:12} .*(from accepted milestone M0"'
 out=$(cfc milestone --log "$cf/notes.md" --base "$B" --id M1again --head "$M1" --lanes api,ui)
 check "conformance: an empty milestone range sends the chunk review to the combined code" 'printf %s "$out" | grep -q "^range empty: the chunk review reads the combined code"'
 : > "$cf/empty.md"; cfc between --log "$cf/empty.md" --base "$B" --lane ui="$U1" > "$cf/out.md"
 out=$(cfc between --log "$cf/out.md" --base "$B" --lane ui="$U1" --start ui="$U1"); rc=$?
-check "conformance: saved output is not a record, and --start sets a lane's range start" '[ $rc -eq 0 ] && grep -q "^record as: conformance-check:" "$cf/out.md" && printf %s "$out" | grep -q "^skip ui@.*nothing since --start"'
+check "conformance: saved output is not a record, and --start sets a lane's range start" '[ $rc -eq 0 ] && grep -q "^record as (C1 is the next id now): conformance-check:" "$cf/out.md" && printf %s "$out" | grep -q "^skip ui@.*nothing since --start"'
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision "arch@3+plan@4"); rc=$?
 check "conformance: a revision may hold any characters but spaces" '[ $rc -eq 1 ]'
 n=0; for bad in "id=C9 kind=between lanes=api@main" "id=C9 kind=between lanes=api@${A2:0:12}" "id=C9 kind=between lanes=api@$A2,api@$A2" \
   "id=C9 kind=between lanes=api@$A2 blockers=1" "id=C9 kind=between lanes=api@$A2 reason=x" "id=C9 kind=between lanes=api@$A2 extra" \
   "kind=between lanes=api@$A2" "id=C1 kind=between lanes=api@$A2" "id=C9 kind=milestone:M\\ 1 lanes=api@$A2"; do
-  n=$((n+1)); printf 'conformance-check: id=C1 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=0 date=x\n' "$A2" > "$cf/bad.md"
-  echo "conformance-check: verdict=CONFORMS $bad revision=r1 blockers=0 date=x" >> "$cf/bad.md"
+  n=$((n+1)); printf 'conformance-check: id=C1 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n' "$A2" > "$cf/bad.md"
+  echo "conformance-check: verdict=CONFORMS $bad revision=r1 blockers=0 date=2026-12-10" >> "$cf/bad.md"
   out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
   check "conformance: a bad record exits 2 naming its line ($n)" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:2: "'
 done
-for bad in "blocker-update: id=C7 blockers=0 date=x" "blocker-update: id=C1 blockers=² date=x"; do
-  printf 'conformance-check: id=C1 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=x\n%s\n' "$A2" "$bad" > "$cf/bad.md"
+for bad in "blocker-update: id=C7 blockers=0 date=2026-12-10" "blocker-update: id=C1 blockers=² date=2026-12-10"; do
+  printf 'conformance-check: id=C1 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n%s\n' "$A2" "$bad" > "$cf/bad.md"
   out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
   check "conformance: a bad blocker update exits 2 (${bad:16:5})" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:2: "'
 done
@@ -136,11 +136,29 @@ out=$(cfc between --log "$cf/empty.md" --base "$B" --lane api="$A2" --start ap="
 check "conformance: a --start lane with no --lane tip exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "lane ap has no --lane tip"'
 out=$(cfc between --log "$cf/empty.md" --base "$B" --lane "api,ui=HEAD" 2>&1); rc=$?
 check "conformance: a lane name with a comma exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "^error: --lane: bad name"'
+echo "conformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@$A2 revision=r1 blockers=0 date=2026-12-10" > "$cf/bad.md"
+out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: check ids out of sequence exit 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "out of sequence, expected C1"'
+printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n1. > conformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n' "$M1" "$M1" > "$cf/nest.md"
+out=$(cfc gate --log "$cf/nest.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
+check "conformance: a record behind nested list and quote markers counts" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C2"'
+for bad in "ID=C2 verdict=CONFORMS" "id=C2 verdict=CONFORMS kind=between lanes=api@$M1 revision=r1 blockers=1 date=<YYYY-MM-DD>"; do
+  printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\nconformance-check: %s\n' "$M1" "$bad" > "$cf/bad.md"
+  out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+  check "conformance: an unknown key or an unfilled date exits 2 (${bad:0:12})" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:2: "'
+done
+out=$(cfc gate --log "$cf/nest.md" --log "$cf/empty.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a second --log exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "exactly one --log"'
+printf '\377\376 not text\n' > "$cf/bin.md"
+out=$(cfc gate --log "$cf/bin.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: notes that are not UTF-8 exit 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "not UTF-8 text"'
+out=$( cd "$cf/r" && PATH=/var/empty "$(command -v python3)" "$bin/pl-conformance" gate --log "$cf/nest.md" --id M1 --head HEAD --lanes api --revision r1 2>&1 ); rc=$?
+check "conformance: git missing from PATH exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "cannot run git"'
 # A partial clone never fetches a recorded commit it lacks: the script stays offline.
 ( cd "$cf/r" && git config uploadpack.allowFilter true ) && git clone -q --filter=blob:none "file://$cf/r" "$cf/pc" 2>/dev/null
 ( cd "$cf/r" && git switch -q main && echo z >> base && git commit -qam later )
 Z=$(cfg rev-parse HEAD); packs=$(ls "$cf/pc/.git/objects/pack" | wc -l)
-echo "conformance-check: id=C1 verdict=CONFORMS kind=milestone:M9 lanes=api@$Z revision=r1 blockers=0 date=x" > "$cf/pc.md"
+echo "conformance-check: id=C1 verdict=CONFORMS kind=milestone:M9 lanes=api@$Z revision=r1 blockers=0 date=2026-12-10" > "$cf/pc.md"
 out=$( cd "$cf/pc" && pl-conformance gate --log "$cf/pc.md" --id M9 --head HEAD --lanes api --revision r1 2>&1 ); rc=$?
 check "conformance: a partial clone missing a recorded commit exits 2 without fetching" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "is not a commit here" && [ "$(ls "$cf/pc/.git/objects/pack" | wc -l)" -eq $packs ]'
 # A git error while walking history exits 2; it never becomes an empty range.
@@ -149,7 +167,7 @@ git init -q -b main "$cf/broken"; ( cd "$cf/broken" && git config user.email t@t
   git switch -q main && echo 2 >> f && git commit -qam c2 )
 C1=$(git -C "$cf/broken" rev-parse main~1); S1=$(git -C "$cf/broken" rev-parse side); C2=$(git -C "$cf/broken" rev-parse main)
 rm -f "$cf/broken/.git/objects/${C1:0:2}/${C1:2}"
-echo "milestone-accepted: id=S head=$S1 lanes=api date=x" > "$cf/br.md"
+echo "milestone-accepted: id=S head=$S1 lanes=api date=2026-12-10" > "$cf/br.md"
 out=$( cd "$cf/broken" && pl-conformance milestone --log "$cf/br.md" --base "$C2" --id M --head "$C2" --lanes api 2>&1 ); rc=$?
 check "conformance: a git error while walking history exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "^error: git "'
 rm -rf "$cf"
