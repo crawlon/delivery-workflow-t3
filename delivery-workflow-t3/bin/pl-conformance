@@ -7,19 +7,24 @@ Usage:
   pl-conformance milestone --log F [--log F] --base C --id M --head C --lanes L,L
   pl-conformance gate      --log F [--log F] --id M --head C --lanes L,L --revision R
 
-Reads two kinds of record line from the --log files, anywhere on a line
-(list markers and backticks around it are fine), in file order:
+Reads two kinds of record line from the --log files, in file order. A record
+is a line of its own (a list marker or backticks around it are fine); a
+sentence that only mentions one is ignored. Commits in records are commit
+ids, never refs:
   conformance-check: verdict=V kind=between|milestone:M lanes=L@C,L@C revision=R blockers=N date=D
   milestone-accepted: id=M head=C lanes=L,L date=D
 Read-only and offline. Exit 0 done (gate: ready), 1 gate not ready, 2 usage,
 a malformed record, or a commit git cannot resolve.
 """
-import argparse, re, subprocess, sys
+import argparse, os, re, subprocess, sys
 
 CHECK_KEYS = ("verdict", "kind", "lanes", "revision", "blockers", "date")
 ACCEPT_KEYS = ("id", "head", "lanes", "date")
 VERDICTS = ("CONFORMS", "DRIFTING", "DRIFTED", "NO-REFERENCE")
 NAME = re.compile(r"^[A-Za-z0-9._/-]+$")
+RECORD = re.compile(r"^\s*(?:[-*>]\s+)?`?(conformance-check|milestone-accepted):\s*(.*?)`?\s*$")
+SHA = re.compile(r"^[0-9a-f]{7,40}$")
+ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1")  # never fetch a missing object: stay offline
 
 
 class Fail(Exception):
@@ -27,11 +32,13 @@ class Fail(Exception):
 
 
 def git(*args):
-    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    r = subprocess.run(["git", *args], capture_output=True, text=True, env=ENV)
     return r.returncode, r.stdout.strip()
 
 
-def commit(ref, where):
+def commit(ref, where, recorded=False):
+    if recorded and not SHA.match(ref):
+        raise Fail(f"{where}: {ref} is not a commit id (records name commits, never refs)")
     rc, out = git("rev-parse", "--verify", "--quiet", ref + "^{commit}")
     if rc != 0 or not out:
         raise Fail(f"{where}: {ref} is not a commit here (fetch it, or fix the record)")
@@ -47,10 +54,12 @@ def short(c):
 
 
 def names(text, where):
-    out = [n for n in text.split(",") if n]
+    out = text.split(",") if text else []
     for n in out:
         if not NAME.match(n):
             raise Fail(f"{where}: bad lane name {n!r}")
+    if len(set(out)) != len(out):
+        raise Fail(f"{where}: a lane is named twice")
     return out
 
 
@@ -62,15 +71,17 @@ def read_records(paths):
         except OSError as e:
             raise Fail(f"cannot read {path}: {e.strerror}")
         for i, line in enumerate(lines, 1):
-            m = re.search(r"\b(conformance-check|milestone-accepted):\s*(.*)$", line)
+            m = RECORD.match(line)
             if not m:
                 continue
             where = f"{path}:{i}"
             fields = {}
-            for tok in m.group(2).strip().strip("`").split():
-                k, eq, v = tok.strip("`").partition("=")
+            for tok in m.group(2).split():
+                k, eq, v = tok.partition("=")
                 if not eq:
                     raise Fail(f"{where}: {tok!r} is not key=value")
+                if k in fields:
+                    raise Fail(f"{where}: {k} is given twice")
                 fields[k] = v
             keys = CHECK_KEYS if m.group(1) == "conformance-check" else ACCEPT_KEYS
             missing = [k for k in keys if not fields.get(k)]
@@ -78,7 +89,7 @@ def read_records(paths):
                 raise Fail(f"{where}: {m.group(1)} record lacks {', '.join(missing)}")
             if m.group(1) == "milestone-accepted":
                 accepts.append({"where": where, "id": fields["id"],
-                                "head": commit(fields["head"], where),
+                                "head": commit(fields["head"], where, True),
                                 "lanes": names(fields["lanes"], where)})
                 continue
             if fields["verdict"] not in VERDICTS:
@@ -93,8 +104,10 @@ def read_records(paths):
                 lane, at, ref = pair.partition("@")
                 if not at:
                     raise Fail(f"{where}: lane {pair!r} is not <lane>@<commit>")
-                names(lane, where)
-                lanes[lane] = commit(ref, where)
+                names(lane or ",", where)
+                if lane in lanes:
+                    raise Fail(f"{where}: lane {lane} is listed twice")
+                lanes[lane] = commit(ref, where, True)
             checks.append({"where": where, "verdict": fields["verdict"], "kind": kind,
                            "lanes": lanes, "revision": fields["revision"],
                            "blockers": int(fields["blockers"])})
@@ -115,13 +128,15 @@ def pairs(items, flag):
         lane, eq, ref = item.partition("=")
         if not eq:
             raise Fail(f"{flag} {item!r} is not <lane>=<commit>")
-        names(lane, flag)
+        names(lane or ",", flag)
+        if lane in out:
+            raise Fail(f"{flag} {lane} is given twice")
         out[lane] = commit(ref, flag)
     return out
 
 
 def record_line(kind, listed, revision):
-    lanes = ",".join(f"{lane}@{short(c)}" for lane, c in listed)
+    lanes = ",".join(f"{lane}@{c}" for lane, c in listed)
     return (f"record as: conformance-check: verdict=<verdict> kind={kind} lanes={lanes} "
             f"revision={revision or '<reference and plan revision>'} blockers=<n> date=<YYYY-MM-DD>")
 
@@ -169,15 +184,10 @@ def milestone(a, checks, accepts):
     lanes = names(a.lanes, "--lanes")
     if not lanes:
         raise Fail("milestone needs --lanes")
-    cands = [r for r in accepts if set(lanes) <= set(r["lanes"]) and is_ancestor(r["head"], head)]
-    newest = [r for r in cands
-              if not any(o is not r and o["head"] != r["head"] and is_ancestor(r["head"], o["head"]) for o in cands)]
-    if newest:
-        chosen = newest[-1]
+    chosen = next((r for r in reversed(accepts)
+                   if set(lanes) <= set(r["lanes"]) and is_ancestor(r["head"], head)), None)
+    if chosen:
         start, frm = chosen["head"], f"accepted milestone {chosen['id']} ({chosen['where']})"
-        if len({r["head"] for r in newest}) > 1:
-            print(f"note: {len(newest)} accepted milestones are not ordered by ancestry; "
-                  f"used the last recorded, {chosen['id']}")
     else:
         start, frm = base, "the plan base"
     mb, n = range_from(start, head, f"milestone {a.id}")
@@ -212,12 +222,21 @@ def gate(a, checks, accepts):
               f"over every lane; last one ({last['where']}): {'; '.join(why)}")
         return 1
     c = fit[-1]
-    if c["blockers"]:
-        print(f"NOT READY: the milestone check ({c['where']}) has {c['blockers']} open blocker(s)")
+    # A check is re-recorded under the same kind, lanes and revision; its last line counts.
+    latest = {}
+    for r in checks:
+        latest[(r["kind"], tuple(sorted(r["lanes"].items())), r["revision"])] = r
+    held = [r for r in latest.values()
+            if r["blockers"] and any(r["lanes"].get(l) == head for l in lanes)]
+    if held:
+        print("NOT READY: open blocker(s) recorded at " + short(head) + ": " + ", ".join(
+            f"{r['blockers']} in {r['kind']} ({r['where']})" for r in held))
         return 1
     print(f"READY: milestone check for {a.id} at {short(head)} over {', '.join(lanes)}, "
           f"revision {a.revision}, verdict {c['verdict']}, no open blocker ({c['where']}). "
           "Only the conformance condition is checked here.")
+    print(f"on acceptance, send the commissioner: milestone-accepted: id={a.id} head={head} "
+          f"lanes={','.join(lanes)} date=<YYYY-MM-DD>")
     return 0
 
 
@@ -241,6 +260,11 @@ def main():
     sub.choices["milestone"].add_argument("--base", required=True)
     sub.choices["gate"].add_argument("--revision", required=True)
     a = p.parse_args()
+    for flag in ("id", "revision"):
+        v = getattr(a, flag, None)
+        if v is not None and not NAME.match(v):
+            print(f"--{flag} {v!r} must be one word without spaces or commas", file=sys.stderr)
+            return 2
     if git("rev-parse", "--git-dir")[0] != 0:
         print("not inside a git repository", file=sys.stderr)
         return 2

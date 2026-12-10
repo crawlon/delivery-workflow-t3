@@ -16,11 +16,13 @@ per release, not one per lane.
 ## 1.10.0
 
 - **Conformance records and `pl-conformance` (H19 trial).** Before the next
-  conformance check, the commissioner rewrites its last check as a
-  `conformance-check:` line, and each accepted milestone a check range could
-  start from as a `milestone-accepted:` line
-  ([records and the milestone gate](retained-planning.md#records-and-the-milestone-gate)),
-  then uses `pl-conformance` from that check on. The role that accepts or
+  conformance check, the commissioner writes, in their original order, the
+  last check that listed each active lane as a `conformance-check:` line, and
+  each accepted milestone a range could start from as a `milestone-accepted:`
+  line ([records and the milestone gate](retained-planning.md#records-and-the-milestone-gate)),
+  then uses `pl-conformance` from that check on. A coordinator without a
+  planner first moves these into a notes file beside its brief and names it
+  there. The role that accepts or
   merges copies the line into its brief and runs `pl-conformance gate` at the
   next milestone. A check already in flight is recorded the same way when it
   returns; nothing is checked again for this.

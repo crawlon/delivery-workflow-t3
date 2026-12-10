@@ -187,7 +187,7 @@ At plan completion run the combined checks the change warrants and report
 commits, evidence, deferrals and remaining unperformed tracker, push, deploy or
 release actions. Owner-managed completion is `LOCALLY_VERIFIED` with an
 integration deliverable; milestone acceptance stays with the owner. With merge
-authority, do not merge a milestone until the [milestone gate](../t3-roadmap-planner/references/retained-planning.md#records-and-the-milestone-gate) holds (`pl-conformance gate` reports `READY`). Standalone
+authority, do not merge a milestone until the [milestone gate](../t3-roadmap-planner/references/retained-planning.md#records-and-the-milestone-gate) holds. Standalone
 completion must cover the whole approved plan.
 
 For skill maintenance only, use [delivery policy scenarios](references/delivery-policy-scenarios.md).

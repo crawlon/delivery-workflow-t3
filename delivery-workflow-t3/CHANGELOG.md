@@ -25,8 +25,22 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 16 `run.sh` cases for the script; seven new and two rewritten regression
+- 30 `run.sh` cases for the script; nine new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
+- **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
+  minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
+  record parsing, the log living in a rewritten brief and the migration; all
+  confirmed and fixed). Records name commit ids, never refs; the script never
+  lazy-fetches in a partial clone; the last accepted milestone is the last
+  recorded one; duplicate fields, lanes and empty or spaced names are
+  rejected; only a line of its own is a record (a reason goes on the next
+  line, saved output and prose are ignored); the gate also refuses while any
+  check at that HEAD over a milestone lane has open blockers, reads the
+  commissioner's notes rather than a brief, and prints the
+  `milestone-accepted:` line the accepting role sends back; coinciding
+  triggers are listed before either check is recorded; the migration writes
+  the last check of every active lane; the gate sentences no longer require
+  the script, and the script's output is kept as trial evidence.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for

@@ -879,7 +879,7 @@ provider (DESIGN.md H6). An unconfirmed range is confirmed first, as for a
 candidate ([verification chain](delegated-jobs.md#verification-chain) step 2). Its blockers become
 repair phases verified by the normal choice (high-impact strength when the
 repair touches high-impact work). A milestone is not accepted or merged until the
-[milestone gate](../../t3-roadmap-planner/references/retained-planning.md#records-and-the-milestone-gate) holds (`pl-conformance gate` reports `READY`).
+[milestone gate](../../t3-roadmap-planner/references/retained-planning.md#records-and-the-milestone-gate) holds.
 
 **Disputed findings** (`verifier.adjudicator.<raising model id>`). `BLOCKED`
 handling in `delegated-jobs.md` still holds: never overrule a blocker yourself,
@@ -1050,7 +1050,7 @@ Next observable result and actor; last outcome checkpoint and next one:
 Profile rows; provider consent; Codex tier (only if not Standard, with source); authority, pending gates and their sources (thread id, item id), platform refusals beside their grants:
 Evidence: accepted commits, tests/UI/verifier results, validity conditions:
 Planner binding and review checkpoint/backstop (if any); coordinator binding (if managed):
-Architecture reference (path, invariant ids); conformance every N phase commits; last check (its record line); simplicity findings recorded since it (phase, commit, file:line, cut); simplicity list (open and accepted): <path in the commissioner's notes>:
+Architecture reference (path, invariant ids); conformance every N phase commits; last check (its record line); simplicity findings recorded since it (phase, commit, file:line, cut); simplicity list (open and accepted) and conformance records: <path in the commissioner's notes>:
 Handover: ready | gaps <list> @<sha>; last efficiency review (date, adopted changes):
 CTX line:
 ```

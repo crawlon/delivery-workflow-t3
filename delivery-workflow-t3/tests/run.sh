@@ -64,12 +64,20 @@ out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revisi
 check "conformance gate: a check missing a lane is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "ui missing"'
 echo "conformance-check: verdict=DRIFTING kind=milestone:M1 lanes=api@$M1,ui@$M1 revision=r1 blockers=1 date=2026-12-10" >> "$cf/notes.md"
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
-check "conformance gate: an open blocker is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 open blocker"'
+check "conformance gate: an open blocker is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "open blocker(s) recorded at .*1 in milestone:M1"'
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r2); rc=$?
 check "conformance gate: a check of an older revision is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "revision r1, current r2"'
 echo "conformance-check: verdict=DRIFTING kind=milestone:M1 lanes=api@$M1,ui@$M1 revision=r1 blockers=0 date=2026-12-10" >> "$cf/notes.md"
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
 check "conformance gate: a re-recorded check with no open blocker is ready, whatever the verdict" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY: milestone check for M1 .* verdict DRIFTING"'
+# A later check at the same HEAD with an open blocker holds the gate until it is re-recorded.
+cp "$cf/notes.md" "$cf/held.md"
+echo "conformance-check: verdict=CONFORMS kind=between lanes=api@$M1 revision=r1 blockers=1 date=2026-12-10" >> "$cf/held.md"
+out=$(cfc gate --log "$cf/held.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: an open blocker from another check at HEAD is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in between"'
+printf -- "- conformance-check: verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n  Reason: the adjudicator ruled the blocker out. A note may mention milestone-accepted: lines freely.\n" "$M1" >> "$cf/held.md"
+out=$(cfc gate --log "$cf/held.md" --id M1 --head "$M1" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: re-recorded at 0 it is ready; a reason line and a sentence naming a record are not records" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
 ( cd "$cf/r" && echo x >> base && git commit -qam fix )
 M1b=$(cfg rev-parse main)
 out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1b" --lanes api,ui --revision r1); rc=$?
@@ -95,6 +103,37 @@ check "conformance: a malformed record exits 2" '[ $rc -eq 2 ] && printf %s "$ou
 printf 'conformance-check: verdict=CONFORMS kind=between lanes=api@deadbeef revision=r1 blockers=0 date=x\n' > "$cf/bad.md"
 out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a record naming an unknown commit exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "deadbeef is not a commit here"'
+# A milestone check at M containing A2 does not cover an affected lane at A2; another milestone's check never counts.
+out=$(cfc between --log "$cf/notes.md" --base "$B" --lane api="$A2" --affected api --revision r1)
+check "conformance: a revision-affected lane at its own tip is listed though a milestone check at a later merge contains it" 'printf %s "$out" | grep -q "^lane api@${A2:0:12} .*affected by the revision"'
+out=$(cfc gate --log "$cf/notes.md" --id M2 --head "$M1" --lanes api,ui --revision r1); rc=$?
+check "conformance gate: another milestone's check at the same HEAD is not ready" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "no milestone check recorded for M2"'
+out=$(cfc gate --log "$cf/notes.md" --id M1 --head "$M1" --lanes api,ui --revision r1)
+check "conformance gate: READY prints the acceptance line to send" 'printf %s "$out" | grep -q "^on acceptance, send the commissioner: milestone-accepted: id=M1 head=$M1 lanes=api,ui"'
+# Script output saved in the notes is not a record; records may be split over several logs; --start sets a lane's start.
+: > "$cf/empty.md"; cfc between --log "$cf/empty.md" --base "$B" --lane ui="$U1" > "$cf/out.md"
+out=$(cfc between --log "$cf/out.md" --log "$cf/empty.md" --base "$B" --lane ui="$U1" --start ui="$U1"); rc=$?
+check "conformance: saved output is ignored, two logs are read and --start sets the range start" '[ $rc -eq 0 ] && grep -q "^record as: conformance-check:" "$cf/out.md" && printf %s "$out" | grep -q "^skip ui@.*nothing since --start"'
+for bad in "--id M_1 --lanes api,api" "--id M_1 --lanes ,api" "--id M\ 1 --lanes api"; do
+  out=$(eval cfc milestone --log "$cf/notes.md" --base "$B" --head "$M1" $bad 2>&1); rc=$?
+  check "conformance: bad command-line names exit 2 ($bad)" '[ $rc -eq 2 ]'
+done
+for bad in "lanes=api@main" "lanes=api@$A2,api@$A2" "lanes=api@$A2 blockers=1"; do
+  echo "conformance-check: verdict=CONFORMS kind=between $bad revision=r1 blockers=0 date=x" > "$cf/bad.md"
+  out=$(cfc gate --log "$cf/bad.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+  check "conformance: a bad record exits 2 (${bad:0:22})" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:1: "'
+done
+# Acceptance order decides the last accepted milestone, not ancestry: an ancestor accepted later wins.
+printf 'milestone-accepted: id=M1 head=%s lanes=api,ui date=x\nmilestone-accepted: id=M0 head=%s lanes=api,ui date=x\n' "$M1" "$B" > "$cf/acc.md"
+out=$(cfc milestone --log "$cf/acc.md" --base "$B" --id M2 --head "$M2" --lanes api,ui)
+check "conformance: the milestone range starts at the last recorded acceptance" 'printf %s "$out" | grep -q "range ${B:0:12}..${M2:0:12} .*(from accepted milestone M0"'
+# A partial clone never fetches a recorded commit it lacks: the script stays offline.
+( cd "$cf/r" && git config uploadpack.allowFilter true ) && git clone -q --filter=blob:none "file://$cf/r" "$cf/pc" 2>/dev/null
+( cd "$cf/r" && git switch -q main && echo z >> base && git commit -qam later )
+Z=$(cfg rev-parse HEAD); packs=$(ls "$cf/pc/.git/objects/pack" | wc -l)
+echo "conformance-check: verdict=CONFORMS kind=milestone:M9 lanes=api@$Z revision=r1 blockers=0 date=x" > "$cf/pc.md"
+out=$( cd "$cf/pc" && pl-conformance gate --log "$cf/pc.md" --id M9 --head HEAD --lanes api --revision r1 2>&1 ); rc=$?
+check "conformance: a partial clone missing a recorded commit exits 2 without fetching" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "is not a commit here" && [ "$(ls "$cf/pc/.git/objects/pack" | wc -l)" -eq $packs ]'
 rm -rf "$cf"
 
 # Manifests and profiles parse, and both manifests agree on identity.
