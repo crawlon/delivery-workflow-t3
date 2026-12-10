@@ -148,7 +148,15 @@ for bad in "ID=C2 verdict=CONFORMS" "C2 verdict=CONFORMS kind=between" "id=C2 ve
   check "conformance: an unknown key or an unfilled date exits 2 (${bad:0:12})" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "bad.md:2: "'
 done
 out=$(cfc gate --log "$cf/nest.md" --log "$cf/empty.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
-check "conformance: a second --log exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "exactly one --log"'
+check "conformance: a second --log exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q -- "--log is given twice"'
+out=$(cfc gate --log "$cf/nest.md" --id M1 --head "$M1" --lanes ui --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a repeated --lanes exits 2 instead of keeping the last" '[ $rc -eq 2 ] && printf %s "$out" | grep -q -- "--lanes is given twice"'
+printf 'conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n- [x] conformance-check: id=C2 verdict=CONFORMS kind=between lanes=api@%s revision=r1 blockers=1 date=2026-12-10\n' "$M1" "$M1" > "$cf/task.md"
+out=$(cfc gate --log "$cf/task.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
+check "conformance: a record in a task-list item counts" '[ $rc -eq 1 ] && printf %s "$out" | grep -q "1 in C2"'
+printf '\357\273\277conformance-check: id=C1 verdict=CONFORMS kind=milestone:M1 lanes=api@%s revision=r1 blockers=0 date=2026-12-10\n' "$M1" > "$cf/bom.md"
+out=$(cfc gate --log "$cf/bom.md" --id M1 --head "$M1" --lanes api --revision r1); rc=$?
+check "conformance: a byte-order mark does not hide the first record" '[ $rc -eq 0 ]'
 printf '\377\376 not text\n' > "$cf/bin.md"
 out=$(cfc gate --log "$cf/bin.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: notes that are not UTF-8 exit 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "not UTF-8 text"'
@@ -161,6 +169,9 @@ Z=$(cfg rev-parse HEAD); packs=$(ls "$cf/pc/.git/objects/pack" | wc -l)
 echo "conformance-check: id=C1 verdict=CONFORMS kind=milestone:M9 lanes=api@$Z revision=r1 blockers=0 date=2026-12-10" > "$cf/pc.md"
 out=$( cd "$cf/pc" && pl-conformance gate --log "$cf/pc.md" --id M9 --head HEAD --lanes api --revision r1 2>&1 ); rc=$?
 check "conformance: a partial clone missing a recorded commit exits 2 without fetching" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "is not a commit here" && [ "$(ls "$cf/pc/.git/objects/pack" | wc -l)" -eq $packs ]'
+git clone -q --depth 1 "file://$cf/r" "$cf/sh" 2>/dev/null
+out=$( cd "$cf/sh" && pl-conformance milestone --log "$cf/empty.md" --base HEAD --id M --head HEAD --lanes api 2>&1 ); rc=$?
+check "conformance: a shallow clone exits 2 for a listing" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "shallow clone"'
 # A git error while walking history exits 2; it never becomes an empty range.
 git init -q -b main "$cf/broken"; ( cd "$cf/broken" && git config user.email t@t && git config user.name t &&
   echo 1 > f && git add f && git commit -qm c1 && git switch -qc side && echo s > s && git add s && git commit -qm s1 &&

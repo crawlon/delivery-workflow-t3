@@ -411,7 +411,8 @@ number when you append its result (two checks listed together get consecutive
 numbers), and the script refuses a log out of sequence. Dates are
 `YYYY-MM-DD`.
 
-Lines are only ever appended. When one of a check's blockers closes without
+Valid lines are only ever appended. A line the script rejects is corrected
+in place, with the error and the correction noted on the next line. When one of a check's blockers closes without
 new code (an adjudication ruled it out), append a `blocker-update:` line for
 that check with the count still open (from 2 to 1 if one of two is ruled
 out), and put the reason on the next line. A blocker
