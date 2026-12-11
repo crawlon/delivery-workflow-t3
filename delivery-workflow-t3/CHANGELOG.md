@@ -41,7 +41,7 @@ finding and the 2026-12-11 review's suggestions (ledger T24–T32).
   before the cutoff), a provider switch's handoff session when the handed-off
   thread is a role, and a task a role delegated as delivery, not `other` (on
   2026-12-10/11 data: other went from 256M to 0).
-- 23 new and one rewritten regression scenarios; a 1.11.0 migration note.
+- 24 new and one rewritten regression scenarios; a 1.11.0 migration note.
 - Fixes from Astra's first review: the owner still answers a lane's startup
   acknowledgement; one list of planner-bound events; a `NO ACTION` run keeps
   the H8 check; H25 "may skip"; `Second:` in the phase report; the metrics
@@ -61,7 +61,9 @@ finding and the 2026-12-11 review's suggestions (ledger T24–T32).
 - Fixes from Astra's second review: a brief with no release pin of this
   edition also sends a role to the adoption checklist; after a policy
   denial, only a route the human names runs, with the request unchanged and
-  under that provider's own policy (DESIGN.md Refusals, H23); the metrics
+  under that provider's own policy and only where host restrictions and
+  existing grants allow it (DESIGN.md Refusals, H23; Astra's third review);
+  the metrics
   tool reads a handoff only by its thread id and walks Codex ancestry to the
   root.
 

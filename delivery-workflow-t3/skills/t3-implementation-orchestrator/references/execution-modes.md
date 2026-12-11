@@ -157,7 +157,10 @@ gap) before any retry or fallback:
 - **After a refusal, the human's route is the decision** (DESIGN.md H23). A
   route the human then names (typed, or a form choice, which grants nothing
   else) is run by the same lane, with the same request unchanged, under that
-  provider's own policy; a refusal there stops it too. Never relabel a refusal as an availability
+  provider's own policy; a refusal there stops it too. The choice grants
+  nothing else: before dispatch, check that every host restriction still in
+  force and the existing grants (provider consent among them) allow the
+  route; if not, ask the human for that grant as its own typed decision. Never relabel a refusal as an availability
   or execution failure to retry or reroute it, and never replace a lane to
   get a route it declined run.
 - **Availability or execution failure** (model unavailable or not in the

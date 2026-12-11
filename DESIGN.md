@@ -185,7 +185,10 @@ acting thread.
 policy denial (the human, the host or the provider said no) stops that action:
 no role works around it through another thread, route or provider. Only the
 human may then name another route (H23); it runs the same request, unchanged,
-under that provider's own policy, and a refusal there stops it too. Only an
+under that provider's own policy, and a refusal there stops it too. The named
+route grants nothing else: it runs only where every host restriction that
+still applies and the existing grants (provider consent among them) allow it;
+otherwise the lane asks the human for that grant first. Only an
 availability or execution failure (model unavailable, quota, crash) may use an
 approved fallback route.
 
