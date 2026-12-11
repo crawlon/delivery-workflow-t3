@@ -150,6 +150,11 @@ gap) before any retry or fallback:
   denial by the host or a provider, stops that action everywhere: never seek
   it through another thread, route or provider, and keep the human's grant
   beside the refusal's text so the human can see both.
+- **After a refusal, the human's route is the decision** (DESIGN.md H23). A
+  route the human then names (typed, or a form choice, which grants nothing
+  else) is run by the same lane. Never relabel a refusal as an availability
+  or execution failure to retry or reroute it, and never replace a lane to
+  get a route it declined run.
 - **Availability or execution failure** (model unavailable or not in the
   catalog, quota, crash, a transport error, an empty result, a cancellation
   you made for a runaway job): only this may use an approved fallback route.

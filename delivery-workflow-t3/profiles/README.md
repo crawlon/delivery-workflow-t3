@@ -60,14 +60,14 @@ passes its path, and the launch agreement reuses it without asking again
   "implementer":  { "strong": ROUTE, "routine": ROUTE, "basic": ROUTE, "fallback": ROUTE },
   "ui_reviewer":  ROUTE,
   "consultants":  { "deep": ROUTE, "outside_view": ROUTE,    // optional
-                    "second": ROUTE },                       // optional, H18 trial: parallel consultant
+                    "second": ROUTE },                       // optional, H18: parallel consultant
   "verifier": {
     "by_author":       { "<author>": { "ordinary": ROUTE, "high_impact": ROUTE } },
     "provider_domain": { "<provider>": ROUTE },              // work about that provider's own tooling
     "confirm":         ROUTE,                                // optional: human-approved `Confirms: sol`
     "adjudicator":     { "<model id of the disputed reviewer>": ROUTE },
     "chunk_review":    { "<author>": ROUTE },                // conformance check + cross-phase review
-    "second":          ROUTE                                 // optional, H18 trial: simplicity and drift second opinion
+    "second":          ROUTE                                 // optional, H18: simplicity and drift second opinion
   },
   "rollover": "automatic" | "manual",
   "notes": "..."
@@ -123,7 +123,7 @@ selection):
 One candidate has one gating reviewer at a time; separate candidates may be
 reviewed in parallel. No dual review.
 
-**Second opinion and second consultant** (DESIGN.md H18, a trial).
+**Second opinion and second consultant** (DESIGN.md H18, H25).
 `verifier.second` runs beside each phase review and conformance check, for
 simplicity and architecture drift only; it returns no verdict, and a breach
 only it reports acts only once the gating reviewer or the commissioner's spot-check

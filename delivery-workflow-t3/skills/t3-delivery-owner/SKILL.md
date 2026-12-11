@@ -101,13 +101,16 @@ message, a due outcome inspection). Routine GREEN phases stay with their orchest
    for a hard technical question. Route reserved choices or missing permissions to
    the thread that will execute the action. When a notice reports an
    orchestrator blocked on a question to the human, leave it for the human:
-   never answer it with `t3_pending_request` or a message. Pass its
+   never answer it, or any other thread's pending question, with
+   `t3_pending_request` or a message (DESIGN.md H21), and never ask it again
+   yourself (H22). Pass its
    `HUMAN NEEDED` line up once (sent, or by your notice, as [events](../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling) says)
    ([human questions out of view](../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
 4. **Move the responsible actor forward.** Adopt supported revisions, reconcile
    affected dependencies, and get acknowledgement of changed assignments. Send one
    concrete next action and observable result when needed. Informational events
-   need no reply: never answer `NO ACTION`, `ACK` or a status-only notice. You send
+   need no reply: never answer `NO ACTION`, `ACK` or a status-only notice, and
+   send no acknowledgement, thanks or FYI (DESIGN.md H20). You send
    the most messages of any role: one message per lane per turn, all its
    decisions together ([messages](../t3-implementation-orchestrator/references/sessions.md#messages)).
 

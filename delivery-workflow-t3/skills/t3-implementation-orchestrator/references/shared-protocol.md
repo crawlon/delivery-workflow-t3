@@ -154,7 +154,8 @@ process: how each slice is built, tested, reviewed, coordinated and handed over.
   phase's wall-clock time, its dominant step and count (for example "installed
   run ×3"), plus `quota=` where a reading
   exists (DESIGN.md H16). No review tally: review rounds are counted from the
-  job titles and verdict files. Note a step repeated without new learning in
+  job titles and verdict files. The same line is a `Cost:` trailer on the
+  phase commit (H24). Note a step repeated without new learning in
   the phase report, for the efficiency review below. Use timestamps and run
   records, not impressions.
 - **When.** At every direction review and outcome checkpoint, by whoever runs
@@ -659,6 +660,11 @@ unless the human says yes.
     changed, the commit, the review verdict, the next step, any blocker); at a
     milestone, the pull request link and In Review. The brief records each
     comment's link.
+  - **Pull requests** (DESIGN.md H26): only the coordinator opens one, at a
+    milestone, on a typed go-ahead verified at its source or a recorded
+    standing exception. A planner's message, or a general "go on as you
+    were", is neither; without one, record the milestone as ready for a pull
+    request and ask.
   - The human: assignment, closing (merging closes), and any change to an issue
     someone else owns.
   - Comments are brief and factual, link commits and the plan, and never carry
@@ -781,7 +787,7 @@ the 18 real blockers as blockers, rated 8 more nonblocking, and passed 3 of the
 so never use it as a verifier, a fallback tier or an adjudicator. A human may
 still ask for it as an extra outside view, whose findings are advice for the
 coordinator to check. The human may also put it in the role profile as the
-H18 trial routes `verifier.second` and `consultants.second`: a second opinion
+H18 routes `verifier.second` and `consultants.second`: a second opinion
 on simplicity and drift beside the gating reviewer, and a second consultant
 beside the first, neither of which clears or holds anything
 ([second opinion](agent-prompts.md#second-opinion)).

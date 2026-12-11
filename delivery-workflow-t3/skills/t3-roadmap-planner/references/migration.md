@@ -13,6 +13,38 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
+## Any adoption: from another harness or any version
+
+Before the first new action after adopting this edition, from another
+harness or from any version, whatever the notes below cover (DESIGN.md H27):
+
+1. **Typed consent.** List every consent and approval the old brief or
+   handover carries (provider consent, autopilot envelope, standing
+   exceptions, push, deploy or pull-request approvals). Ask the human once, in
+   one message, for a typed reply covering them, and verify it at its
+   source. A form answer grants none of them.
+2. **Role profile.** Write a full H5 role-profile snapshot for the planner's
+   current provider; when that provider changed, or the old profile is not a
+   complete snapshot in this edition's shape, ask the H5 questions again.
+3. **Release pin.** Record it
+   ([adopted skill release](../../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
+
+Then read the version notes below for the versions you skip.
+
+## 1.11.0
+
+- **Quiet coordination (H20).** From the next turn: no acknowledgement,
+  thanks or FYI messages; one message per recipient per turn; the owner
+  sends the planner only what it must decide or record; a run started by a
+  `NO ACTION:` notice ends in one line. Nothing to convert.
+- **Questions (H21, H22), refusals (H23), pull requests (H26).** In force at
+  once. A pull request already open stays; the next one needs the go-ahead.
+- **Trailers (H24).** From the next phase commit, add `Cost:` and, when a
+  second opinion ran or was skipped, `Second:` trailers.
+- **Second opinion kept (H25).** Pass the route's options unchanged
+  (`thought_level: high` for Neon), write no verdict word in its prompt, and
+  skip it on repair re-checks and test, doc or comment-only diffs.
+
 ## 1.10.0
 
 - **Conformance records and `pl-conformance` (H19 trial).** Before the next
@@ -37,7 +69,7 @@ per release, not one per lane.
   accepted items) in its notes and sends its path to the coordinator, which
   records it in its brief. Phases already green are not
   reviewed again for this.
-- **Neon second opinion and second consultant (H18 trial).** Optional rows
+- **Neon second opinion and second consultant (H18, then a trial).** Optional rows
   `verifier.second` and `consultants.second`. Re-confirm: at the next
   checkpoint the coordinator (through the planner when one is bound) asks the
   human once, as a plain question that needs a typed reply, whether to add

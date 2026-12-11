@@ -136,7 +136,7 @@ commissions a conformance check and chunk review against the plan's
 architecture reference, also from outside the range's authors (Astra for
 Claude-written code, Fable for Codex-written). When no approved route can be
 resolved, it stops for you instead of falling back to a weaker reviewer. No dual review.
-As a trial (DESIGN.md H18) you may keep Gemini 4 Neon in the profile as a
+You may keep Gemini 4 Neon (DESIGN.md H18, H25) in the profile as a
 second opinion on simplicity and drift beside each review, and as a second
 consultant; it never passes or blocks work by itself.
 

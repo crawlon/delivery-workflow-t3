@@ -263,8 +263,10 @@ EVIDENCE:
 
 ## Second opinion
 
-Only when the role profile has `verifier.second` (DESIGN.md H18). Start it on
-that route, with the same title as the gating review plus `-second`
+Only when the role profile has `verifier.second` (DESIGN.md H18, H25). Start it on
+that route with its options unchanged (Neon runs at `thought_level: high`;
+record the executed model T3 returns, and treat a lower level as a failed
+start), with the same title as the gating review plus `-second`
 (`Verifier-<plan-key>-<phase>-<n>-second`), at the same time as the phase
 review or conformance check it accompanies; it reads the same candidate.
 
@@ -283,7 +285,8 @@ breached, with file:line; for a conformance check, also where the change went
 by module and whether the reference still matches, reading each listed lane at
 its own commit. When more than one lane is listed, write each location as
 `<lane>@<commit>:file:line`. Skip what is accepted. Do not review
-correctness, and return no verdict: you clear and block nothing. Use git and
+correctness, and return no verdict: you clear and block nothing. Write no
+verdict word (PASS, BLOCKED, VERDICT, CONFORMS) anywhere in your answer. Use git and
 file reads only; do not edit, stage, commit, push, or run live actions. Name
 the invariant and cite the line for each drift item. Return no prose before:
 
@@ -314,10 +317,14 @@ Handle the result like this:
   execution error gets one retry; a denial, refusal or cancellation none.
   Then record it and go on. It never raises `HUMAN NEEDED` and never holds the
   phase or the milestone.
+- **Skip it** (DESIGN.md H25) for a round that only re-checks the repair
+  of findings already raised, and for a diff that touches only tests, docs or
+  comments; record `Second: skipped (<reason>)`.
 - Record one line with the round, in the phase brief's evidence or the
   commissioner's conformance notes: `Second: <n> simplicity, <n> drift;
   confirmed <n>; only second <n>; +<wall past the gating job>`, or
-  `Second: failed` / `Second: refused` with the same wall figure. The
+  `Second: failed` / `Second: refused` with the same wall figure. For a phase
+  it is also the `Second:` trailer of the phase commit (H24). The
   twice-weekly review tallies these lines.
 
 ## Adjudication

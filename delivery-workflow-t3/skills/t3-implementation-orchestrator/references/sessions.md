@@ -207,8 +207,13 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   same line. `HUMAN NEEDED` lines go above that line, one per question
   ([human questions out of view](#human-questions-out-of-view)). Details live
   in the brief file; the message points to it. A turn that changes nothing for
-  the launcher (for example a job still running) ends with one line starting
-  `NO ACTION:`; the launcher skips it without reading further.
+  the launcher (for example a job still running, or an acknowledgement you
+  would otherwise write) ends with one line starting `NO ACTION:`.
+- **A `NO ACTION` notice costs one line.** A run that a child's `NO ACTION:`
+  notice started ends with one line and no tool call: no status read, no
+  index update, no reply (DESIGN.md H20). Each run re-reads your whole context,
+  so a check you would make "while you are here" waits for a run that needs
+  it.
 - **A child waiting on the human** (T3 reports a child blocked on a question,
   or a child's turn starts with `HUMAN NEEDED`): read it only as far as you
   need to name it, and leave it for the human. Never answer a child's human
@@ -309,14 +314,33 @@ asking thread.
 - **A pointer only.** The line carries no authority. Nobody on the way answers
   it, and nobody acts on it as approval. The human answers in the asking
   thread ([approvals](execution-modes.md#human-approvals-across-threads)).
+- **Never answer another thread's question** (DESIGN.md H21). Never call
+  `t3_pending_request respond` on, or message an answer to, a question
+  pending in any thread but your own: a child's, your launcher's or a peer's,
+  even with the human's own answer given elsewhere. If you hold that answer,
+  tell the human that the other thread still waits, with its link.
+- **One asker per decision** (DESIGN.md H22). A decision another thread is
+  already putting to the human stays with that asker: pass its pointer once
+  and never ask it again in your own words. Before you ask the human, check
+  the pending questions of the threads you launched and of your launcher.
 - A turn whose only news is a `HUMAN NEEDED` line is not `NO ACTION`.
 
 ## Messages
 
 `t3_thread_send` delivers to any thread by its id. Rules:
 
-- Message only for a recommendation, a decision request, a changed assignment or
-  dependency, a stop, a handoff or completion — never routine progress.
+- Message only when the recipient must act or its work changes: a decision
+  request, a ruling, a changed assignment or dependency, a stop, a handoff,
+  completion, or a line the recipient acts on (DESIGN.md H20). Never routine
+  progress, and never an acknowledgement, thanks, agreement, "noted", an FYI,
+  or a copy of what your turn's notice already carries: each message wakes
+  the recipient, and its reply wakes you. One message per recipient per turn,
+  with every decision for it.
+- **Up to the planner** (the owner's launcher): only `HUMAN NEEDED` lines and
+  what the planner must decide or record — a plan revision request, a
+  milestone ready for acceptance, a direction-review result, completion, a
+  failed child you cannot recover. Everything else stays in the owner index,
+  which the planner reads at its review checkpoint.
 - Keep a message to about 15 lines: the decision or result, what the recipient
   must do, and the path to a file with the details (a ruling's reasoning, a
   report, a design, evidence). Keep that file in your own durable state, readable

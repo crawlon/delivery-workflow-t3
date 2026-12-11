@@ -97,7 +97,7 @@ to planning and direction review.
    other provider, recommend no profile and ask for each row. When the human
    puts the owner on another provider than yours, recommend no consultant:
    ask the human for both consultant rows (DESIGN.md A11). Offer the H18
-   trial rows (`verifier.second`, `consultants.second`: Neon beside the
+   rows (`verifier.second`, `consultants.second`: Neon beside the
    simplicity and drift checks and beside the consultant) as part of the
    recommendation; the human keeps or drops them. When you recommend no
    consultant (A11), recommend no `consultants.second` either: ask for it with
@@ -153,9 +153,16 @@ repeated assessment.
 A notice or message that starts with `HUMAN NEEDED` lines is a question for the
 human from a thread below you. Start your reply with each new line, unchanged,
 before anything else. Never answer it yourself, by message or
-`t3_pending_request`; the human answers in the linked thread, because an
-answer typed here does not reach the asking thread
+`t3_pending_request`, and never answer the owner's or any other thread's
+pending question either (DESIGN.md H21); the human answers in the linked
+thread, because an answer typed here does not reach the asking thread
 ([human questions out of view](../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
+A decision a lane or the owner is already asking stays with that asker: pass
+its pointer once and never ask it again in your own words (H22).
+
+A run started by the owner's `NO ACTION:` notice ends with one line and no
+tool call. You learn the state of delivery from the owner index at your
+review checkpoint, not from reports; ask the owner for none (DESIGN.md H20).
 
 Before ending a turn in which you wait on the owner or an orchestrator you
 launched, check for a failed child and react as

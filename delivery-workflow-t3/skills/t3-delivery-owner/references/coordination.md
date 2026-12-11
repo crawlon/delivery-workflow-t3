@@ -41,10 +41,18 @@ orchestrator also sends each line you act on, because notices do not chain:
 [events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)).
 A notice and a message with the same line are one event. On each: read its
 first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
-update the plan row only if the index needs it and end your turn quietly. Act on
+update the plan row only if the index needs it and end your turn quietly;
+a run started by a `NO ACTION:` notice ends with one line and no tool call
+([events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)). Act on
 `ACK`, `HUMAN NEEDED`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
-`HANDOFF_DUE`, `CONFORMANCE DUE`, `FAILED CHILD` and completion. Pass what the
-planner acts on (`HUMAN NEEDED` lines, checkpoints, completion) up as
+`HANDOFF_DUE`, `CONFORMANCE DUE`, `FAILED CHILD` and completion. Send an
+orchestrator no acknowledgement, thanks or FYI, and put every decision for a
+lane in one message per turn ([messages](../../t3-implementation-orchestrator/references/sessions.md#messages), DESIGN.md H20). Pass up
+only what the planner must decide or record (`HUMAN NEEDED` lines, a plan
+revision request, a milestone ready for acceptance, a direction-review
+result, completion, a failed child you cannot recover); the rest stays in
+your index, which the planner reads at its review checkpoint. Start a final
+message with nothing for the planner with `NO ACTION:`. Pass it up as
 [events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling) says: with `t3_thread_send` when an
 orchestrator's notice started your turn or the planner was replaced,
 otherwise by your turn's own notice. A repeat is `NO ACTION`. Never poll. Before
@@ -53,8 +61,8 @@ ending a turn in which you wait on an orchestrator, check for a failed child
 
 When a notice reports an orchestrator blocked on a question to the human, the
 question is the human's: read it if you need to know what is pending, record
-the lane as WAITING_HUMAN, and never answer it with `t3_pending_request` or a
-message. Pass its `HUMAN NEEDED` line up once: at the top of your turn when the
+the lane as WAITING_HUMAN, and never answer it, or any other thread's pending
+question, with `t3_pending_request` or a message (DESIGN.md H21). Pass its `HUMAN NEEDED` line up once: at the top of your turn when the
 planner launched you; also by `t3_thread_send` when your brief records a
 different current planner; at the top of your reply when the human started you
 ([human questions out of view](../../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).

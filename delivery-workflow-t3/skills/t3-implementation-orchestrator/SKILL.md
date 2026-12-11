@@ -109,7 +109,9 @@ mechanism, where the names read `mcp__t3_code__<name>`.
   workspace or a reviewer's diff.
 - **Commit message:** name the phase, the implementer's executed model and
   the reviewer with its verdict, and end with the trailers
-  `Implemented-by: <provider>/<model>` and `Reviewed-by: <provider>/<model>`.
+  `Implemented-by: <provider>/<model>`, `Reviewed-by: <provider>/<model>`,
+  `Cost: <the phase's Cost line>` and, when a second opinion ran or was
+  skipped, `Second: <its line>` (DESIGN.md H24).
   A harness attribution trailer (Claude Code adds `Co-Authored-By: Claude`)
   names only the committing thread, never the code's author.
 - **Branch:** create the plan branch with plain git (`git switch -c`), or work

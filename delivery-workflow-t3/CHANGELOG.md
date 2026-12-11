@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.11.0 — 2026-12-11
+
+The human asked why work on T3 used as much Claude as it did on Claude
+alone. Since 2026-12-10, about 82% of the Claude tokens went to coordinator
+threads (owner, planner and two Claude orchestrators) re-reading about 215k
+of context on every step, not to the work. The human then adopted that
+finding and the 2026-12-11 review's suggestions (ledger T24–T32).
+
+- **Quiet coordination** (H20, T26). A message goes only when the recipient
+  must act or its work changes; never an acknowledgement, thanks, "noted",
+  FYI or a copy of a notice. One message per recipient per turn. The owner
+  sends the planner only `HUMAN NEEDED` lines and what the planner must
+  decide or record; the planner reads the rest in the owner index at its
+  review checkpoint. A run started by a `NO ACTION:` notice ends in one line
+  with no tool call (`sessions.md`, owner `coordination.md` and `SKILL.md`,
+  planner `SKILL.md`). The full fix is a T3 option to notify a parent only
+  for failures, questions and explicit sends.
+- **No answering another thread's question** (H21, T24) and **one asker per
+  decision** (H22, T25), in `sessions.md` → Human questions out of view,
+  with the owner and planner lines pointing to it.
+- **After a refusal, the human's route is the decision** (H23, T27) and the
+  same lane runs it; no relabelling a refusal as an availability failure
+  (`execution-modes.md` → Refusals and failures).
+- **`Cost:` and `Second:` commit trailers** (H24, T29), beside
+  `Implemented-by` and `Reviewed-by`.
+- **Second opinion kept and tightened** (H25, T31): no longer a trial; the
+  route's options pass unchanged (`thought_level: high`), the prompt forbids
+  verdict words, and a repair re-check or a test-, doc- or comment-only diff
+  skips it.
+- **Pull requests** (H26, T32): only the coordinator opens one, at a
+  milestone, on a typed go-ahead or a standing exception.
+- **Any adoption** (H27, T30): a version-free checklist at the top of
+  `migration.md` (typed consent, full H5 profile, release pin).
+- **Metrics** (T28, maintenance): `dw3-metrics.py` counts a Codex native
+  sub-agent of a role, a provider switch's handoff session and a job a role
+  thread sent as delivery, not `other` (on 2026-12-10/11 data: other went
+  from 256M to 0).
+- 13 new regression scenarios; a 1.11.0 migration note.
+
+Claude sibling: checked `7758f66` (Claude 1.8.9), no commits since the
+2026-12-11 review. Its open R51(b) (owner-managed orchestrators message only
+their owner, only for decisions, blockers, phase results or handoffs) is the
+idea H20 restates for both levels; its R63 compaction window needs a
+per-thread setting T3 does not offer yet.
+
+Codex sibling: checked `3f982a8` (Codex 1.8.5), no commits since the
+2026-12-11 review; nothing in these areas.
+
 ## 1.10.0 — 2026-12-10
 
 The human asked which processes could be code rather than agent bookkeeping,
