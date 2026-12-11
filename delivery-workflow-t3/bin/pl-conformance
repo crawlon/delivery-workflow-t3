@@ -7,14 +7,11 @@ Usage:
   pl-conformance milestone --log F --base C --id M --head C --lanes L,L
   pl-conformance gate      --log F --id M --head C --lanes L,L --revision R
 
-Reads three kinds of record line from the commissioner's notes (--log), in
-file order. A record is a bare line that starts with its prefix in the first
-column, outside code fences; any other line that names a record kind (in any
-case or formatting) and holds an =, or holds id= or blockers=, is an error;
-prose that names a record kind with no = in the line is ignored. A fence
-marker behind a list or quote marker counts as a fence too, and only spaces
-or tabs may follow a closing marker. Commits in records are full
-commit ids, never refs:
+Reads the records file (--log): a plain-text file of its own, kept next to
+the commissioner's notes, never Markdown. Each line is a record, a blank
+line, or a comment starting with # in the first column; any other line is an
+error, so nothing in the file is skipped or read as something else. Commits
+in records are full commit ids, never refs:
   conformance-check: id=C<n> verdict=V kind=between|milestone:M lanes=L@C,L@C revision=R blockers=N date=D
   blocker-update: id=C<n> blockers=N date=D
   milestone-accepted: id=M head=C lanes=L,L date=D
@@ -30,21 +27,10 @@ VERDICTS = ("CONFORMS", "DRIFTING", "DRIFTED", "NO-REFERENCE")
 NAME = re.compile(r"^[A-Za-z0-9._/-]+$")       # lane names, milestone ids and check ids
 WORD = re.compile(r"^\S+$")                      # a revision
 COUNT = re.compile(r"^[0-9]+$")
-# A record is a bare line that starts with its prefix in the first column, outside any code fence.
-# Any other line looks like a record, and stops the script, when it names a record kind (in any case
-# and any formatting) and holds an "=", or holds an id= or blockers= field: so a record is never
-# skipped or misread because of how it was written. Prose names a record kind with no "=" in the line.
+# The records file holds only records, blank lines and "#" comments: a line that is none of these
+# stops the script, so a record is never skipped or misread because of how it was written.
 KINDS = r"(conformance-check|blocker-update|milestone-accepted)"
 RECORD = re.compile(r"^" + KINDS + r":(.*)$")
-KIND = re.compile(KINDS, re.I)
-FIELD = re.compile(r"\b(id|blockers)\s*=", re.I)
-FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-# A second, looser reading also counts a fence marker behind indentation, list or quote markers.
-# A record-like line that either reading puts in a fence stops the script: a fence the strict
-# reading misses (one opened inside a list item) can then never turn a quoted example into a record.
-# The cost is a loud stop, never a false READY, when the readings differ about a real record: write
-# records above fenced examples, or keep fenced examples out of lists.
-LOOSE = re.compile(r"^[ \t]*(?:(?:[-*+]|[0-9]{1,9}[.)])[ \t]+|>[ \t]?)*(`{3,}|~{3,})")
 DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1", LC_ALL="C")  # never fetch a missing object: stay offline
 
@@ -106,15 +92,6 @@ def names(text, where):
     return out
 
 
-def looks(line):
-    """What a non-record line resembles, or None: a record kind with an "=", or a record field."""
-    k = KIND.search(line)
-    if k and "=" in line:
-        return k.group(1).lower() + " line"
-    f = FIELD.search(line)
-    return f"line with {f.group(1).lower()}=" if f else None
-
-
 def read_records(path):
     checks, updates, accepts = [], {}, []
     try:
@@ -123,39 +100,15 @@ def read_records(path):
         raise Fail(f"cannot read {path}: {e.strerror}")
     except UnicodeDecodeError:
         raise Fail(f"cannot read {path}: not UTF-8 text")
-    fence = loose = None  # the open code fence's marker in each reading, if any
     for i, line in enumerate(text.split("\n"), 1):  # only a newline ends a line
         line = line[:-1] if line.endswith("\r") else line
         where, fields = f"{path}:{i}", {}
-        seen = looks(line)
-        f, g = FENCE.match(line), LOOSE.match(line)
-        if f and f.group(1)[0] == "`" and "`" in line[f.end():]:
-            f = None  # an inline code span, not a fence: a backtick fence's info string has no backtick
-        if g and g.group(1)[0] == "`" and "`" in line[g.end():]:
-            g = None
-        if g:
-            mark = g.group(1)
-            if loose is None:
-                loose = mark
-            elif mark[0] == loose[0] and len(mark) >= len(loose) and not line[g.end():].strip(" \t"):
-                loose = None
-        if seen and (fence or f or loose or g):
-            raise Fail(f"{where}: a {seen} inside or on a code fence; records are bare lines "
-                       "outside fences, so quote no record-like example in the notes")
-        if f:
-            mark = f.group(1)
-            if fence is None:
-                fence = mark
-            elif mark[0] == fence[0] and len(mark) >= len(fence) and not line[f.end():].strip(" \t"):
-                fence = None
+        if not line.strip() or line.startswith("#"):
             continue
-        m = None if fence else RECORD.match(line)
+        m = RECORD.match(line)
         if not m:
-            if seen:
-                raise Fail(f"{where}: a {seen} must be a bare record line starting in the first column, "
-                           "with no list, quote or code marker and no label before it; prose names a record "
-                           "kind with no = in the line and holds no id= or blockers=")
-            continue
+            raise Fail(f"{where}: not a record, a blank line or a # comment; the records file holds "
+                       "nothing else (notes and examples go in the notes)")
         kind_of, body = m.groups()
         for tok in body.split():
             k, eq, v = tok.partition("=")

@@ -288,14 +288,14 @@ combined code at that commit against the current plan. **Compute the
 listing** with `<plugin root>/bin/pl-conformance between` (each lane with its
 current commit; `--start` for a lane that began after the plan base; after a
 structural or new-path revision add `--affected` and `--revision`) or `pl-conformance milestone`, run by absolute path over your
-notes (DESIGN.md H19). It applies the rules above and prints the lanes, their
+[records file](#records-and-the-milestone-gate) (DESIGN.md H19). It applies the rules above and prints the lanes, their
 commits and ranges, or that the check is skipped, and the record line to fill
 in. When a milestone check and a between-milestone trigger fall together,
 run both before recording either check, giving `between` the milestone's HEAD
 and lanes (`--milestone-head`, `--milestone-lanes`): it drops only a lane the
 milestone lists at the same commit, that is, a lane whose commit is the
 milestone's HEAD. Report
-the script's output with the check's result, not in your notes: the listing
+the script's output with the check's result, not in the records file: the listing
 or the skip, and any error with how you fixed it. If the script names a bad record, fix
 it; if it cannot run, apply the rules above and say so. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
@@ -337,7 +337,7 @@ check has four parts:
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
 (the last when none is recorded: only the chunk review and simplicity pass
 ran, and the milestone gate reads their findings). Spot-check its
-key claims and append its [record line](#records-and-the-milestone-gate) to your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
+key claims and append its [record line](#records-and-the-milestone-gate) to your records file. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
 `NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
 role that accepts or merges the milestone, which waits for it. Each result
@@ -385,21 +385,17 @@ slice for an orchestrator. It is not a prerequisite for other work.
 ### Records and the milestone gate
 
 Each conformance check, each change to a check's open blockers and each
-accepted milestone is a line of its own in the commissioner's notes, the file
-that holds the simplicity list, so `pl-conformance` can read it (DESIGN.md
-H19, A13). A record is a bare line that starts with its prefix in the first
-column, outside any code fence: no indentation, list, quote or code marker
-and no label may come before it. The script stops on any other line that
-names a record kind (in any case or formatting) and holds an `=`, or that
-holds an `id=` or `blockers=` field; on a record-like line in or on a code
-fence; and on a bare line that starts with a prefix but is not a valid
-record. So a record is never skipped because of how it was written. In prose,
-name a record kind with no `=` in the line (`` `conformance-check:` lines ``),
-and quote no record example in the notes. A fence marker behind a list or
-quote marker counts as a fence too, so write records above any fenced example
-in a list, or keep such examples out of the notes. A
-coordinator without a planner keeps that file beside its brief and names it
-there, never inside the brief, which is rewritten.
+accepted milestone is a line of its own in the **records file**, so
+`pl-conformance` can read it (DESIGN.md H19, A13). The records file is a
+plain-text file of its own, not Markdown: `conformance-records.txt` beside
+the commissioner's notes, which name its path. It holds only record lines,
+blank lines and comment lines that start with `#` in the first column; the
+script stops on any other line, so nothing in it is skipped or read as
+something else. A record starts with its prefix in the first column. Keep
+reasons and corrections in `#` comments, and examples and discussion in the
+notes, never in this file. A coordinator without a planner keeps the records
+file beside its brief and names its path there, never inside the brief,
+which is rewritten.
 
 ```text
 conformance-check: id=C<n> verdict=<CONFORMS|DRIFTING|DRIFTED|NO-REFERENCE> kind=<between|milestone:<id>> lanes=<lane>@<commit>,<lane>@<commit> revision=<revision> blockers=<n> date=<YYYY-MM-DD>
@@ -418,10 +414,11 @@ numbers), and the script refuses a log out of sequence. Dates are
 `YYYY-MM-DD`.
 
 Valid lines are only ever appended. A line the script rejects is corrected
-in place, with the error and the correction noted on the next line. When one of a check's blockers closes without
+in place, with the error and the correction noted in a `#` comment on the
+next line. When one of a check's blockers closes without
 new code (an adjudication ruled it out), append a `blocker-update:` line for
 that check with the count still open (from 2 to 1 if one of two is ruled
-out), and put the reason on the next line. A blocker
+out), and put the reason in a `#` comment on the next line. A blocker
 closed by a repair needs no line: the repair moves HEAD, so the milestone
 check runs again. The role that accepts a milestone sends the commissioner
 its `milestone-accepted:` line, which the commissioner appends.
@@ -430,12 +427,12 @@ its `milestone-accepted:` line, which the commissioner appends.
 milestone check of the current reference and plan revision was made for this
 milestone at its HEAD over every lane it includes, with no open blocker. The
 role that accepts or merges runs `<plugin root>/bin/pl-conformance gate --log
-<the commissioner's notes> --id <milestone> --head <HEAD> --lanes <lanes>
---revision <current revision>` by absolute path (the notes' path is in its
-brief). It also refuses while any check recorded at that HEAD over one of the
+<the records file> --id <milestone> --head <HEAD> --lanes <lanes>
+--revision <current revision>` by absolute path (the records file's path is
+in its brief). It also refuses while any check recorded at that HEAD over one of the
 milestone's lanes still has open blockers. Report every gate result with
 the milestone's evidence, `NOT READY` and errors included, never in the
-commissioner's notes; `NOT READY` names
+records file; `NOT READY` names
 what is missing. The script checks only this
 condition: a blocker still open as a repair phase, and the milestone's other
 criteria, are checked as before. If it cannot run, check the condition

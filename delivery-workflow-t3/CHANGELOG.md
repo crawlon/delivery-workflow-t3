@@ -19,16 +19,17 @@ and chose to try one script for the part that cost the most review rounds in
 - **One record line per check, blocker change and accepted milestone**
   (`retained-planning.md` → Records and the milestone gate). The commissioner
   appends numbered `conformance-check:`, `blocker-update:` and
-  `milestone-accepted:` lines, with full commit ids, to its notes as bare
-  lines (A13: no list, quote or code marker; any other line that looks like a
-  record stops the script);
+  `milestone-accepted:` lines, with full commit ids, to its records file: a
+  plain-text `conformance-records.txt` beside its notes, holding only
+  records, blank lines and `#` comments (A13: any other line stops the
+  script);
   the coordinator and the role that accepts or merges copy the check line
   unchanged. The four gate sentences (owner, coordination, orchestrator,
   shared protocol) now point to that one section, and the brief, contract and
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 91 `run.sh` cases for the script; 17 new and three rewritten regression
+- 72 `run.sh` cases for the script; 17 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -135,6 +136,15 @@ and chose to try one script for the part that cost the most review rounds in
   indentation before the marker; a record-like line that either reading puts
   in a fence stops the script, and only spaces or tabs may follow a closer.
   The README names python3 as a dependency.
+- **Eleventh review** (Verifier-dw3-1.10.0-21 Astra on e896aa6: 1 blocker, 3
+  minor, confirmed). Both fence readings still missed that leaving a list
+  item ends its fence, so a fenced example cleared a blocker; a record in an
+  HTML comment counted too. The human chose (H19, 2026-12-11) to keep the
+  records in a file of their own instead of the notes. The script no longer
+  reads Markdown: each line of the records file is a record, a blank line or
+  a `#` comment, and any other line exits 2. The bare-line, fence and
+  look-alike rules and their tests are replaced by that one rule; the counts
+  above are corrected.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for
