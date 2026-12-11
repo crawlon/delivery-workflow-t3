@@ -170,7 +170,7 @@ check "conformance: a byte-order mark does not hide the first record" '[ $rc -eq
 printf '\377\376 not text\n' > "$cf/bin.md"
 out=$(cfc gate --log "$cf/bin.md" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: notes that are not UTF-8 exit 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "not UTF-8 text"'
-out=$( cd "$cf/r" && PATH=/var/empty "$(command -v python3)" "$bin/pl-conformance" gate --log "$cf/nest.md" --id M1 --head HEAD --lanes api --revision r1 2>&1 ); rc=$?
+out=$( cd "$cf/r" && PATH=/var/empty "$(command -v python3)" "$bin/pl-conformance" gate --log "$cf/nest.md" --id M1 --head HEAD --lanes api --revision r1 2>&1); rc=$?
 check "conformance: git missing from PATH exits 2" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "cannot run git"'
 ( cd "$cf/r" && git tag amb "$M1" && git branch amb "$M1b" )
 out=$(cfc gate --log "$cf/nest.md" --id M1 --head amb --lanes api --revision r1 2>&1); rc=$?
@@ -211,6 +211,12 @@ check "conformance: a code fence in the records file exits 2 before any record i
 printf '%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" '' '# C1: chunk review clean.' '#blocker-update: id=C1 blockers=1 date=2026-12-10' '   ' > "$cf/full.txt"
 out=$(cfc gate --log "$cf/full.txt" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: blank lines and # comments, even one holding a record, are not records" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
+check "conformance: the first output line names the records file read" 'printf %s "$out" | head -1 | grep -qF "records: $(cd "$cf" && pwd -P)/full.txt"'
+out=$(cfc gate --log ../full.txt --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a relative --log exits 2 (it could read another copy)" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "absolute path"'
+printf '%s\n# reason\r%s\n' "${c1%blockers=1 date=2026-12-10}blockers=0 date=2026-12-10" "$c2" > "$cf/crc.txt"
+out=$(cfc gate --log "$cf/crc.txt" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
+check "conformance: a carriage return inside a comment never hides a record" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "crc.txt:2: a carriage return"'
 ( cd "$cf/r" && git branch "$M1" "$M1b" 2>/dev/null )
 out=$(cfc gate --log "$cf/full.txt" --id M1 --head "$M1" --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a full commit id is accepted even when a branch shares its spelling" '[ $rc -eq 0 ] && printf %s "$out" | grep -q "^READY"'
@@ -220,7 +226,7 @@ check "conformance: a full commit id is accepted even when a branch shares its s
 ( cd "$cf/r" && git switch -q main && echo z >> base && git commit -qam later )
 Z=$(cfg rev-parse HEAD); packs=$(ls "$cf/pc/.git/objects/pack" | wc -l)
 echo "conformance-check: id=C1 verdict=CONFORMS kind=milestone:M9 lanes=api@$Z revision=r1 blockers=0 date=2026-12-10" > "$cf/pc.md"
-out=$( cd "$cf/pc" && pl-conformance gate --log "$cf/pc.md" --id M9 --head HEAD --lanes api --revision r1 2>&1 ); rc=$?
+out=$( cd "$cf/pc" && pl-conformance gate --log "$cf/pc.md" --id M9 --head HEAD --lanes api --revision r1 2>&1); rc=$?
 check "conformance: a partial clone missing a recorded commit exits 2 without fetching" '[ $rc -eq 2 ] && printf %s "$out" | grep -q "is not a commit here" && [ "$(ls "$cf/pc/.git/objects/pack" | wc -l)" -eq $packs ]'
 git clone -q --depth 1 "file://$cf/r" "$cf/sh" 2>/dev/null
 out=$( cd "$cf/sh" && pl-conformance milestone --log "$cf/empty.md" --base HEAD --id M --head HEAD --lanes api 2>&1 ); rc=$?

@@ -29,7 +29,7 @@ and chose to try one script for the part that cost the most review rounds in
   rollover lines carry the record line.
 - **Fallback.** A bad record is fixed, never worked around; when the script
   cannot run, the role applies the written rules and says so.
-- 72 `run.sh` cases for the script; 17 new and three rewritten regression
+- 75 `run.sh` cases for the script; 18 new and three rewritten regression
   scenarios; a 1.10.0 migration note; README tools section.
 - **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
   minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
@@ -145,6 +145,13 @@ and chose to try one script for the part that cost the most review rounds in
   a `#` comment, and any other line exits 2. The bare-line, fence and
   look-alike rules and their tests are replaced by that one rule; the counts
   above are corrected.
+- **Twelfth review** (Verifier-dw3-1.10.0-23 Astra on c86b54f: 1 blocker, 2
+  minor; Verifier-dw3-1.10.0-24 Neon: PASS; confirmed). A relative `--log`
+  could read an older copy of the records file and give READY. `--log` must
+  now be the absolute path the commissioner sends (its own brief slot, apart
+  from the simplicity list), and the first output line names the file read,
+  for the evidence. A carriage return inside a line now exits 2, so a comment
+  cannot hide a record; A13 counts eleven rounds.
 
 Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
 check. Its conformance check is worked out by hand and it ships no script for

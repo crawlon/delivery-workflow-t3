@@ -23,7 +23,7 @@ Pending gates; authority, exclusions and their sources; recovery route:
 Context (CTX line) and next outcome review:
 Role profile: snapshot path and revision; source (H5 answer thread id + item id, date):
 Planner (if bound): name + id, review checkpoint, max interval, last review, backstop task id:
-Architecture reference; last conformance check (its record line); simplicity list (open and accepted): path in the commissioner's notes; conformance records file: path:
+Architecture reference; last conformance check (its record line); simplicity list (open and accepted): path in the commissioner's notes; conformance records file: absolute path:
 ```
 
 On material change replace superseded fields and keep prior decisions in linked
@@ -101,7 +101,7 @@ change, never re-approval of the whole mapping.
 
 An integration assignment additionally names the incoming verified commits, the
 target worktree/branch and baseline HEAD, the exclusive target writer, explicit
-merge and commit authority, combined acceptance checks, the path of the
+merge and commit authority, combined acceptance checks, the absolute path of the
 conformance records file (for the milestone
 gate), and that conflict repairs
 go back through a worker, affected checks and independent verification.

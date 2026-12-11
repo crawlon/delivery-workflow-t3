@@ -7,7 +7,8 @@ Usage:
   pl-conformance milestone --log F --base C --id M --head C --lanes L,L
   pl-conformance gate      --log F --id M --head C --lanes L,L --revision R
 
-Reads the records file (--log): a plain-text file of its own, kept next to
+Reads the records file (--log, an absolute path; the first output line names
+it): a plain-text file of its own, kept next to
 the commissioner's notes, never Markdown. Each line is a record, a blank
 line, or a comment starting with # in the first column; any other line is an
 error, so nothing in the file is skipped or read as something else. Commits
@@ -103,6 +104,8 @@ def read_records(path):
     for i, line in enumerate(text.split("\n"), 1):  # only a newline ends a line
         line = line[:-1] if line.endswith("\r") else line
         where, fields = f"{path}:{i}", {}
+        if "\r" in line:  # a lone carriage return could hide a record inside a comment
+            raise Fail(f"{where}: a carriage return inside a line; end lines with a newline")
         if not line.strip() or line.startswith("#"):
             continue
         m = RECORD.match(line)
@@ -298,7 +301,10 @@ def main():
         git("rev-parse", "--git-dir")
         if a.cmd != "gate" and git("rev-parse", "--is-shallow-repository")[1] == "true":
             raise Fail("a shallow clone cannot establish ranges: fetch the full history (git fetch --unshallow)")
+        if not os.path.isabs(a.log):  # a relative path could read another copy of the file
+            raise Fail("--log must be the records file's absolute path, as the commissioner sent it")
         checks, accepts = read_records(a.log)
+        print(f"records: {os.path.realpath(a.log)}")
         return {"between": between, "milestone": milestone, "gate": gate}[a.cmd](a, checks, accepts)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)

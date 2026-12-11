@@ -136,8 +136,9 @@ to planning and direction review.
    Claim planning custody ([exclusive claims](../t3-implementation-orchestrator/references/sessions.md#exclusive-claims)).
 5. Record the [architecture reference](references/retained-planning.md#architecture-reference-and-conformance)
    and the last conformance check in your notes, with the path of your
-   simplicity list (open and accepted items), and send them to the
-   coordinator for its brief. If none exists, write it early; execution does not
+   simplicity list (open and accepted items) and the absolute path of your
+   [records file](references/retained-planning.md#records-and-the-milestone-gate),
+   and send them to the coordinator for its brief. If none exists, write it early; execution does not
    wait for it, and a short plan may skip it.
 
 ## Plan or review

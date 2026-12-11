@@ -388,7 +388,7 @@ Each conformance check, each change to a check's open blockers and each
 accepted milestone is a line of its own in the **records file**, so
 `pl-conformance` can read it (DESIGN.md H19, A13). The records file is a
 plain-text file of its own, not Markdown: `conformance-records.txt` beside
-the commissioner's notes, which name its path. It holds only record lines,
+the commissioner's notes, which name its absolute path. It holds only record lines,
 blank lines and comment lines that start with `#` in the first column; the
 script stops on any other line, so nothing in it is skipped or read as
 something else. A record starts with its prefix in the first column. Keep
@@ -427,9 +427,11 @@ its `milestone-accepted:` line, which the commissioner appends.
 milestone check of the current reference and plan revision was made for this
 milestone at its HEAD over every lane it includes, with no open blocker. The
 role that accepts or merges runs `<plugin root>/bin/pl-conformance gate --log
-<the records file> --id <milestone> --head <HEAD> --lanes <lanes>
---revision <current revision>` by absolute path (the records file's path is
-in its brief). It also refuses while any check recorded at that HEAD over one of the
+<absolute path of the records file> --id <milestone> --head <HEAD> --lanes
+<lanes> --revision <current revision>` by absolute path, with the records
+file's absolute path the commissioner sent for its brief; the script
+refuses a relative path and prints the file it read first, which goes with
+the evidence. It also refuses while any check recorded at that HEAD over one of the
 milestone's lanes still has open blockers. Report every gate result with
 the milestone's evidence, `NOT READY` and errors included, never in the
 records file; `NOT READY` names
