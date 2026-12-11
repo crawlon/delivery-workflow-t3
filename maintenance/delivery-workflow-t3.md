@@ -63,6 +63,14 @@ only the time since then and append `## Update <HH:MM>`.
    consultant), plus consults where its answer was used.
    Antigravity transcripts are not in the metrics scan; these lines are the
    evidence. After 20 rounds, recommend keeping or dropping the trial.
+   **H19 trial (ledger T23):** for each delivery with conformance checks,
+   collect the `conformance-check:`, `blocker-update:` and `milestone-accepted:`
+   lines from the records file, and the `pl-conformance` output and
+   gate results the commissioner and the accepting role reported.
+   Report runs, records the script rejected, runs where it could not run,
+   and any listing or gate result that differs from the written rules in
+   `retained-planning.md`. After the first delivery that reaches a milestone
+   with it, recommend keeping or dropping the trial.
 3. **Deliveries from T3.** List role threads with `t3_thread_list`
    (`allProjects: true`, `includeSubagents: true`, `titleContains` for
    `Planner-`, `Owner-`, `Orchestrator-`; also `statuses: ["failed"]`).

@@ -192,7 +192,7 @@ Return a compact advisory result:
 Goal/plan/checkpoints reviewed; evidence limits:
 Last meaningful capability milestone -> current capability, learning and blocker:
 Cumulative prerequisites: needed now vs before broader adoption; approach assessment:
-Conformance: last verdict, its kind, lanes with their commits, reference and plan revision, and date; invariants at risk:
+Conformance: last check's record line; invariants at risk:
 Efficiency: dominant cost and repeats; proposals (change, what stays, saving, risk):
 Handover: ready | gaps <list> @<sha>:
 Judgment: continue | change approach | pause affected work | need decisive evidence
@@ -266,7 +266,7 @@ Coalesce triggers that fall together only when one check lists every lane
 they need at the commit they need it (a lane and its commit, not the lane
 name alone); for any lane and commit a milestone check does not list, run a
 between-milestone check too. Record with each check's
-verdict its kind (`milestone <id>`, naming the milestone it was made for, or
+verdict its kind (`milestone:<id>`, naming the milestone it was made for, or
 `between`), each lane it listed with the commit it
 checked, and the reference and plan revision it assessed. **What a check
 reads.** The reviewer judges the code at each listed commit against the
@@ -284,7 +284,20 @@ every lane it includes together: its range starts at the last accepted
 milestone that included every one of those lanes and that this commit
 contains (or the plan's base), integration changes included. No other check
 stands in for it, and where its range is empty the chunk review reads the
-combined code at that commit against the current plan. Commission a fresh read-only `pl-verifier` on the
+combined code at that commit against the current plan. **Compute the
+listing** with `<plugin root>/bin/pl-conformance between` (each lane with its
+current commit; `--start` for a lane that began after the plan base; after a
+structural or new-path revision add `--affected` and `--revision`) or `pl-conformance milestone`, run by absolute path over your
+[records file](#records-and-the-milestone-gate) (DESIGN.md H19). It applies the rules above and prints the lanes, their
+commits and ranges, or that the check is skipped, and the record line to fill
+in. When a milestone check and a between-milestone trigger fall together,
+run both before recording either check, giving `between` the milestone's HEAD
+and lanes (`--milestone-head`, `--milestone-lanes`): it drops only a lane the
+milestone lists at the same commit, that is, a lane whose commit is the
+milestone's HEAD. Report
+the script's output with the check's result, not in the records file: the listing
+or the skip, and any error with how you fixed it. If the script names a bad record, fix
+it; if it cannot run, apply the rules above and say so. Commission a fresh read-only `pl-verifier` on the
 profile's `verifier.chunk_review` route, chosen under
 [verifier selection](../../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant):
 a provider other than the author of the range (or, when it is empty, of the
@@ -324,12 +337,12 @@ check has four parts:
 The reviewer returns `CONFORMANCE: CONFORMS | DRIFTING | DRIFTED | NO REFERENCE`
 (the last when none is recorded: only the chunk review and simplicity pass
 ran, and the milestone gate reads their findings). Spot-check its
-key claims and record the verdict, its kind, the lanes it listed with their
-commits, the reference and plan revision it assessed and the date in your notes. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
+key claims and append its [record line](#records-and-the-milestone-gate) to your records file. Send `DRIFTING` or `DRIFTED` to the coordinator at once. Send `CONFORMS` or
 `NO REFERENCE` with your next message, or in reply to `CONFORMANCE DUE`, rather than waking
 the coordinator for it; for a milestone check, send the result at once to the
-role that accepts or merges the milestone, which waits for it. The coordinator records the last verdict, kind, lanes
-with their commits and the reference and plan revision in its brief. Then:
+role that accepts or merges the milestone, which waits for it. Each result
+carries its record line, and the coordinator copies the last one into its
+brief unchanged. Then:
 - **DRIFTING:** propose a plan change, or tighten the next slices' scope.
 - **DRIFTED:** bring the human a plan revision. You may ask the coordinator to
   hold a named queued step that would deepen the drift. The coordinator decides,
@@ -343,6 +356,7 @@ high-impact work), and a milestone is not accepted or merged while one
 is open. Nonblocking chunk findings go with your next message.
 
 **Simplicity items** never change the verdict and never hold a milestone.
+
 Whoever commissions the check (you, or the coordinator without a planner) keeps
 one **simplicity list** in its notes: open items, each with an id, its lane
 (the orchestrator and plan key whose work it is in), the commit it was seen
@@ -367,6 +381,64 @@ queued step would build on the excess; then tighten that step's scope.
 **Suggested guards.** Where code can enforce an invariant (an import-boundary
 lint, an exported API schema checked in review), propose it as an ordinary plan
 slice for an orchestrator. It is not a prerequisite for other work.
+
+### Records and the milestone gate
+
+Each conformance check, each change to a check's open blockers and each
+accepted milestone is a line of its own in the **records file**, so
+`pl-conformance` can read it (DESIGN.md H19, A13). The records file is a
+plain-text file of its own, not Markdown: `conformance-records.txt` beside
+the commissioner's notes, which name its absolute path. It holds only record lines,
+blank lines and comment lines that start with `#` in the first column; the
+script stops on any other line, so nothing in it is skipped or read as
+something else. A record starts with its prefix in the first column. Keep
+reasons and corrections in `#` comments, and examples and discussion in the
+notes, never in this file. A coordinator without a planner keeps the records
+file beside its brief and names its path there, never inside the brief,
+which is rewritten.
+
+```text
+conformance-check: id=C<n> verdict=<CONFORMS|DRIFTING|DRIFTED|NO-REFERENCE> kind=<between|milestone:<id>> lanes=<lane>@<commit>,<lane>@<commit> revision=<revision> blockers=<n> date=<YYYY-MM-DD>
+blocker-update: id=C<n> blockers=<n> date=<YYYY-MM-DD>
+milestone-accepted: id=<id> head=<integration commit> lanes=<lane>,<lane> date=<YYYY-MM-DD>
+```
+
+Each field appears once and no other field is allowed. Commits are full
+commit ids, as the script prints them, never a branch name, `HEAD` or a short
+id. Check ids, milestone ids and lane names use letters, digits, `.`, `_`,
+`/` and `-`; a revision is whatever names the reference and plan revision,
+without spaces. Blockers counts the check's open chunk-review blockers. Checks
+are numbered `C1`, `C2`… in the order they are appended; give a check the next
+number when you append its result (two checks listed together get consecutive
+numbers), and the script refuses a log out of sequence. Dates are
+`YYYY-MM-DD`.
+
+Valid lines are only ever appended. A line the script rejects is corrected
+in place, with the error and the correction noted in a `#` comment on the
+next line. When one of a check's blockers closes without
+new code (an adjudication ruled it out), append a `blocker-update:` line for
+that check with the count still open (from 2 to 1 if one of two is ruled
+out), and put the reason in a `#` comment on the next line. A blocker
+closed by a repair needs no line: the repair moves HEAD, so the milestone
+check runs again. The role that accepts a milestone sends the commissioner
+its `milestone-accepted:` line, which the commissioner appends.
+
+**The milestone gate.** A milestone is not accepted or merged until a
+milestone check of the current reference and plan revision was made for this
+milestone at its HEAD over every lane it includes, with no open blocker. The
+role that accepts or merges runs `<plugin root>/bin/pl-conformance gate --log
+<absolute path of the records file> --id <milestone> --head <HEAD> --lanes
+<lanes> --revision <current revision>` by absolute path, with the records
+file's absolute path the commissioner sent for its brief; the script
+refuses a relative path and prints the file it read first, which goes with
+the evidence. It also refuses while any check recorded at that HEAD over one of the
+milestone's lanes still has open blockers. Report every gate result with
+the milestone's evidence, `NOT READY` and errors included, never in the
+records file; `NOT READY` names
+what is missing. The script checks only this
+condition: a blocker still open as a repair phase, and the milestone's other
+criteria, are checked as before. If it cannot run, check the condition
+against the record lines by hand and say so.
 
 ## Events and economical coordination
 

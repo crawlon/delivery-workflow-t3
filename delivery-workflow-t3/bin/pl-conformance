@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""pl-conformance: list what a conformance check covers, and check the milestone gate.
+
+Usage:
+  pl-conformance between   --log F --base C --lane L=C [--lane L=C ...] [--start L=C ...]
+                           [--affected L,L --revision R] [--milestone-head C --milestone-lanes L,L]
+  pl-conformance milestone --log F --base C --id M --head C --lanes L,L
+  pl-conformance gate      --log F --id M --head C --lanes L,L --revision R
+
+Reads the records file (--log, an absolute path; the first output line names
+it): a plain-text file of its own, kept next to
+the commissioner's notes, never Markdown. Each line is a record, a blank
+line, or a comment starting with # in the first column; any other line is an
+error, so nothing in the file is skipped or read as something else. Commits
+in records are full commit ids, never refs:
+  conformance-check: id=C<n> verdict=V kind=between|milestone:M lanes=L@C,L@C revision=R blockers=N date=D
+  blocker-update: id=C<n> blockers=N date=D
+  milestone-accepted: id=M head=C lanes=L,L date=D
+Read-only and offline. Exit 0 done (gate: ready), 1 gate not ready, 2 usage,
+a malformed record, or a git error.
+"""
+import argparse, os, re, subprocess, sys
+
+KEYS = {"conformance-check": ("id", "verdict", "kind", "lanes", "revision", "blockers", "date"),
+        "blocker-update": ("id", "blockers", "date"),
+        "milestone-accepted": ("id", "head", "lanes", "date")}
+VERDICTS = ("CONFORMS", "DRIFTING", "DRIFTED", "NO-REFERENCE")
+NAME = re.compile(r"^[A-Za-z0-9._/-]+$")       # lane names, milestone ids and check ids
+WORD = re.compile(r"^\S+$")                      # a revision
+COUNT = re.compile(r"^[0-9]+$")
+# The records file holds only records, blank lines and "#" comments: a line that is none of these
+# stops the script, so a record is never skipped or misread because of how it was written.
+KINDS = r"(conformance-check|blocker-update|milestone-accepted)"
+RECORD = re.compile(r"^" + KINDS + r":(.*)$")
+DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+ENV = dict(os.environ, GIT_NO_LAZY_FETCH="1", LC_ALL="C")  # never fetch a missing object: stay offline
+
+
+class Fail(Exception):
+    pass
+
+
+class Once(argparse.Action):
+    """An option given at most once: a repeat would silently replace the first value."""
+    def __call__(self, parser, ns, value, flag=None):
+        if getattr(ns, self.dest) is not None:
+            parser.error(f"{flag} is given twice")
+        setattr(ns, self.dest, value)
+
+
+def git(*args, ok=(0,)):
+    try:
+        r = subprocess.run(["git", *args], capture_output=True, text=True, env=ENV)
+    except OSError as e:
+        raise Fail(f"cannot run git: {e.strerror}")
+    if r.returncode not in ok:
+        raise Fail(f"git {' '.join(args)}: {r.stderr.strip() or 'exit ' + str(r.returncode)}")
+    return r.returncode, r.stdout.strip(), r.stderr
+
+
+def commit(ref, where, recorded=False):
+    rc, out, err = git("-c", "core.warnAmbiguousRefs=true", "rev-parse", "--verify", "--end-of-options",
+                       ref + "^{commit}", ok=(0, 1, 128))
+    if rc == 0 and out == ref:  # a full commit id names itself, whatever refs share its spelling
+        return out
+    if "is ambiguous" in err:  # a branch and a tag of one name: git would pick one silently
+        raise Fail(f"{where}: {ref} names more than one ref; give a full commit id or refs/heads/... or refs/tags/...")
+    if rc != 0 or not out:
+        raise Fail(f"{where}: {ref} is not a commit here (fetch it, or fix the record)")
+    if recorded:
+        raise Fail(f"{where}: {ref} is not a full commit id (records name commits, never refs)")
+    return out
+
+
+def is_ancestor(a, b):
+    return git("merge-base", "--is-ancestor", a, b, ok=(0, 1))[0] == 0
+
+
+def short(c):
+    return c[:12]
+
+
+def name(n, where, pattern=NAME):
+    if not pattern.match(n or ""):
+        raise Fail(f"{where}: bad name {n!r} (letters, digits, '.', '_', '/', '-')")
+    return n
+
+
+def names(text, where):
+    out = [name(n, where) for n in (text or "").split(",")]
+    if len(set(out)) != len(out):
+        raise Fail(f"{where}: a lane is named twice")
+    return out
+
+
+def read_records(path):
+    checks, updates, accepts = [], {}, []
+    try:
+        text = open(path, encoding="utf-8-sig", newline="").read()  # keep line endings as written
+    except OSError as e:
+        raise Fail(f"cannot read {path}: {e.strerror}")
+    except UnicodeDecodeError:
+        raise Fail(f"cannot read {path}: not UTF-8 text")
+    for i, line in enumerate(text.split("\n"), 1):  # only a newline ends a line
+        line = line[:-1] if line.endswith("\r") else line
+        where, fields = f"{path}:{i}", {}
+        if "\r" in line:  # a lone carriage return could hide a record inside a comment
+            raise Fail(f"{where}: a carriage return inside a line; end lines with a newline")
+        if not line.strip() or line.startswith("#"):
+            continue
+        m = RECORD.match(line)
+        if not m:
+            raise Fail(f"{where}: not a record, a blank line or a # comment; the records file holds "
+                       "nothing else (notes and examples go in the notes)")
+        kind_of, body = m.groups()
+        for tok in body.split():
+            k, eq, v = tok.partition("=")
+            if not eq:
+                raise Fail(f"{where}: {tok!r} is not key=value")
+            if k in fields:
+                raise Fail(f"{where}: {k} is given twice")
+            fields[k] = v
+        if set(fields) != set(KEYS[kind_of]) or not all(fields.values()):
+            raise Fail(f"{where}: {kind_of} needs exactly {', '.join(KEYS[kind_of])}")
+        name(fields["id"], where)
+        if not DATE.match(fields["date"]):
+            raise Fail(f"{where}: date must be YYYY-MM-DD")
+        if "blockers" in fields and not COUNT.match(fields["blockers"]):
+            raise Fail(f"{where}: blockers must be a count")
+        if kind_of == "milestone-accepted":
+            accepts.append({"where": where, "id": fields["id"],
+                            "head": commit(fields["head"], where, True),
+                            "lanes": names(fields["lanes"], where)})
+            continue
+        if kind_of == "blocker-update":
+            if not any(c["id"] == fields["id"] for c in checks):
+                raise Fail(f"{where}: no earlier check {fields['id']}")
+            updates[fields["id"]] = int(fields["blockers"])
+            continue
+        if fields["id"] != f"C{len(checks) + 1}":
+            raise Fail(f"{where}: check id {fields['id']} out of sequence, expected C{len(checks) + 1}")
+        if fields["verdict"] not in VERDICTS:
+            raise Fail(f"{where}: verdict must be one of {', '.join(VERDICTS)}")
+        kind = fields["kind"]
+        if kind != "between" and not (kind.startswith("milestone:") and NAME.match(kind[10:])):
+            raise Fail(f"{where}: kind must be between or milestone:<id>")
+        name(fields["revision"], where, WORD)
+        lanes = {}
+        for pair in fields["lanes"].split(","):
+            lane, at, ref = pair.partition("@")
+            if not at:
+                raise Fail(f"{where}: lane {pair!r} is not <lane>@<commit>")
+            if name(lane, where) in lanes:
+                raise Fail(f"{where}: lane {lane} is listed twice")
+            lanes[lane] = commit(ref, where, True)
+        checks.append({"where": where, "id": fields["id"], "verdict": fields["verdict"], "kind": kind,
+                       "lanes": lanes, "revision": fields["revision"], "blockers": int(fields["blockers"])})
+    for c in checks:  # a blocker-update line replaces the check's open blocker count
+        c["blockers"] = updates.get(c["id"], c["blockers"])
+    return checks, accepts
+
+
+def range_from(start, tip):
+    mb = git("merge-base", start, tip, ok=(0, 1))[1]
+    if not mb:
+        raise Fail(f"{short(start)} and {short(tip)} share no history")
+    return mb, int(git("rev-list", "--count", f"{mb}..{tip}")[1])
+
+
+def pairs(items, flag):
+    out = {}
+    for item in items or []:
+        lane, eq, ref = item.partition("=")
+        if not eq:
+            raise Fail(f"{flag} {item!r} is not <lane>=<commit>")
+        if name(lane, flag) in out:
+            raise Fail(f"{flag} {lane} is given twice")
+        out[lane] = commit(ref, flag)
+    return out
+
+
+def record_line(checks, kind, listed, revision):
+    lanes = ",".join(f"{lane}@{c}" for lane, c in listed)
+    return (f"record as (C{len(checks) + 1} is the next id now): conformance-check: id=C<next> verdict=<verdict> kind={kind} lanes={lanes} "
+            f"revision={revision or '<revision>'} blockers=<n> date=<YYYY-MM-DD>")
+
+
+def between(a, checks, accepts):
+    tips = pairs(a.lane, "--lane")
+    if not tips:
+        raise Fail("between needs at least one --lane")
+    starts = pairs(a.start, "--start")
+    base = commit(a.base, "--base")
+    affected = names(a.affected, "--affected") if a.affected is not None else []
+    if affected and not a.revision:
+        raise Fail("--affected needs --revision (the revision that changed structure)")
+    for lane in affected + list(starts):
+        if lane not in tips:
+            raise Fail(f"--affected or --start lane {lane} has no --lane tip")
+    if (a.milestone_head is None) != (a.milestone_lanes is None):
+        raise Fail("--milestone-head and --milestone-lanes go together")
+    m_head = commit(a.milestone_head, "--milestone-head") if a.milestone_head is not None else None
+    m_lanes = names(a.milestone_lanes, "--milestone-lanes") if a.milestone_lanes is not None else []
+    listed = []
+    for lane, tip in tips.items():
+        last = next((c for c in reversed(checks) if lane in c["lanes"]), None)
+        start = last["lanes"][lane] if last else starts.get(lane, base)
+        frm = f"last check {last['id']}" if last else ("--start" if lane in starts else "the plan base")
+        mb, n = range_from(start, tip)
+        covered = last and last["lanes"][lane] == tip and last["revision"] == a.revision
+        why = f"commits={n}" if n else ("commits=0, affected by the revision"
+                                         if lane in affected and not covered else None)
+        if why and lane in m_lanes and tip == m_head:
+            print(f"skip {lane}@{short(tip)}: the milestone check lists it at this commit")
+        elif why:
+            listed.append((lane, tip))
+            print(f"lane {lane}@{short(tip)} range {short(mb)}..{short(tip)} {why} (from {frm})")
+        else:
+            print(f"skip {lane}@{short(tip)}: nothing since {frm}")
+    if not listed:
+        print("between: skip the check, no lane listed")
+        return 0
+    print(f"between: list {len(listed)} lane(s)")
+    print(record_line(checks, "between", listed, a.revision))
+    return 0
+
+
+def milestone(a, checks, accepts):
+    head = commit(a.head, "--head")
+    base = commit(a.base, "--base")
+    lanes = names(a.lanes, "--lanes")
+    chosen = next((r for r in reversed(accepts)
+                   if set(lanes) <= set(r["lanes"]) and is_ancestor(r["head"], head)), None)
+    start, frm = (chosen["head"], f"accepted milestone {chosen['id']} ({chosen['where']})") if chosen \
+        else (base, "the plan base")
+    mb, n = range_from(start, head)
+    print(f"milestone {a.id}: list {', '.join(f'{l}@{short(head)}' for l in lanes)}; "
+          f"range {short(mb)}..{short(head)} commits={n} (from {frm})")
+    if not n:
+        print(f"range empty: the chunk review reads the combined code at {short(head)} against the current plan")
+    print(record_line(checks, f"milestone:{a.id}", [(l, head) for l in lanes], None))
+    return 0
+
+
+def gate(a, checks, accepts):
+    head = commit(a.head, "--head")
+    lanes = names(a.lanes, "--lanes")
+    mine = [c for c in checks if c["kind"] == f"milestone:{a.id}"]
+    if not mine:
+        print(f"NOT READY: no milestone check recorded for {a.id}")
+        return 1
+    fit = [c for c in mine if c["revision"] == a.revision and all(c["lanes"].get(l) == head for l in lanes)]
+    if not fit:
+        last, why = mine[-1], []
+        if last["revision"] != a.revision:
+            why.append(f"revision {last['revision']}, current {a.revision}")
+        off = [l for l in lanes if last["lanes"].get(l) != head]
+        if off:
+            why.append("lanes not at HEAD " + short(head) + ": " + ", ".join(
+                f"{l}@{short(last['lanes'][l])}" if l in last["lanes"] else f"{l} missing" for l in off))
+        print(f"NOT READY: no milestone check for {a.id} of revision {a.revision} at {short(head)} "
+              f"over every lane; last one {last['id']}: {'; '.join(why)}")
+        return 1
+    held = [c for c in checks if c["blockers"] and any(c["lanes"].get(l) == head for l in lanes)]
+    if held:
+        print("NOT READY: open blocker(s) recorded at " + short(head) + ": " + ", ".join(
+            f"{c['blockers']} in {c['id']} ({c['kind']})" for c in held))
+        return 1
+    c = fit[-1]
+    print(f"READY: milestone check {c['id']} for {a.id} at {short(head)} over {', '.join(lanes)}, "
+          f"revision {a.revision}, verdict {c['verdict']}, no open blocker. "
+          "Only the conformance condition is checked here.")
+    print(f"on acceptance, send the commissioner: milestone-accepted: id={a.id} head={head} "
+          f"lanes={','.join(lanes)} date=<YYYY-MM-DD>")
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(prog="pl-conformance", description=__doc__.split("\n")[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    for cmd in ("between", "milestone", "gate"):
+        sub.add_parser(cmd).add_argument("--log", required=True, action=Once)
+    b = sub.choices["between"]
+    b.add_argument("--base", required=True, action=Once)
+    b.add_argument("--lane", action="append")
+    b.add_argument("--start", action="append")
+    for flag in ("--affected", "--revision", "--milestone-head", "--milestone-lanes"):
+        b.add_argument(flag, action=Once)
+    for cmd in ("milestone", "gate"):
+        s = sub.choices[cmd]
+        for flag in ("--id", "--head", "--lanes"):
+            s.add_argument(flag, required=True, action=Once)
+    sub.choices["milestone"].add_argument("--base", required=True, action=Once)
+    sub.choices["gate"].add_argument("--revision", required=True, action=Once)
+    a = p.parse_args()
+    try:
+        if getattr(a, "id", None) is not None:
+            name(a.id, "--id")
+        if getattr(a, "revision", None) is not None:
+            name(a.revision, "--revision", WORD)
+        git("rev-parse", "--git-dir")
+        if a.cmd != "gate" and git("rev-parse", "--is-shallow-repository")[1] == "true":
+            raise Fail("a shallow clone cannot establish ranges: fetch the full history (git fetch --unshallow)")
+        if not os.path.isabs(a.log):  # a relative path could read another copy of the file
+            raise Fail("--log must be the records file's absolute path, as the commissioner sent it")
+        checks, accepts = read_records(a.log)
+        print(f"records: {os.path.realpath(a.log)}")
+        return {"between": between, "milestone": milestone, "gate": gate}[a.cmd](a, checks, accepts)
+    except Fail as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,5 +1,165 @@
 # Changelog
 
+## 1.10.0 — 2026-12-10
+
+The human asked which processes could be code rather than agent bookkeeping,
+and chose to try one script for the part that cost the most review rounds in
+1.9.0: conformance ranges and the milestone gate (DESIGN.md H19, a trial).
+
+- **`bin/pl-conformance`** (H19, ledger T23). `between` lists the lanes a
+  between-milestone check covers, each with its commit and its range from
+  the merge base, or says to skip the check; `--affected` and `--revision`
+  list lanes a structural revision touched. `milestone` gives the milestone
+  range from the last accepted milestone with all its lanes that HEAD
+  contains (or the plan base) and says when the chunk review must read the
+  combined code. `gate` says whether a milestone check of the current revision
+  was made at the milestone's HEAD over every lane with no open blocker. It
+  is read-only and offline, starts no agent, and checks no other acceptance
+  criterion. The written rules stay binding; it applies them.
+- **One record line per check, blocker change and accepted milestone**
+  (`retained-planning.md` → Records and the milestone gate). The commissioner
+  appends numbered `conformance-check:`, `blocker-update:` and
+  `milestone-accepted:` lines, with full commit ids, to its records file: a
+  plain-text `conformance-records.txt` beside its notes, holding only
+  records, blank lines and `#` comments (A13: any other line stops the
+  script);
+  the coordinator and the role that accepts or merges copy the check line
+  unchanged. The four gate sentences (owner, coordination, orchestrator,
+  shared protocol) now point to that one section, and the brief, contract and
+  rollover lines carry the record line.
+- **Fallback.** A bad record is fixed, never worked around; when the script
+  cannot run, the role applies the written rules and says so.
+- 75 `run.sh` cases for the script; 18 new and three rewritten regression
+  scenarios; a 1.10.0 migration note; README tools section.
+- **First parallel review** (Verifier-dw3-1.10.0-1 Astra: 7 blockers, 3
+  minor; Verifier-dw3-1.10.0-2 Neon: 2 blockers, 4 minor; overlapping on
+  record parsing, the log living in a rewritten brief and the migration; all
+  confirmed and fixed). Records name commit ids, never refs; the script never
+  lazy-fetches in a partial clone; the last accepted milestone is the last
+  recorded one; duplicate fields, lanes and empty or spaced names are
+  rejected; only a line of its own is a record (a reason goes on the next
+  line, saved output and prose are ignored); the gate also refuses while any
+  check at that HEAD over a milestone lane has open blockers, reads the
+  commissioner's notes rather than a brief, and prints the
+  `milestone-accepted:` line the accepting role sends back; coinciding
+  triggers are listed before either check is recorded; the migration writes
+  the last check of every active lane; the gate sentences no longer require
+  the script, and the script's output is kept as trial evidence.
+- **Second parallel review** (Verifier-dw3-1.10.0-3 Astra: 6 blockers, 3
+  minor, 1 simplicity; Verifier-dw3-1.10.0-4 Neon: 3 blockers, 3 minor, 1
+  simplicity; overlapping on name validation, git errors and loose record
+  parsing; all confirmed and fixed). Rather than patch re-recorded checks,
+  checks are numbered and a blocker closes with a `blocker-update:` line, so
+  closing an old blocker never moves a lane's last check. One `--log`; records
+  need the full commit id exactly and exactly their fields; a record's fields
+  must follow its prefix, so prose that starts with one is ignored, and any
+  list or quote marker still counts; git errors exit 2 instead of giving an
+  empty range; `between` drops the milestone's own lane-and-commit pairs
+  itself (`--milestone-head`, `--milestone-lanes`) and checks `--start`
+  lanes; migration writes every recorded check with its open blockers; every
+  gate result is kept; the integration assignment and the planner's
+  checkpoint carry the notes path.
+- **Third parallel review** (Verifier-dw3-1.10.0-5 Astra: 4 blockers, 4
+  minor; Verifier-dw3-1.10.0-6 Neon: 2 blockers, 4 minor, 1 simplicity;
+  overlapping on clashing check ids, a repeated `--log`, error exit codes and
+  migration timing; all confirmed and fixed). Check ids must run `C1`, `C2`…
+  in append order and are given when a result is appended; records behind
+  nested list and quote markers count; any line starting with a prefix is a
+  record (a mistyped one exits 2) unless the prefix is in backticks; unknown
+  keys, unfilled dates, a second `--log`, non-UTF-8 notes and a missing `git`
+  exit 2; a ruled-out blocker lowers the open count by one; migration runs
+  before the first listing or gate; tests no longer write to an inherited
+  `LOG`.
+- **Fourth parallel review** (Verifier-dw3-1.10.0-7 Astra: 3 blockers, 2
+  minor; Verifier-dw3-1.10.0-8 Neon: 2 blockers, 4 minor; overlapping on
+  repeated options, shallow clones, task-list markers and the append-only
+  wording; all confirmed and fixed). Every single-value option given twice
+  exits 2; `between` and `milestone` refuse a shallow clone; records in task
+  lists and notes with a byte-order mark are read; empty option values are
+  errors, not "none"; a rejected line is corrected in place with a note, valid
+  lines stay append-only; each bad-record test asserts its own error so the
+  id-sequence check cannot shadow it.
+- **Fifth parallel review** (Verifier-dw3-1.10.0-9 Astra: 1 blocker, 1
+  minor, confirmed and fixed; Verifier-dw3-1.10.0-10 Neon: pass). A name that
+  is both a branch and a tag exits 2 instead of letting git pick the tag and
+  give a false READY; a record wrapped in a double-backtick code span is read.
+- **Sixth parallel review** (Verifier-dw3-1.10.0-11 Astra: 1 blocker, 1
+  minor; Verifier-dw3-1.10.0-12 Neon: the same blocker and minor found
+  independently; confirmed and fixed). Only backticks the record opened are stripped,
+  and they must close with the same number, so stray backticks on a
+  `blocker-update:` can no longer close a blocker and give a false READY; a
+  full commit id is accepted when a branch shares its spelling.
+- **Seventh parallel review** (Verifier-dw3-1.10.0-13 Astra: 2 blockers;
+  Verifier-dw3-1.10.0-14 Neon: the same 2 blockers and 1 minor; all confirmed
+  and fixed). A prefix followed by a backtick is a mention only
+  inside a code span the line opened, so `conformance-check:` followed directly
+  by a backtick with no opening one exits 2 instead of being skipped; backtick
+  runs in the markers no longer add up to a span, only one run right before
+  the prefix opens one; a mention closes the prefix with exactly the span's
+  backticks; a backtick run inside a span that would close it early exits 2.
+- **Eighth parallel review** (Verifier-dw3-1.10.0-15 Astra: 2 blockers, 1
+  minor; Verifier-dw3-1.10.0-16 Neon: 1 blocker, 2 minor, 1 simplicity that
+  proposed this very rule; all confirmed). A pasted diff line
+  (`-blocker-update: id=C1 ...`), a tab in a task box and a prefix alone in
+  backticks still slipped past the Markdown marker grammar. Rather than patch
+  it again, records are now bare lines (DESIGN.md A13): no list, quote or code
+  marker and no label before the prefix, and any other line where a prefix is
+  followed by `id=` exits 2. Prose that names a record kind without `id=`
+  (`**blocker-update:** was corrected`) is read past. Script output and gate
+  results are reported with the result, not pasted into the notes. The
+  marker, task-list and span cases became one table of lines that must exit 2.
+- **Ninth review** (Verifier-dw3-1.10.0-17 Astra on 4d2dc2e: 2 blockers, 1
+  minor; Verifier-dw3-1.10.0-18 Neon on 34b51f7: 3 blockers, 1 minor, the same
+  ground plus capitalised prefixes and a lone carriage return; all confirmed,
+  the stale docstring was already fixed). A bullet or
+  label before a record whose first field is not `id=` still hid it, and a
+  record quoted in a code fence cleared a blocker. A13 is tightened: records
+  start in the first column; any other line naming a prefix (in any case)
+  with a `key=` later in the line, or with only punctuation after it, exits
+  2, as does a record-like line in or on a code fence; the notes split only on
+  newlines, so a Unicode line separator or a lone carriage return no longer
+  starts a record.
+- **Tenth review** (Verifier-dw3-1.10.0-20 Neon: 2 blockers, 1 minor,
+  confirmed). A colon outside bold or backticks (`**conformance-check**:`) or
+  a missing colon hid a record, and an inline span of three backticks opened a
+  phantom fence that could flip a later fenced example into a record. A line
+  now looks like a record when it names a record kind in any form and holds
+  an `=`, or holds `id=` or `blockers=` (which also catches a record wrapped
+  after its prefix); a prefix with only punctuation after it is prose again;
+  a backtick fence's info string holds no backtick, as in CommonMark; the
+  rule reads the same in DESIGN.md, the docs and the script. Astra's tenth
+  review (Verifier-dw3-1.10.0-19 on 7c95435: 2 blockers, 2 minor, confirmed)
+  shared the colon case and found two more: a fence opened in a list item
+  was missed, so its closer opened a phantom fence and a later fenced example
+  cleared a blocker; and a no-break space after a closing marker closed the
+  fence. Fences are now read twice, strictly and with list, quote or any
+  indentation before the marker; a record-like line that either reading puts
+  in a fence stops the script, and only spaces or tabs may follow a closer.
+  The README names python3 as a dependency.
+- **Eleventh review** (Verifier-dw3-1.10.0-21 Astra on e896aa6: 1 blocker, 3
+  minor, confirmed). Both fence readings still missed that leaving a list
+  item ends its fence, so a fenced example cleared a blocker; a record in an
+  HTML comment counted too. The human chose (H19, 2026-12-11) to keep the
+  records in a file of their own instead of the notes. The script no longer
+  reads Markdown: each line of the records file is a record, a blank line or
+  a `#` comment, and any other line exits 2. The bare-line, fence and
+  look-alike rules and their tests are replaced by that one rule; the counts
+  above are corrected.
+- **Twelfth review** (Verifier-dw3-1.10.0-23 Astra on c86b54f: 1 blocker, 2
+  minor; Verifier-dw3-1.10.0-24 Neon: PASS; confirmed). A relative `--log`
+  could read an older copy of the records file and give READY. `--log` must
+  now be the absolute path the commissioner sends (its own brief slot, apart
+  from the simplicity list), and the first output line names the file read,
+  for the evidence. A carriage return inside a line now exits 2, so a comment
+  cannot hide a record; A13 counts eleven rounds.
+
+Claude sibling: checked `bca271d` (Claude 1.8.9), no commits since the 1.9.0
+check. Its conformance check is worked out by hand and it ships no script for
+it; nothing to restate.
+
+Codex sibling: checked `9947be8` (Codex 1.8.5), no commits since the 1.9.0
+check. It has no conformance check; nothing to restate.
+
 ## 1.9.0 — 2026-12-10
 
 The human asked for a simplicity checkpoint (DESIGN.md H17): ponytail was an

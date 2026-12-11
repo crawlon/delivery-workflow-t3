@@ -73,13 +73,14 @@ replaced (it goes to the retired thread).
 
 Integration is an assignment to one designated integration orchestrator with
 explicit merge and commit authority over the target. The integration
-orchestrator does not merge a milestone until a milestone check (the
-conformance check over the whole milestone range) of the current reference and plan revision was made for this milestone at its HEAD over every lane it includes, with no open blocker. Accept a milestone
+orchestrator does not merge a milestone until the [milestone gate](../../t3-roadmap-planner/references/retained-planning.md#records-and-the-milestone-gate) holds. Accept a milestone
 only after integration verifies the combined result at the recorded target and
 that chunk review is clear (open simplicity items never hold it; they are
 disposed of at the milestone under
 [architecture reference and conformance](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance)), then
-report `INTEGRATED` and ask the human for acceptance where required. Report
+report `INTEGRATED` and ask the human for acceptance where required. Whoever
+accepts sends the commissioner of the conformance checks the
+`milestone-accepted:` line `pl-conformance gate` printed. Report
 remaining unperformed push, deploy or release actions; never perform them without
 their own authority.
 
