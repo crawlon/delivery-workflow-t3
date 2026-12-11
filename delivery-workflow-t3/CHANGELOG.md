@@ -11,11 +11,14 @@ finding and the 2026-12-11 review's suggestions (ledger T24–T32).
 - **Quiet coordination** (H20, T26). A message goes only when the recipient
   must act or its work changes; never an acknowledgement, thanks, "noted",
   FYI or a copy of a notice. One message per recipient per turn. The owner
-  sends the planner only `HUMAN NEEDED` lines and what the planner must
-  decide or record; the planner reads the rest in the owner index at its
-  review checkpoint. A run started by a `NO ACTION:` notice ends in one line
-  with no tool call (`sessions.md`, owner `coordination.md` and `SKILL.md`,
-  planner `SKILL.md`). The full fix is a T3 option to notify a parent only
+  sends the planner `HUMAN NEEDED` lines and the planner-bound events, one
+  list in owner `coordination.md` → Events, even when a lane's notice started
+  the owner's turn; the planner reads the rest in the owner index at its
+  review checkpoint. A run started by a `NO ACTION:` notice ends in one line;
+  its only tool call is the H8 failed-child check when it waits on a child. A
+  new lane's ready startup acknowledgement still gets its `CONTINUE`
+  (`sessions.md`, owner `coordination.md` and `SKILL.md`, planner
+  `SKILL.md`). The full fix is a T3 option to notify a parent only
   for failures, questions and explicit sends.
 - **No answering another thread's question** (H21, T24) and **one asker per
   decision** (H22, T25), in `sessions.md` → Human questions out of view,
@@ -27,17 +30,23 @@ finding and the 2026-12-11 review's suggestions (ledger T24–T32).
   `Implemented-by` and `Reviewed-by`.
 - **Second opinion kept and tightened** (H25, T31): no longer a trial; the
   route's options pass unchanged (`thought_level: high`), the prompt forbids
-  verdict words, and a repair re-check or a test-, doc- or comment-only diff
-  skips it.
+  verdict words, a repair re-check or a test-, doc- or comment-only diff may
+  skip it, and the `Second:` line goes in the phase report and the trailer.
 - **Pull requests** (H26, T32): only the coordinator opens one, at a
   milestone, on a typed go-ahead or a standing exception.
 - **Any adoption** (H27, T30): a version-free checklist at the top of
   `migration.md` (typed consent, full H5 profile, release pin).
 - **Metrics** (T28, maintenance): `dw3-metrics.py` counts a Codex native
-  sub-agent of a role, a provider switch's handoff session and a job a role
-  thread sent as delivery, not `other` (on 2026-12-10/11 data: other went
-  from 256M to 0).
-- 13 new regression scenarios; a 1.11.0 migration note.
+  sub-agent of a role at any depth (its ancestors found by thread id, even
+  before the cutoff), a provider switch's handoff session when the handed-off
+  thread is a role, and a task a role delegated as delivery, not `other` (on
+  2026-12-10/11 data: other went from 256M to 0).
+- 16 new regression scenarios; a 1.11.0 migration note.
+- Fixes from Astra's first review: the owner still answers a lane's startup
+  acknowledgement; one list of planner-bound events; a `NO ACTION` run keeps
+  the H8 check; H25 "may skip"; `Second:` in the phase report; the metrics
+  tool reads only the handed-off thread id, needs T3's task header for a
+  delegated job, and resolves Codex ancestry in any scan order.
 
 Claude sibling: checked `7758f66` (Claude 1.8.9), no commits since the
 2026-12-11 review. Its open R51(b) (owner-managed orchestrators message only

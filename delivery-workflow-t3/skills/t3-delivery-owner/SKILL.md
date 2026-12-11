@@ -109,8 +109,9 @@ message, a due outcome inspection). Routine GREEN phases stay with their orchest
 4. **Move the responsible actor forward.** Adopt supported revisions, reconcile
    affected dependencies, and get acknowledgement of changed assignments. Send one
    concrete next action and observable result when needed. Informational events
-   need no reply: never answer `NO ACTION`, `ACK` or a status-only notice, and
-   send no acknowledgement, thanks or FYI (DESIGN.md H20). You send
+   need no reply: never answer `NO ACTION`, a later `ACK` or a status-only
+   notice, and send no acknowledgement, thanks or FYI (DESIGN.md H20). A new
+   or replacement lane's ready startup `ACK` still gets its one `CONTINUE`. You send
    the most messages of any role: one message per lane per turn, all its
    decisions together ([messages](../t3-implementation-orchestrator/references/sessions.md#messages)).
 

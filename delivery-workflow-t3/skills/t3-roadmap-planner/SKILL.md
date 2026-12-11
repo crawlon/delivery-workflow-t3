@@ -160,8 +160,9 @@ thread, because an answer typed here does not reach the asking thread
 A decision a lane or the owner is already asking stays with that asker: pass
 its pointer once and never ask it again in your own words (H22).
 
-A run started by the owner's `NO ACTION:` notice ends with one line and no
-tool call. You learn the state of delivery from the owner index at your
+A run started by the owner's `NO ACTION:` notice ends with one line; its only
+tool call is the failed-child check below when you wait on the owner or an
+orchestrator. You learn the state of delivery from the owner index at your
 review checkpoint, not from reports; ask the owner for none (DESIGN.md H20).
 
 Before ending a turn in which you wait on the owner or an orchestrator you

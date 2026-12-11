@@ -210,8 +210,10 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   the launcher (for example a job still running, or an acknowledgement you
   would otherwise write) ends with one line starting `NO ACTION:`.
 - **A `NO ACTION` notice costs one line.** A run that a child's `NO ACTION:`
-  notice started ends with one line and no tool call: no status read, no
-  index update, no reply (DESIGN.md H20). Each run re-reads your whole context,
+  notice started ends with one line: no status read, no index update, no
+  reply (DESIGN.md H20). Its only tool call is the
+  [failed-child](#a-failed-child) check when you wait on another child: H8
+  comes first. Each run re-reads your whole context,
   so a check you would make "while you are here" waits for a run that needs
   it.
 - **A child waiting on the human** (T3 reports a child blocked on a question,
@@ -337,10 +339,11 @@ asking thread.
   the recipient, and its reply wakes you. One message per recipient per turn,
   with every decision for it.
 - **Up to the planner** (the owner's launcher): only `HUMAN NEEDED` lines and
-  what the planner must decide or record — a plan revision request, a
-  milestone ready for acceptance, a direction-review result, completion, a
-  failed child you cannot recover. Everything else stays in the owner index,
-  which the planner reads at its review checkpoint.
+  the [planner-bound events](../../t3-delivery-owner/references/coordination.md#events)
+  the owner's rules list. Everything else stays in the owner index, which
+  the planner reads at its review checkpoint.
+- **Not an acknowledgement:** a new or replacement lane's ready startup
+  acknowledgement, which waits for its [`CONTINUE`](#observe-startup).
 - Keep a message to about 15 lines: the decision or result, what the recipient
   must do, and the path to a file with the details (a ruling's reasoning, a
   report, a design, evidence). Keep that file in your own durable state, readable

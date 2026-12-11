@@ -317,14 +317,15 @@ Handle the result like this:
   execution error gets one retry; a denial, refusal or cancellation none.
   Then record it and go on. It never raises `HUMAN NEEDED` and never holds the
   phase or the milestone.
-- **Skip it** (DESIGN.md H25) for a round that only re-checks the repair
-  of findings already raised, and for a diff that touches only tests, docs or
-  comments; record `Second: skipped (<reason>)`.
+- **You may skip it** (DESIGN.md H25) for a round that only re-checks the
+  repair of findings already raised, or for a diff that touches only tests,
+  docs or comments; when you skip it, record `Second: skipped (<reason>)`.
 - Record one line with the round, in the phase brief's evidence or the
   commissioner's conformance notes: `Second: <n> simplicity, <n> drift;
   confirmed <n>; only second <n>; +<wall past the gating job>`, or
   `Second: failed` / `Second: refused` with the same wall figure. For a phase
-  it is also the `Second:` trailer of the phase commit (H24). The
+  it also goes in the phase report and is the `Second:` trailer of the phase
+  commit (H24). The
   twice-weekly review tallies these lines.
 
 ## Adjudication

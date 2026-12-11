@@ -101,7 +101,9 @@ SENDER = re.compile(r'^\[T3 Code: the agent in T3 thread "([^"]+)"')
 ROLE_TID = re.compile(r"delegate-task(?:%3A|:)[^\s\"]*?(orchestrator|owner|planner)-", re.I)
 # A provider switch (t3_thread_configure) starts a new session that opens with
 # T3's context handoff naming the thread; it is the same role.
-HANDOFF = re.compile(r"^Context handoff \(")
+HANDOFF = re.compile(r"^Context handoff \([^)]*\):\s*[^\n]*?\bThread: ([^\s.]+(?:\.[^\s.]+)*)")
+# T3's header on a delegated task's brief ("Act as the review sub-agent ...").
+TASK_HEADER = re.compile(r"^Act as the [a-z]+ sub-agent for this task")
 # Strongest evidence first. A role launch names the role ("You are Owner-x-g1")
 # or is a /delivery-workflow-t3: command; a worker brief names its agent file.
 # Only then the release pin (worker briefs may carry it too), then T3's
@@ -159,7 +161,8 @@ def classify(r):
     sender = r.pop("sender", None) or ""
     if ROLE_NAMED.search(t):
         return "role", None
-    if HANDOFF.match(t) and (ROLE_TID.search(t) or ROLE.search(t)):
+    h = HANDOFF.match(t)
+    if h and ROLE_TID.search(h.group(1)):  # the handed-off thread itself, not names in the summary
         return "role", None
     job = job_of(t)
     if job and (JOB_NAME.match(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
@@ -168,8 +171,8 @@ def classify(r):
         return "role", None
     if job:
         return "worker", job
-    if ROLE_TID.search(sender):
-        return "worker", None  # a job a role sent, whatever its brief says
+    if ROLE_TID.search(sender) and TASK_HEADER.match(t):
+        return "worker", None  # a task a role delegated, whatever its brief says
     return "other", None
 
 
@@ -322,13 +325,39 @@ def collect(since, claude_roots, codex_roots):
         return parents[path]
 
     codex_ids = {r.get("cid"): r for r in scanned if r["provider"] == "codex" and r.get("cid")}
+
+    def codex_record(cid):
+        """A Codex thread's record by id, scanned once even when it predates the
+        cutoff (rollout file names end with the thread id)."""
+        if cid not in codex_ids:
+            hit = [f for root in codex_roots for f in glob.glob(os.path.join(root, "**", "*%s.jsonl" % cid), recursive=True)]
+            p = None
+            if hit:
+                try:
+                    p = scan_codex(hit[0])
+                    p["kind"], p["job"] = classify(p)
+                except OSError:
+                    p = None
+            codex_ids[cid] = p
+        return codex_ids[cid]
+
+    def lineage(r, depth=0):
+        """'maintenance', 'delivery' or None, from the record or its Codex ancestors."""
+        if r.get("maintenance"):
+            return "maintenance"
+        if r["relevant"] and r["kind"] in ("role", "worker"):
+            return "delivery"
+        p = codex_record(r["parent_cid"]) if r.get("parent_cid") and depth < 20 else None
+        return lineage(p, depth + 1) if p is not None else None
+
     for r in scanned:
-        # A Codex native sub-agent of a role or worker is that role's worker.
-        p = codex_ids.get(r.get("parent_cid"))
-        if p is not None and r["kind"] == "other":
-            if p.get("maintenance"):
+        # A Codex native sub-agent of a role or worker, at any depth, is that role's worker.
+        if r["provider"] == "codex" and r["kind"] == "other" and r.get("parent_cid"):
+            p = codex_record(r["parent_cid"])
+            got = lineage(p) if p is not None else None
+            if got == "maintenance":
                 r["maintenance"] = True
-            elif p["relevant"] and p["kind"] in ("role", "worker"):
+            elif got == "delivery":
                 r["relevant"], r["kind"] = True, "worker"
         parent = subagent_parent(r["file"])
         if parent:
@@ -443,8 +472,10 @@ def self_test():
         write(cl, "orch.jsonl", line("Act as the implementation sub-agent for this task.\n\nYou are Orchestrator-E-g1. Release pin: delivery-workflow-t3 1.8.0"), work)
         # A provider switch opens with T3's handoff naming a role thread; a job a
         # role sent with a brief that states no known job title.
-        write(cl, "handoff.jsonl", line("Context handoff (full_thread_summary): Provider context handoff. Thread: thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aorchestrator-x-g2. Read skills/t3-implementation-orchestrator/SKILL.md"), work)
-        write(cl, "sent-job.jsonl", line('[T3 Code: the agent in T3 thread "thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aorchestrator-x-g2" sent this message, not the user.]\n\nDesign review of slice B. See /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md'), work)
+        write(cl, "handoff.jsonl", line("Context handoff (full_thread_summary):\nProvider context handoff. Thread: thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aorchestrator-x-g2. Read skills/t3-implementation-orchestrator/SKILL.md"), work)
+        write(cl, "sent-job.jsonl", line('[T3 Code: the agent in T3 thread "thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aorchestrator-x-g2" sent this message, not the user.]\n\nAct as the design sub-agent for this task.\n\nDesign review of slice B. See /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md'), work)
+        write(cl, "handoff-human.jsonl", line("Context handoff (full_thread_summary):\nProvider context handoff. Thread: thread:project:p1:9f2e. The human asked what Owner-cart-g2 did in skills/t3-delivery-owner/."), work)
+        write(cl, "sent-notice.jsonl", line('[T3 Code: the agent in T3 thread "thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aowner-x-g2" sent this message, not the user.]\n\nMilestone M1 is ready; see skills/t3-delivery-owner/SKILL.md.'), work)
         write(cl, "sent-by-human-planner.jsonl", line('[T3 Code: the agent in T3 thread "6dae60ee-8d40" sent this message, not the user.]\n\nWhat does skills/t3-delivery-owner/ say about this?'), work)
         write(cl, "idle.jsonl", line(cases["pin"]), line("ok", typ="assistant", t="2026-12-02T10:00:00Z", usage=u, mid="i"),
               line("settled", t="2026-12-04T10:00:00Z"))
@@ -472,6 +503,21 @@ def self_test():
               cx_line("2026-12-04T10:00:00Z", "session_meta", {"id": "kid-1", "parent_thread_id": "par-1", "cwd": "/x"}),
               cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "agent_message", "content": [{"type": "input_text", "text": "Message Type: NEW_TASK. Read skills/t3-implementation-orchestrator/SKILL.md"}]}),
               cx_tok("2026-12-04T10:01:00Z", 40))
+        # A grandchild scanned before its unmarked parent, and a child whose
+        # role parent predates the cutoff (found by its id in the file name).
+        write(cx, "rollout-0-kid-2.jsonl",
+              cx_line("2026-12-04T10:00:00Z", "session_meta", {"id": "kid-2", "parent_thread_id": "kid-1", "cwd": "/x"}),
+              cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "agent_message", "content": [{"type": "input_text", "text": "Run the tests in skills/t3-implementation-orchestrator/"}]}),
+              cx_tok("2026-12-04T10:01:00Z", 30))
+        write(cx, "rollout-old-par-2.jsonl",
+              cx_line("2026-12-01T10:00:00Z", "session_meta", {"id": "par-2", "cwd": "/x"}),
+              cx_line("2026-12-01T10:00:00Z", "response_item", {"type": "message", "role": "user", "content": [{"type": "input_text", "text": cases["pin"]}]}),
+              cx_tok("2026-12-01T10:01:00Z", 50))
+        os.utime(os.path.join(cx, "rollout-old-par-2.jsonl"), (old, old))
+        write(cx, "rollout-kid-3.jsonl",
+              cx_line("2026-12-04T10:00:00Z", "session_meta", {"id": "kid-3", "parent_thread_id": "par-2", "cwd": "/x"}),
+              cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "agent_message", "content": [{"type": "input_text", "text": "Check skills/t3-implementation-orchestrator/ wording"}]}),
+              cx_tok("2026-12-04T10:01:00Z", 20))
         real_open = builtins.open
         def guarded_open(path, *a, **k):
             if os.path.abspath(str(path)) == locked:
@@ -527,6 +573,10 @@ def self_test():
         expect("a job a role thread sent is a worker", by.get("claude/sent-job.jsonl", {}).get("kind") == "worker")
         expect("a message from a bare-UUID thread decides nothing", by.get("claude/sent-by-human-planner.jsonl", {}).get("kind") == "other")
         expect("a Codex sub-agent of a role is a worker", by.get("archived/rollout-d.jsonl", {}).get("kind") == "worker")
+        expect("a human's provider switch naming a role in its summary is other", by.get("claude/handoff-human.jsonl", {}).get("kind") == "other")
+        expect("a role's notice without a task header is other", by.get("claude/sent-notice.jsonl", {}).get("kind") == "other")
+        expect("a Codex grandchild scanned first is a worker", by.get("archived/rollout-0-kid-2.jsonl", {}).get("kind") == "worker")
+        expect("a Codex child of a role older than the cutoff is a worker", by.get("archived/rollout-kid-3.jsonl", {}).get("kind") == "worker")
         expect("no sender id in the output", all("sender" not in r for r in out))
         expect("totals keep other apart", "other/claude" in totals and "worker/codex" in totals)
     ok = not fails

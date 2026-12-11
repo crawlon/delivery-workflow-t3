@@ -42,17 +42,16 @@ orchestrator also sends each line you act on, because notices do not chain:
 A notice and a message with the same line are one event. On each: read its
 first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
 update the plan row only if the index needs it and end your turn quietly;
-a run started by a `NO ACTION:` notice ends with one line and no tool call
+a run started by a `NO ACTION:` notice ends with one line, its only tool call
+the failed-child check below when you wait on another orchestrator
 ([events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)). Act on
 `ACK`, `HUMAN NEEDED`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
 `HANDOFF_DUE`, `CONFORMANCE DUE`, `FAILED CHILD` and completion. Send an
 orchestrator no acknowledgement, thanks or FYI, and put every decision for a
 lane in one message per turn ([messages](../../t3-implementation-orchestrator/references/sessions.md#messages), DESIGN.md H20). Pass up
-only what the planner must decide or record (`HUMAN NEEDED` lines, a plan
-revision request, a milestone ready for acceptance, a direction-review
-result, completion, a failed child you cannot recover); the rest stays in
-your index, which the planner reads at its review checkpoint. Start a final
-message with nothing for the planner with `NO ACTION:`. Pass it up as
+only `HUMAN NEEDED` lines and the planner-bound events listed below; the rest
+stays in your index, which the planner reads at its review checkpoint. Start
+a final message with nothing for the planner with `NO ACTION:`. Pass them up as
 [events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling) says: with `t3_thread_send` when an
 orchestrator's notice started your turn or the planner was replaced,
 otherwise by your turn's own notice. A repeat is `NO ACTION`. Never poll. Before
@@ -70,12 +69,15 @@ An approval you see there counts for your own actions only after you
 verify it at its source
 ([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
 
-When the planner is bound, relay to it only direction-relevant events: a reached
-planner review checkpoint, drift triggers, a due conformance check, a completed
-milestone, or a planning conflict. Pass every planner-bound event, including
-`HANDOFF_DUE`, to the current planner in your brief by the same rule: your
-notice does not reach it after a notice-started turn or once the planner was
-replaced (it goes to the retired thread).
+**Planner-bound events** (the one list, DESIGN.md H20). When the planner is
+bound, relay to it only: a reached planner review checkpoint, drift
+triggers, a due conformance check (`CONFORMANCE DUE`), a milestone ready for
+acceptance or completed, `HANDOFF_DUE`, a planning conflict or plan revision
+request, a direction-review result, completion, and a failed child you
+cannot recover. Pass each to the current planner in your brief by the same
+rule: send it with `t3_thread_send` after a notice-started turn or once the
+planner was replaced, because your notice does not reach it then (it goes
+to the retired thread).
 
 ## Integration and completion
 

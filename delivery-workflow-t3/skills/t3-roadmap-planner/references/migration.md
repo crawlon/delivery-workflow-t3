@@ -43,7 +43,7 @@ Then read the version notes below for the versions you skip.
   second opinion ran or was skipped, `Second:` trailers.
 - **Second opinion kept (H25).** Pass the route's options unchanged
   (`thought_level: high` for Neon), write no verdict word in its prompt, and
-  skip it on repair re-checks and test, doc or comment-only diffs.
+  you may skip it on repair re-checks and test, doc or comment-only diffs.
 
 ## 1.10.0
 
