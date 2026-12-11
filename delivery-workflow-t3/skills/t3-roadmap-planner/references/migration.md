@@ -1,7 +1,8 @@
 # Migration notes
 
-Read this when a role adopts work from another harness or edition (start
-with [any adoption](#any-adoption-from-another-harness-or-edition)), or a
+Read this when a role adopts work from another harness or edition, or from
+a brief with no release pin of this edition (start with
+[any adoption](#any-adoption-from-another-harness-or-edition)), or a
 plugin version newer than the one its own brief records (the coordinator's
 brief for a planner), at startup or from a rollout instruction. Read only the
 versions you skip. Adopt at a safe checkpoint by reading the new version's SKILL.md by

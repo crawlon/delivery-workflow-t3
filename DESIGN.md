@@ -183,7 +183,9 @@ acting thread.
 
 **Refusals.** Classify a refused or failed action first. A permission or
 policy denial (the human, the host or the provider said no) stops that action:
-never work around it through another thread, route or provider. Only an
+no role works around it through another thread, route or provider. Only the
+human may then name another route (H23); it runs the same request, unchanged,
+under that provider's own policy, and a refusal there stops it too. Only an
 availability or execution failure (model unavailable, quota, crash) may use an
 approved fallback route.
 

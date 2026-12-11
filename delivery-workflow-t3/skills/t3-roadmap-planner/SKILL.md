@@ -63,7 +63,7 @@ to planning and direction review.
    When the human stopped the previous
    planner and asked this thread to carry on, follow
    [re-establishment after a human stop](references/retained-planning.md#re-establishment-after-a-human-stop).
-   When you adopt work from another harness or edition, or on a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
+   When you adopt work from another harness or edition, when the brief records no release pin of this edition, or on a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
    Load the T3 tools before their first call: in Claude with ToolSearch
    (`select:mcp__t3-code__<name>`); in Codex through its own deferred-tool
    mechanism, where the names read `mcp__t3_code__<name>`. Before your first

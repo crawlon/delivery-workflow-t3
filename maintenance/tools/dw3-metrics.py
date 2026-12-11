@@ -159,10 +159,14 @@ def classify(r):
     release pin too); then the pin alone."""
     t = r.pop("opening", None) or ""
     sender = r.pop("sender", None) or ""
-    if ROLE_NAMED.search(t):
-        return "role", None
     h = HANDOFF.match(t)
-    if h and ROLE_TID.search(h.group(1)):  # the handed-off thread itself, not names in the summary
+    if h:  # a provider switch: only the handed-off thread's id counts, never its summary
+        if ROLE_TID.search(h.group(1)):
+            return "role", None
+        if h.group(1).startswith("thread:delegated-task:"):
+            return "worker", None
+        return "other", None
+    if ROLE_NAMED.search(t):
         return "role", None
     job = job_of(t)
     if job and (JOB_NAME.match(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
@@ -341,14 +345,18 @@ def collect(since, claude_roots, codex_roots):
             codex_ids[cid] = p
         return codex_ids[cid]
 
-    def lineage(r, depth=0):
-        """'maintenance', 'delivery' or None, from the record or its Codex ancestors."""
-        if r.get("maintenance"):
-            return "maintenance"
-        if r["relevant"] and r["kind"] in ("role", "worker"):
-            return "delivery"
-        p = codex_record(r["parent_cid"]) if r.get("parent_cid") and depth < 20 else None
-        return lineage(p, depth + 1) if p is not None else None
+    def lineage(r):
+        """'maintenance', 'delivery' or None, from the record or its nearest
+        Codex ancestor that is either; walked to the root, stopping on a cycle."""
+        seen = set()
+        while r is not None and id(r) not in seen:
+            seen.add(id(r))
+            if r.get("maintenance"):
+                return "maintenance"
+            if r["relevant"] and r["kind"] in ("role", "worker"):
+                return "delivery"
+            r = codex_record(r["parent_cid"]) if r.get("parent_cid") else None
+        return None
 
     for r in scanned:
         # A Codex native sub-agent of a role or worker, at any depth, is that role's worker.
@@ -474,6 +482,7 @@ def self_test():
         # role sent with a brief that states no known job title.
         write(cl, "handoff.jsonl", line("Context handoff (full_thread_summary):\nProvider context handoff. Thread: thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aorchestrator-x-g2. Read skills/t3-implementation-orchestrator/SKILL.md"), work)
         write(cl, "sent-job.jsonl", line('[T3 Code: the agent in T3 thread "thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aorchestrator-x-g2" sent this message, not the user.]\n\nAct as the design sub-agent for this task.\n\nDesign review of slice B. See /p/delivery-workflow-t3/skills/t3-implementation-orchestrator/references/agent-prompts.md'), work)
+        write(cl, "handoff-quoted.jsonl", line("Context handoff (full_thread_summary):\nProvider context handoff. Thread: thread:project:p1:9f2e. The human pasted the brief: You are Owner-cart-g2. Release pin: delivery-workflow-t3 1.10.0, in skills/t3-delivery-owner/."), work)
         write(cl, "handoff-human.jsonl", line("Context handoff (full_thread_summary):\nProvider context handoff. Thread: thread:project:p1:9f2e. The human asked what Owner-cart-g2 did in skills/t3-delivery-owner/."), work)
         write(cl, "sent-notice.jsonl", line('[T3 Code: the agent in T3 thread "thread:delegated-task:command%3Amcp%3Aab%3Adelegate-task%3Aowner-x-g2" sent this message, not the user.]\n\nMilestone M1 is ready; see skills/t3-delivery-owner/SKILL.md.'), work)
         write(cl, "sent-by-human-planner.jsonl", line('[T3 Code: the agent in T3 thread "6dae60ee-8d40" sent this message, not the user.]\n\nWhat does skills/t3-delivery-owner/ say about this?'), work)
@@ -509,6 +518,19 @@ def self_test():
               cx_line("2026-12-04T10:00:00Z", "session_meta", {"id": "kid-2", "parent_thread_id": "kid-1", "cwd": "/x"}),
               cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "agent_message", "content": [{"type": "input_text", "text": "Run the tests in skills/t3-implementation-orchestrator/"}]}),
               cx_tok("2026-12-04T10:01:00Z", 30))
+        # Chains deeper than any fixed cap, written child-first and parent-first.
+        for name, ids in (("down", ["dn-%02d" % i for i in range(30)]), ("up", ["up-%02d" % i for i in range(30)])):
+            for i, cid in enumerate(ids):
+                meta = {"id": cid, "cwd": "/x"}
+                if i:
+                    meta["parent_thread_id"] = ids[i - 1]
+                text = cases["pin"] if i == 0 else "Step %d in skills/t3-implementation-orchestrator/" % i
+                kind = {"type": "message", "role": "user"} if i == 0 else {"type": "agent_message"}
+                order = (29 - i) if name == "down" else i
+                write(cx, "rollout-%s-%02d-%s.jsonl" % (name, order, cid),
+                      cx_line("2026-12-04T10:00:00Z", "session_meta", meta),
+                      cx_line("2026-12-04T10:00:00Z", "response_item", dict(kind, content=[{"type": "input_text", "text": text}])),
+                      cx_tok("2026-12-04T10:01:00Z", 5))
         write(cx, "rollout-old-par-2.jsonl",
               cx_line("2026-12-01T10:00:00Z", "session_meta", {"id": "par-2", "cwd": "/x"}),
               cx_line("2026-12-01T10:00:00Z", "response_item", {"type": "message", "role": "user", "content": [{"type": "input_text", "text": cases["pin"]}]}),
@@ -573,6 +595,10 @@ def self_test():
         expect("a job a role thread sent is a worker", by.get("claude/sent-job.jsonl", {}).get("kind") == "worker")
         expect("a message from a bare-UUID thread decides nothing", by.get("claude/sent-by-human-planner.jsonl", {}).get("kind") == "other")
         expect("a Codex sub-agent of a role is a worker", by.get("archived/rollout-d.jsonl", {}).get("kind") == "worker")
+        expect("a human's provider switch quoting a role's launch is other", by.get("claude/handoff-quoted.jsonl", {}).get("kind") == "other")
+        expect("30-deep Codex chains are workers in either scan order",
+               sorted(v.get("kind") for k, v in by.items() if k.startswith(("archived/rollout-down-", "archived/rollout-up-")))
+               == ["role"] * 2 + ["worker"] * 58)
         expect("a human's provider switch naming a role in its summary is other", by.get("claude/handoff-human.jsonl", {}).get("kind") == "other")
         expect("a role's notice without a task header is other", by.get("claude/sent-notice.jsonl", {}).get("kind") == "other")
         expect("a Codex grandchild scanned first is a worker", by.get("archived/rollout-0-kid-2.jsonl", {}).get("kind") == "worker")

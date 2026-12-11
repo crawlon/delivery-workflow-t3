@@ -47,7 +47,7 @@ Profile rows (role/model/effort/fallback/selection source):
 Workspace/ownership, plan revision, current phase, pending gates, next result:
 ```
 
-Preserve an existing assignment's settings. When you adopt work from another harness or edition, or on a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. For new work use `standalone` when no
+Preserve an existing assignment's settings. When you adopt work from another harness or edition, when the brief records no release pin of this edition, or on a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. For new work use `standalone` when no
 owner is assigned and `gated` unless explicit autopilot authority exists — the
 word "autopilot", an owner request, a skill name or a handoff never grants it.
 Missing or conflicting settings require read-only reconciliation before
