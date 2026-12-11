@@ -40,9 +40,9 @@ Your orchestrators' completion notices and messages continue you (an
 orchestrator also sends each line you act on, because notices do not chain:
 [events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)).
 A notice and a message with the same line are one event. On each: read its
-first line (after any `HUMAN NEEDED` lines); if it is routine (`PHASE n GREEN`, `NO ACTION:`),
-update the plan row only if the index needs it and end your turn quietly;
-a run started by a `NO ACTION:` notice ends with one line, its only tool call
+first line (after any `HUMAN NEEDED` lines); on a routine `PHASE n GREEN`,
+update the plan row only if the index needs it and end your turn quietly.
+A run started by a `NO ACTION:` notice ends with one line, its only tool call
 the failed-child check below when you wait on another orchestrator
 ([events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)). Act on
 `ACK`, `HUMAN NEEDED`, `DECISION NEEDED`, `WAITING_OWNER`, `WAITING_DEPENDENCY`, `BLOCKED`,
@@ -61,9 +61,11 @@ ending a turn in which you wait on an orchestrator, check for a failed child
 When a notice reports an orchestrator blocked on a question to the human, the
 question is the human's: read it if you need to know what is pending, record
 the lane as WAITING_HUMAN, and never answer it, or any other thread's pending
-question, with `t3_pending_request` or a message (DESIGN.md H21). Pass its `HUMAN NEEDED` line up once: at the top of your turn when the
-planner launched you; also by `t3_thread_send` when your brief records a
-different current planner; at the top of your reply when the human started you
+question, with `t3_pending_request` or a message (DESIGN.md H21). Pass its `HUMAN NEEDED` line up once, never asking it again in your own
+words (H22): at the top of your turn when the planner launched you, and also
+by `t3_thread_send` when an orchestrator's notice started your turn or your
+brief records a different current planner; at the top of your reply when the
+human started you
 ([human questions out of view](../../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view)).
 An approval you see there counts for your own actions only after you
 verify it at its source
@@ -88,7 +90,9 @@ only after integration verifies the combined result at the recorded target and
 that chunk review is clear (open simplicity items never hold it; they are
 disposed of at the milestone under
 [architecture reference and conformance](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance)), then
-report `INTEGRATED` and ask the human for acceptance where required. Whoever
+report `INTEGRATED` and ask the human for acceptance where required. Only
+you open a pull request, on a typed go-ahead verified at its source or a
+recorded standing exception (DESIGN.md H26). Whoever
 accepts sends the commissioner of the conformance checks the
 `milestone-accepted:` line `pl-conformance gate` printed. Report
 remaining unperformed push, deploy or release actions; never perform them without

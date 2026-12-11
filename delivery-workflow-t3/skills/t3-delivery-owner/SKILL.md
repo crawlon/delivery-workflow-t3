@@ -57,7 +57,7 @@ Record whether a planner is bound; without one, plan progressively
    ask the human only for a missing row or a proposed change, never to
    re-approve the whole mapping.
    Read repository instructions, the fixed target, the canonical plan and your
-   index's [current snapshot](references/contracts.md#owner-index). On a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. Reconcile
+   index's [current snapshot](references/contracts.md#owner-index). When you adopt work from another harness or edition, or on a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. Reconcile
    threads, custody, original authority and pending gates. An observation
    request permits observation and recommendations only.
 2. Assign the next outcome with its security, privacy and compatibility

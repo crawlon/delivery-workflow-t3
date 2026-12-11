@@ -56,13 +56,14 @@ only the time since then and append `## Update <HH:MM>`.
    transcript into `role`, `worker` (with `job`: `implement`, `review`, `plan`,
    or `null` when the brief states none) or `other`. Report `other` (human sessions about the roles: releases, smoke
    setup) on its own line, never inside delivery figures.
-   **H18 trial (ledger T22):** collect every `Second:` and `Second
-   consultant:` line from phase briefs, the commissioner's conformance notes and
-   consult records. Report rounds, items raised, confirmed, only-second,
+   **Second opinion (H18, H25):** collect every `Second:` and `Second
+   consultant:` line from phase commit trailers, phase briefs, the
+   commissioner's conformance notes and consult records. Report rounds, items raised, confirmed, only-second,
    failed and refused runs and added wall time (past the gating job or first
    consultant), plus consults where its answer was used.
    Antigravity transcripts are not in the metrics scan; these lines are the
-   evidence. After 20 rounds, recommend keeping or dropping the trial.
+   evidence. Report a second that ran below its route's level or wrote a
+   verdict word.
    **H19 trial (ledger T23):** for each delivery with conformance checks,
    collect the `conformance-check:`, `blocker-update:` and `milestone-accepted:`
    lines from the records file, and the `pl-conformance` output and

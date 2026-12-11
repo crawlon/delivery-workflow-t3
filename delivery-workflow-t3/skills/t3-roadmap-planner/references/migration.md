@@ -1,8 +1,10 @@
 # Migration notes
 
-Read this when a role adopts a plugin version newer than the one its own
-brief records (the coordinator's brief for a planner), at startup or from a rollout instruction. Read only the versions you
-skip. Adopt at a safe checkpoint by reading the new version's SKILL.md by
+Read this when a role adopts work from another harness or edition (start
+with [any adoption](#any-adoption-from-another-harness-or-edition)), or a
+plugin version newer than the one its own brief records (the coordinator's
+brief for a planner), at startup or from a rollout instruction. Read only the
+versions you skip. Adopt at a safe checkpoint by reading the new version's SKILL.md by
 absolute path and recording the new
 [release pin](../../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release);
 a running role is never restarted to adopt a release.
@@ -13,10 +15,13 @@ its next checkpoint (through the planner when one is bound), records the answer
 with its source in the brief, and keeps the old route until then. One question
 per release, not one per lane.
 
-## Any adoption: from another harness or any version
+## Any adoption: from another harness or edition
 
-Before the first new action after adopting this edition, from another
-harness or from any version, whatever the notes below cover (DESIGN.md H27):
+Before the first new action after adopting work into this edition from
+another harness or edition (the Claude or Codex edition, at any version), or
+from a brief with no release pin of this edition, whatever the notes below
+cover (DESIGN.md H27, A14). An upgrade within this edition reads only the
+version notes:
 
 1. **Typed consent.** List every consent and approval the old brief or
    handover carries (provider consent, autopilot envelope, standing
@@ -29,21 +34,20 @@ harness or from any version, whatever the notes below cover (DESIGN.md H27):
 3. **Release pin.** Record it
    ([adopted skill release](../../t3-implementation-orchestrator/references/shared-protocol.md#adopted-skill-release)).
 
-Then read the version notes below for the versions you skip.
+Then read the version notes below for the versions you skip. An edition's
+"carried over" or "if the delivery has none" in those notes never stands in
+for the typed reply of step 1.
 
 ## 1.11.0
 
-- **Quiet coordination (H20).** From the next turn: no acknowledgement,
-  thanks or FYI messages; one message per recipient per turn; the owner
-  sends the planner only what it must decide or record; a run started by a
-  `NO ACTION:` notice ends in one line. Nothing to convert.
-- **Questions (H21, H22), refusals (H23), pull requests (H26).** In force at
-  once. A pull request already open stays; the next one needs the go-ahead.
-- **Trailers (H24).** From the next phase commit, add `Cost:` and, when a
-  second opinion ran or was skipped, `Second:` trailers.
-- **Second opinion kept (H25).** Pass the route's options unchanged
-  (`thought_level: high` for Neon), write no verdict word in its prompt, and
-  you may skip it on repair re-checks and test, doc or comment-only diffs.
+- **H20–H26 apply from the next turn**
+  ([messages](../../t3-implementation-orchestrator/references/sessions.md#messages),
+  [human questions out of view](../../t3-implementation-orchestrator/references/sessions.md#human-questions-out-of-view),
+  [refusals](../../t3-implementation-orchestrator/references/execution-modes.md#refusals-and-failures),
+  [second opinion](../../t3-implementation-orchestrator/references/agent-prompts.md#second-opinion)).
+  Nothing to convert. A pull request already open stays; the next one needs
+  the go-ahead (H26). The next phase commit adds `Cost:` and, when a second
+  opinion ran or was skipped, `Second:` trailers (H24).
 
 ## 1.10.0
 
@@ -217,13 +221,8 @@ and reviewer runs as a T3 thread on whichever provider its route names.
   repair bounds, a `quota:` figure (now read per provider), and approved
   execution modes.
 - Re-confirm, in one question:
-  1. **Provider routes.** Each role's provider, model, effort and Codex
-     service tier, since any role may now run on any provider T3 offers. This
-     is the planner's role-profile question set
-     ([establish or resume](../SKILL.md#establish-or-resume)): it lists the
-     current routes beside the recommended ones, and the answer becomes the
-     committed role-profile snapshot whose path later launches pass without
-     asking again.
+  1. **Provider routes:** the role profile of
+     [any adoption](#any-adoption-from-another-harness-or-edition), step 2.
   2. **Approvals.** A human approval now counts in whichever workflow thread
      the human gave it, once the acting role has read it at its source and
      recorded the thread id and item id

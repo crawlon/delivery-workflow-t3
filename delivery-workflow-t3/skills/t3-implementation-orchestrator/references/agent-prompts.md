@@ -131,7 +131,9 @@ WOULD CHANGE IT:
 `consultants.second` and the question goes to `consultants.deep` or
 `consultants.outside_view` (the root-cause consult included), send the same
 prompt to that route in parallel, titled like the first consultant plus
-`-second`. Weigh both answers against the evidence and record your decision
+`-second`, with the route's options unchanged; record the executed model T3
+returns, and treat a lower level than the route's as a failed start
+(DESIGN.md H25). Weigh both answers against the evidence and record your decision
 with one line in this form, whatever the outcome:
 `Second consultant: <used <what> | nothing used | failed | refused>; +<wall past the first consultant>`.
 Classify a failure under
@@ -268,7 +270,9 @@ that route with its options unchanged (Neon runs at `thought_level: high`;
 record the executed model T3 returns, and treat a lower level as a failed
 start), with the same title as the gating review plus `-second`
 (`Verifier-<plan-key>-<phase>-<n>-second`), at the same time as the phase
-review or conformance check it accompanies; it reads the same candidate.
+review or conformance check it accompanies; it reads the same candidate. You
+may skip it for a round that only re-checks the repair of findings already
+raised, or for a diff that touches only tests, docs or comments.
 
 ```text
 Second opinion on [Phase N: title | the same lanes, commits and ranges as the conformance check it accompanies] as a read-only reviewer. You did not write it.
@@ -317,13 +321,11 @@ Handle the result like this:
   execution error gets one retry; a denial, refusal or cancellation none.
   Then record it and go on. It never raises `HUMAN NEEDED` and never holds the
   phase or the milestone.
-- **You may skip it** (DESIGN.md H25) for a round that only re-checks the
-  repair of findings already raised, or for a diff that touches only tests,
-  docs or comments; when you skip it, record `Second: skipped (<reason>)`.
 - Record one line with the round, in the phase brief's evidence or the
   commissioner's conformance notes: `Second: <n> simplicity, <n> drift;
   confirmed <n>; only second <n>; +<wall past the gating job>`, or
-  `Second: failed` / `Second: refused` with the same wall figure. For a phase
+  `Second: failed` / `Second: refused` with the same wall figure, or
+  `Second: skipped (<reason>)`. For a phase
   it also goes in the phase report and is the `Second:` trailer of the phase
   commit (H24). The
   twice-weekly review tallies these lines.

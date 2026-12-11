@@ -47,7 +47,7 @@ Profile rows (role/model/effort/fallback/selection source):
 Workspace/ownership, plan revision, current phase, pending gates, next result:
 ```
 
-Preserve an existing assignment's settings. On a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. For new work use `standalone` when no
+Preserve an existing assignment's settings. When you adopt work from another harness or edition, or on a plugin version newer than the one your brief records, read the [migration notes](../t3-roadmap-planner/references/migration.md) and follow them. For new work use `standalone` when no
 owner is assigned and `gated` unless explicit autopilot authority exists — the
 word "autopilot", an owner request, a skill name or a handoff never grants it.
 Missing or conflicting settings require read-only reconciliation before
@@ -140,7 +140,7 @@ mechanism, where the names read `mcp__t3_code__<name>`.
 4. Update the current brief and the [tracker mirror](references/shared-protocol.md#tracker-mirror)
    fields you write. Report phase/commit,
    criteria advanced, checks and evidence limits, actual profile and verifier
-   route, fallbacks, deferrals, pending decisions, the `Cost:` line and next
+   route, fallbacks, deferrals, pending decisions, the `Cost:` and `Second:` lines and next
    result. Notify other roles only on their actionable triggers.
 5. Continue immediately within authority when the next phase is eligible. At a
    genuine stop, preserve work and name the exact decision, responsible actor,

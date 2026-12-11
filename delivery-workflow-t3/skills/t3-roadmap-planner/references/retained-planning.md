@@ -312,7 +312,7 @@ a stop ([profiles: choosing the reviewer](../../../profiles/README.md#choosing-t
 Don't do the review yourself; open only the lines it cites to spot-check. With
 `verifier.second` in the role profile, also start the conformance form of the
 [second opinion](../../t3-implementation-orchestrator/references/agent-prompts.md#second-opinion)
-in parallel (DESIGN.md H18): spot-check its drift items as you do the
+in parallel (DESIGN.md H18; a round may skip it under H25): spot-check its drift items as you do the
 reviewer's and act only on what you confirm, merge its simplicity items into
 your list marked `second`, and record its evaluation line in your notes. It
 never changes the verdict by itself or holds the milestone. The
@@ -443,7 +443,9 @@ against the record lines by hand and say so.
 ## Events and economical coordination
 
 You are continued by events: a child's completion notice, a `t3_thread_send`
-message, the human, or an authorized scheduled backstop (`schedule_task`). At each one, first check what changed in the
+message, the human, or an authorized scheduled backstop (`schedule_task`). A
+run a `NO ACTION:` notice started skips this check and ends in one line
+(DESIGN.md H20). At each other one, first check what changed in the
 coordinator's brief (checkpoint, binding, gate, blocker, a due conformance
 check). If the assignment waits
 on the same human decision, no relevant evidence changed and no review is due,
@@ -465,8 +467,10 @@ To move a running phase-loop assignment into this workflow, adopt at a safe
 checkpoint after the adopting thread settles its own jobs. Record the role
 skill's absolute path and release pin, planning and execution writers, and the coordination, execution and handoff settings.
 Preserve workspace/HEAD, dirty ownership, accepted evidence, failed attempts,
-repair bounds, pending approvals with their sources, provider consent and the
-next step. Installing
+repair bounds and the next step. Carried approvals and provider consent count
+only after the human's typed reply under
+[any adoption](migration.md#any-adoption-from-another-harness-or-edition)
+(DESIGN.md H27). Installing
 or renaming a skill neither migrates a running assignment nor adds permissions.
 A role adopting a newer plugin version reads the [migration notes](migration.md)
 for the versions it skips.

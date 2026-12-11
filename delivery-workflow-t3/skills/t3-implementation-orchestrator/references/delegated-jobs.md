@@ -240,7 +240,7 @@ One candidate has one gating reviewer at a time; there is no dual review. Separa
 candidates (different phases or lanes, each with its own diff) may be reviewed
 in parallel. With `verifier.second` in the profile, a
 [second opinion](agent-prompts.md#second-opinion) on simplicity and drift
-runs beside each review round (DESIGN.md H18); it clears and holds nothing, and
+runs beside each review round (DESIGN.md H18; a round may skip it under H25); it clears and holds nothing, and
 a breach only it reports acts once the gating reviewer confirms it. A round
 the gating reviewer passes and that confirmation turns `BLOCKED` is one red.
 

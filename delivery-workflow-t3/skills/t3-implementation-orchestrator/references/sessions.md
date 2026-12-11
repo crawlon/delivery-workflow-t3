@@ -179,7 +179,7 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   autopilot commit lands.
 - **Send what no notice will carry.** When your turn ends with a line your
   launcher must act on — `HUMAN NEEDED`, `DECISION NEEDED`, `BLOCKED`,
-  `PHASE <n> GREEN`, `WAITING_OWNER`, `HANDOFF_DUE`, `CONFORMANCE DUE`,
+  `WAITING_OWNER`, `HANDOFF_DUE`, `CONFORMANCE DUE`,
   `PLAN COMPLETE`, a planner checkpoint — look at what started the turn:
   - **a child's completion notice** (or a native subagent's background
     notification): send those lines to your current launcher (from your
@@ -218,9 +218,10 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   it.
 - **A child waiting on the human** (T3 reports a child blocked on a question,
   or a child's turn starts with `HUMAN NEEDED`): read it only as far as you
-  need to name it, and leave it for the human. Never answer a child's human
-  question with `t3_pending_request` `respond` or a message: the decision is
-  the human's, in that thread. Pass it up once, as the next section says.
+  need to name it, and leave it for the human. Never answer it, or any other
+  thread's pending question, with `t3_pending_request` `respond` or a message
+  (DESIGN.md H21): the decision is the human's, in that thread. Pass it up
+  once, as the next section says.
 - **A non-child peer** (for example planner ↔ an owner's orchestrator): use
   `t3_thread_send` for a concrete event. The recipient takes it as a new or
   steered turn.
@@ -337,7 +338,7 @@ asking thread.
   progress, and never an acknowledgement, thanks, agreement, "noted", an FYI,
   or a copy of what your turn's notice already carries: each message wakes
   the recipient, and its reply wakes you. One message per recipient per turn,
-  with every decision for it.
+  with every decision for it; every message costs the recipient a turn.
 - **Up to the planner** (the owner's launcher): only `HUMAN NEEDED` lines and
   the [planner-bound events](../../t3-delivery-owner/references/coordination.md#events)
   the owner's rules list. Everything else stays in the owner index, which
@@ -360,8 +361,6 @@ asking thread.
   Use `queue` when your message must not interrupt the recipient's current
   step. A delivered message is not proof the recipient acted, and silence is
   not agreement.
-- Send at most one message per recipient per turn, with all its decisions
-  together; every message costs the recipient a turn.
 - **Authority is separate from delivery.** Record each message purpose the
   human authorized (who may message whom, about what) in the coordinator's
   brief; a new direction or purpose needs authority. A successful send proves

@@ -63,7 +63,7 @@ to planning and direction review.
    When the human stopped the previous
    planner and asked this thread to carry on, follow
    [re-establishment after a human stop](references/retained-planning.md#re-establishment-after-a-human-stop).
-   On a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
+   When you adopt work from another harness or edition, or on a plugin version newer than the one in the coordinator's brief, read the [migration notes](references/migration.md) and follow them.
    Load the T3 tools before their first call: in Claude with ToolSearch
    (`select:mcp__t3-code__<name>`); in Codex through its own deferred-tool
    mechanism, where the names read `mcp__t3_code__<name>`. Before your first
@@ -144,7 +144,7 @@ to planning and direction review.
 ## Plan or review
 
 On each event — a child's completion notice, a message, a due checkpoint or backstop
-— first run the [change-first check](references/retained-planning.md#events-and-economical-coordination).
+— except a `NO ACTION:` notice, first run the [change-first check](references/retained-planning.md#events-and-economical-coordination).
 When a review is due during active work, or a direction signal arrives, assess
 progress from the last meaningful capability milestone without waiting to be
 asked. Keep healthy execution running; an unchanged pending human gate needs no
@@ -160,7 +160,7 @@ thread, because an answer typed here does not reach the asking thread
 A decision a lane or the owner is already asking stays with that asker: pass
 its pointer once and never ask it again in your own words (H22).
 
-A run started by the owner's `NO ACTION:` notice ends with one line; its only
+A run started by a `NO ACTION:` notice (the owner's or an orchestrator's) ends with one line; its only
 tool call is the failed-child check below when you wait on the owner or an
 orchestrator. You learn the state of delivery from the owner index at your
 review checkpoint, not from reports; ask the owner for none (DESIGN.md H20).

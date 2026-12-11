@@ -155,7 +155,9 @@ gating reviewer on the same candidate, for two things only: over-engineering
 (the simplicity lens above) and architecture drift (the listed invariants, and
 for a conformance check also where the change went and whether the
 reference still matches, reading each listed lane at its own commit). Do not review correctness, security or tests, and do not emit a
-`VERDICT` or `CONFORMANCE` line: you clear and block nothing. Use git and file
+`VERDICT` or `CONFORMANCE` line: you clear and block nothing. Write none of
+the words PASS, BLOCKED, VERDICT or CONFORMS anywhere in your answer
+(DESIGN.md H25). Use git and file
 reads only. Return no prose before:
 
 ```text

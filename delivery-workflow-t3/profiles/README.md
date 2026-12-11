@@ -124,7 +124,8 @@ One candidate has one gating reviewer at a time; separate candidates may be
 reviewed in parallel. No dual review.
 
 **Second opinion and second consultant** (DESIGN.md H18, H25).
-`verifier.second` runs beside each phase review and conformance check, for
+`verifier.second` runs beside each phase review and conformance check (a
+repair re-check or a test-, doc- or comment-only diff may skip it), for
 simplicity and architecture drift only; it returns no verdict, and a breach
 only it reports acts only once the gating reviewer or the commissioner's spot-check
 confirms it. `consultants.second` gets every deep or outside-view question in
