@@ -118,7 +118,11 @@ Figures are signals, not thresholds.
   H5 profile; verifier outcomes by route (real blockers vs false alarms);
   adjudications and their results.
 - **E. Handovers.** Generations per role per active day; successor startup
-  cost; state lost; `Handover:` results.
+  cost; state lost; `Handover:` results. For the first three reviews with
+  1.12.0 or later in use, compare like lanes by provider against their earlier
+  runs. Report compactions, phases per generation, tokens per landed phase
+  including successor startup, handoff reasons and lost decisions or jobs.
+  Separate model switches and mixed-version runs. Mark missing evidence unknown.
 - **F. Communication.** Messages per decision; overlong messages; misplaced
   questions; `CONTINUE` sent more than once or withheld wrongly.
 - **G. Human load.** Questions and approvals per phase; questions a role could

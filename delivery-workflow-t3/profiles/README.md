@@ -139,14 +139,14 @@ them in the H5 question, and a profile without them runs as before.
 
 **The setup follows the planner** (DESIGN.md H12): the planner recommends
 `default` when it runs on Claude Opus 5.5 and `codex-planner` when it runs on
-Codex Sol. In both the owner shares the planner's provider and the
+Codex Astra 6.3 / high. In both the owner shares the planner's provider and the
 orchestrator takes the other one; `tests/check-profiles.py` checks that for
 these two. Every Codex route uses the Standard service tier (`default`).
 **Workers follow
 their orchestrator's provider** (DESIGN.md H10): every implementer row,
 fallback included, is on the orchestrator's provider, and
 `tests/check-profiles.py` enforces that for the shipped profiles. In
-`default` the orchestrator is Codex `gpt-6.2-sol` / high; `strong` maps to
+`default` the orchestrator is Codex `gpt-6.3-astra` / medium; `strong` maps to
 `gpt-6.2-sol` / high, `routine` and `basic` to `gpt-6-luna` / max, with
 `gpt-6.2-astra` / high as fallback. In `codex-planner`, `claude-led` and
 `claude-only` the tiers map to Opus, Sonnet and Haiku 5.5; `cost-tiered` uses
@@ -159,14 +159,15 @@ and plan detail to a tier.
 
 ## Shipped profiles
 
-- **default** — Opus 5.5 plans and owns, Codex Sol orchestrates and
-  implements, Claude reviews: Opus 5.5 / high for ordinary phases, Fable 5.2 /
+- **default** — Opus 5.5 plans and owns, Codex Astra 6.3 / medium orchestrates,
+  Codex workers implement, Claude reviews: Opus 5.5 / high for ordinary phases, Fable 5.2 /
   high for high-impact phases, their repairs, design reviews and chunk
   reviews. Sonnet 5.5 reviews UI with the T3 preview tools. Codex Astra is the
   consultant for deep questions and outside views: it comes from the
   provider other than the planner and owner (DESIGN.md H11).
 - **codex-planner** — the mirror of `default`, for a planner started on
-  Codex: Sol / high plans and owns, Opus 5.5 / high orchestrates, Claude
+  Codex: Astra 6.3 / high plans, Astra 6.3 / medium owns, Opus 5.5 / high
+  orchestrates, Claude
   implements (Opus / Sonnet / Haiku 5.5), Codex reviews (Sol ordinary, Astra
   high-impact, repairs, design and chunk reviews), Terra (`gpt-6.1-terra`) / max reviews UI and handles
   the browser, and

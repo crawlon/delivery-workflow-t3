@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.12.0 — 2026-12-13
+
+Orchestrators on all providers can continue through unlimited compactions
+(H28). After each one, verify the phase, authority, jobs, evidence and next
+action. Transfer at a safe checkpoint on human request, an unresolved gap,
+repeated state loss or demonstrated reasoning failure. Keep the existing
+launch permissions and exclusive claim. Startup drops the count choice.
+The next three reviews with this policy measure usage and state loss.
+
+Codex coordinator recommendations (H29) use `gpt-6.3-astra` at high for the
+retained planner and medium for owner and orchestrator. Existing approvals,
+provider assignments and worker routes carry forward.
+
+Claude sibling: `7758f66`, no new commits. December 10 reported lanes running
+through 8–17 compactions without a handoff.
+Codex sibling: `3f982a8`, no new commits. Retain reassessment after compaction
+and per-thread counts. Review notes inaccessible under macOS permissions.
+
 ## 1.11.0 — 2026-12-11
 
 The human asked why work on T3 used as much Claude as it did on Claude

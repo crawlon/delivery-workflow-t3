@@ -89,8 +89,9 @@ to planning and direction review.
    Offer only models the catalog lists, each with its effort and, for Codex,
    service tier. Mark as "(Recommended)" the profile for your own provider
    (DESIGN.md H12): `default` when you run on Claude (owner Opus 5.5 / high,
-   orchestrator Codex `gpt-6.2-sol` / high, Astra / high consults),
-   `codex-planner` when you run on Codex (owner `gpt-6.2-sol` / high,
+   orchestrator Codex `gpt-6.3-astra` / medium, Astra 6.2 / high consults),
+   `codex-planner` when you run on Codex (planner `gpt-6.3-astra` / high,
+   owner `gpt-6.3-astra` / medium,
    orchestrator Opus 5.5 / high, Fable 5.2 / high consults). The owner shares
    your provider and the orchestrator takes the other; reviewers follow the
    verifier-selection table, and Codex tier is `default` (Standard). On any

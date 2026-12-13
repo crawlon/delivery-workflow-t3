@@ -105,9 +105,7 @@ watching (otherwise "no backstop" is the default and recommended answer);
 whether successor handoffs are automatic (the default: an overseer launches
 the successor without asking) or manual (it asks the human before each launch)
 ([automatic handoffs](../../t3-implementation-orchestrator/references/sessions.md#automatic-handoffs));
-how many automatic compactions each orchestrator works through before its
-final cycle (`compactions: 2` by default, or 3; planners and owners have no
-limit); the weekly [quota pause](../../t3-implementation-orchestrator/references/shared-protocol.md#quota-guard)
+the weekly [quota pause](../../t3-implementation-orchestrator/references/shared-protocol.md#quota-guard)
 per provider (`quota: 95%` unless the human names another; it acts only where a
 quota reading exists, so record `quota=?` for a provider without one);
 and the assignment's end. State which execution grants carry forward and which
@@ -139,7 +137,7 @@ Planner review checkpoint, max interval and recovery route: [values].
 Workspace: [T3 project id and root folder, isolation shared | worktree, branch, HEAD, dirty paths and their owner].
 Your route and permitted fallback: [provider, model, effort, Codex service tier; approved row and selection source].
 Role profile: snapshot [absolute path of <planning-dir>/role-profile.json, committed revision]; source: [H5 answer receipt: thread id + item id, date]. Read it; it holds every resolved row (roles, implementer tiers, planning_worker, ui_reviewer, consultants, verifier by_author / provider_domain / confirm / adjudicator / chunk_review, the optional verifier.second and consultants.second, rollover). Restate it for visibility; ask only for a missing row or a proposed change, never re-approve the mapping. An owner passes the same path into each assignment and prompt.
-Settings: coordination [standalone | owner-managed]; execution [gated | autopilot]; handoffs [automatic | manual]; compactions [2 | 3]; quota [95% | <pct> | off | ?, per provider]; tracker [line]; backstop [none | task id]; source: [approval].
+Settings: coordination [standalone | owner-managed]; execution [gated | autopilot]; handoffs [automatic | manual]; quota [95% | <pct> | off | ?, per provider]; tracker [line]; backstop [none | task id]; source: [approval].
 Authority: [each grant you rely on — launch, provider consent, messaging, autopilot envelope, planner writes — with its receipt: source thread id + item id (+ question item id for a bare "yes"); allowed actions, limits, gates]; provider consent: [providers and scope, with receipts].
 Bindings: [planner, coordinator and other threads by name + thread id; message purposes allowed].
 Next action: [standalone: establish phase state and begin allowed work |

@@ -73,7 +73,7 @@ Human authorization references (source thread id + item id) and exact boundaries
 Milestone criterion served; next observable result and required evidence:
 Canonical plan path/revision and assigned phase range:
 Skill: <plugin root>/skills/t3-implementation-orchestrator/SKILL.md at the release pin; coordination: owner-managed;
-execution: gated | autopilot (original mode authority); handoffs: automatic | manual; compactions: 2 | 3; quota: <pct> | off | ?:
+execution: gated | autopilot (original mode authority); handoffs: automatic | manual; quota: <pct> | off | ?:
 T3 project, isolation (shared | worktree), exact worktree, branch and baseline HEAD:
 Allowed areas/resources, shared interfaces, exclusions; hard limits and their sources:
 Security/privacy/compatibility invariants; mandatory restrictions and sources:

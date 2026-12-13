@@ -1,6 +1,6 @@
 {
   "name": "default",
-  "summary": "Recommended when the planner runs on Claude (its mirror is codex-planner). Opus 5.5 runs the planner and owner threads and Codex gpt-6.2-sol the orchestrator; workers follow the orchestrator's provider, so Codex implements by assessed tier (gpt-6.2-sol / high for strong work, gpt-6-luna / max for routine and basic, gpt-6.2-astra fallback); Claude reviews Codex-written phases (Opus ordinary, Fable high-impact and chunk reviews) and Codex reviews Claude-written ones (gpt-6.2-sol ordinary, gpt-6.2-astra high-impact); Codex gpt-6.2-astra consults (the provider other than the planner and owner); Sonnet 5.5 reviews UI with T3 preview tools.",
+  "summary": "Recommended when the planner runs on Claude (its mirror is codex-planner). Opus 5.5 runs the planner and owner threads and Codex gpt-6.3-astra / medium the orchestrator; workers follow the orchestrator's provider, so Codex implements by assessed tier (gpt-6.2-sol / high for strong work, gpt-6-luna / max for routine and basic, gpt-6.2-astra fallback); Claude reviews Codex-written phases (Opus ordinary, Fable high-impact and chunk reviews) and Codex reviews Claude-written ones (gpt-6.2-sol ordinary, gpt-6.2-astra high-impact); Codex gpt-6.2-astra consults (the provider other than the planner and owner); Sonnet 5.5 reviews UI with T3 preview tools.",
   "roles": {
     "planner": {
       "provider": "claudeAgent",
@@ -22,9 +22,9 @@
     },
     "orchestrator": {
       "provider": "codex",
-      "model": "gpt-6.2-sol",
+      "model": "gpt-6.3-astra",
       "options": {
-        "reasoningEffort": "high",
+        "reasoningEffort": "medium",
         "serviceTier": "default"
       },
       "template": "t3-implementation-orchestrator",

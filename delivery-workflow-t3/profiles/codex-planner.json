@@ -1,10 +1,10 @@
 {
   "name": "codex-planner",
-  "summary": "The mirror of default, recommended when the planner runs on Codex: Sol runs the planner and owner threads and Opus 5.5 the orchestrator; workers follow the orchestrator, so Claude implements by assessed tier (Opus / Sonnet / Haiku 5.5, Opus fallback); Codex reviews the Claude-written phases (gpt-6.2-sol ordinary, gpt-6.2-astra high-impact and chunk reviews) and gpt-6.1-terra / max reviews UI; Claude Fable 5.2 consults (the provider other than the planner and owner).",
+  "summary": "The mirror of default, recommended when the planner runs on Codex: Astra 6.3 runs the planner at high and owner at medium and Opus 5.5 the orchestrator; workers follow the orchestrator, so Claude implements by assessed tier (Opus / Sonnet / Haiku 5.5, Opus fallback); Codex reviews the Claude-written phases (gpt-6.2-sol ordinary, gpt-6.2-astra high-impact and chunk reviews) and gpt-6.1-terra / max reviews UI; Claude Fable 5.2 consults (the provider other than the planner and owner).",
   "roles": {
     "planner": {
       "provider": "codex",
-      "model": "gpt-6.2-sol",
+      "model": "gpt-6.3-astra",
       "options": {
         "reasoningEffort": "high",
         "serviceTier": "default"
@@ -14,9 +14,9 @@
     },
     "owner": {
       "provider": "codex",
-      "model": "gpt-6.2-sol",
+      "model": "gpt-6.3-astra",
       "options": {
-        "reasoningEffort": "high",
+        "reasoningEffort": "medium",
         "serviceTier": "default"
       },
       "template": "t3-delivery-owner",

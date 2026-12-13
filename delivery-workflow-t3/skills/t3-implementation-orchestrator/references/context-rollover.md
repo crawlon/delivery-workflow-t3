@@ -210,7 +210,7 @@ Read [absolute handoff path] and [absolute current-status/canonical-plan paths].
 Source thread/approval evidence: [thread ids and item ids; a grant without a verified receipt is not carried — the successor asks the human].
 Host and exact workspace (the absolute worktree path for a lane): [host/path]; branch/HEAD: [recorded identity].
 Transfer generation/token and exclusive-claim location: [generation/token/path].
-Role and settings: [the recorded role: delivery-workflow-t3:t3-implementation-orchestrator | t3-roadmap-planner | t3-delivery-owner]; coordination/execution/handoffs/compactions/quota; Role profile: snapshot [absolute path of <planning-dir>/role-profile.json]; source: [H5 answer receipt: thread id + item id].
+Role and settings: [the recorded role: delivery-workflow-t3:t3-implementation-orchestrator | t3-roadmap-planner | t3-delivery-owner]; coordination/execution/handoffs/quota; Role profile: snapshot [absolute path of <planning-dir>/role-profile.json]; source: [H5 answer receipt: thread id + item id].
 Architecture reference, invariant ids and last conformance check: [path, ids, its record line | none recorded]; simplicity list (open and accepted): [path | none yet]; conformance records file: [absolute path | none yet].
 Preserved gate and next authorized action: [gate/action].
 

@@ -31,8 +31,7 @@ checkpoint rather than repeating Phase 1 startup.
 4. Establish the [execution mode](execution-modes.md#authority) and original
    action authority: targets, risks, incidental effects, repair limits,
    exclusions, `handoffs: automatic` (the default) or `manual`
-   ([automatic handoffs](sessions.md#automatic-handoffs)), `compactions: 2`
-   (the default) or 3, `quota: 95%` or the human's pause
+   ([automatic handoffs](sessions.md#automatic-handoffs)), `quota: 95%` or the human's pause
    ([quota guard](shared-protocol.md#quota-guard); active only for a provider
    with a quota reading, otherwise `quota=?`), and, without a planner, the
    [tracker mirror](shared-protocol.md#tracker-mirror) line.
@@ -61,8 +60,8 @@ Compact startup shape:
 
 ```text
 Execution profile (profile: default)  coordination: standalone  execution: gated
-- Orchestrator: this thread, Orchestrator-<key>-g<N> <threadId>, gpt-6.2-sol / high | Opus 5.5 / high (model via t3_thread_configure; effort from the launch options)
-- Context: judgement plus compaction count (T3 gives no usage reading); compaction is the normal reset, hand off in the cycle after compaction 2 (or 3 if you choose); handoffs automatic (the overseer, or this thread when the human started it, launches each successor) | manual
+- Orchestrator: this thread, Orchestrator-<key>-g<N> <threadId>, gpt-6.3-astra / medium | Opus 5.5 / high (model via t3_thread_configure; effort from the launch options)
+- Context: continue while state reconciles ([handoff triggers](shared-protocol.md#orchestrator-handoff)), handoffs automatic (the overseer, or this thread when the human started it, launches each successor) | manual
 - Planning: retained planner <name> <threadId> | planning worker on the planning_worker row (Opus 5.5 / high, or Sol / high under a Codex planner)
 - Implementation by tier, on this thread's provider unless the human named another: strong gpt-6.2-sol / high, routine and basic gpt-6-luna / max, fallback Astra / high | strong Opus 5.5 / high, routine Sonnet 5.5, basic Haiku 5.5, fallback Opus | none
 - UI/UX review: UI reviewer thread on the profile's ui_reviewer route (Sonnet 5.5, or Terra / max under a Codex planner) with the T3 preview tools (assisted collection if its thread lacks them)

@@ -80,6 +80,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-11 | `7758f66` (Claude 1.8.9) | Review 2026-12-11; their review 2026-12-10 | Two maintenance commits (ledger wording; this edition added as their sibling, baseline `4304bab`). R48/R49/R64/R66/R67 covered here; R63 compaction window not applicable (watch for a T3 equivalent); F2 PR opener → T32; quoted run-folder metrics bug → T28. |
 | 2026-12-11 | `7758f66` (Claude 1.8.9) | Release 1.11.0 (quiet coordination, T24–T32) | No commits since. Their open R51(b) is the idea H20 restates for both levels; R63 still needs a per-thread compaction setting in T3. |
 | 2026-12-13 | `7758f66` (Claude 1.8.9) | Review 2026-12-13, newest sibling review 2026-12-10 | Zero commits. Role split H14, consult H13 and window tokens T15 already covered. Legacy CLI path parser is harness-specific. Continue to watch the 200k compaction idea for a T3 equivalent and H20's remaining wake gap. |
+| 2026-12-13 | `7758f66` (Claude 1.8.9) | Release 1.12.0 (H28, H29) | No new commits. T3 model options are host-specific. December 10 review reports 8–17 lane compactions without rollover. H28 uses state checks across providers. |
 
 ## Sync log: Codex sibling
 
@@ -99,3 +100,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-11 | `3f982a8` (Codex 1.8.5) | Review 2026-12-11 | One docs commit (check T3 alongside Claude before updates): covered by AGENTS.md and these logs. Review notes not read: `Operation not permitted` on `~/Documents/Kodning-LLMs/workflow-reviews/` (macOS privacy; readable on 2026-12-10). |
 | 2026-12-11 | `3f982a8` (Codex 1.8.5) | Release 1.11.0 (quiet coordination, T24–T32) | No commits since; nothing in these areas. |
 | 2026-12-13 | `3f982a8` (Codex 1.8.5) | Review 2026-12-13 | Zero commits. Review notes not read: Operation not permitted listing the notes directory or reading CURRENT_REVIEW.md and HANDOFF.md. T3 reopened. |
+| 2026-12-13 | `3f982a8` (Codex 1.8.5) | Release 1.12.0 (H28, H29) | No new commits. T3 model options are host-specific. Retain reassessment and fresh successor counts. Review notes not read: Operation not permitted. |

@@ -39,6 +39,18 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.12.0
+
+- Codex role recommendations now use Astra 6.3 at high for the retained
+  planner and medium for owner and orchestrator. Keep approved routes until
+  a new H5 answer. Bounded planning remains a separate worker row.
+- On adoption, retire the former two/three-compaction setting in briefs,
+  profiles and launch prompts. Keep the observed count. Reassess any pending
+  count-only handoff before relinquishment using the
+  [five checks](../../t3-implementation-orchestrator/references/shared-protocol.md#orchestrator-handoff).
+  Complete a transfer already relinquished. Preserve explicit human handoff
+  orders, separate standing limits and automatic/manual launch permissions.
+
 ## 1.11.0
 
 - **H20–H26 apply from the next turn**
@@ -207,7 +219,7 @@ and reviewer runs as a T3 thread on whichever provider its route names.
   Cards, typed `Launch <name>`, the standing line, held notes, the send limit
   and the shared permission mode are gone: T3 lets a launch happen on any turn.
   T3 gives no context or quota reading, so a context handoff rests on
-  judgment and the compaction count, and the quota guard acts only for a
+  the current context assessment, and the quota guard acts only for a
   provider that has a reading (`quota=?` otherwise). Codex reviews run as
   delegated Codex threads instead of through `pl-codex`. A scheduled backstop
   is offered only when a role runs unattended for more than a day with no

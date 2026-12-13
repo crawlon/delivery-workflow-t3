@@ -41,7 +41,7 @@ Requirements:
   that is not a project gets a one-line request to add it.
 - **Git** in the workspace.
 - Codex and Claude both. Start the planner on Opus 5.5 and Codex
-  orchestrates and implements while Claude reviews; start it on Sol and it is
+  orchestrates and implements while Claude reviews; start it on Astra 6.3 / high and it is
   the other way round. Without Codex, use the
   `claude-only` profile: its verdicts are labelled
   `degraded-independent-verification` and high-impact phases stop for you.
@@ -142,14 +142,14 @@ consultant; it never passes or blocks work by itself.
 
 ## Recommended models: they follow the planner
 
-Start the planner on Opus 5.5 or on Sol; the planner recommends the matching
+Start the planner on Opus 5.5 or on Astra 6.3 / high; the planner recommends the matching
 profile, and the setup mirrors (DESIGN.md H12). The planner's side plans,
 owns and reviews; the other side orchestrates, implements and consults.
 
-| Role | Planner on Opus 5.5 (`default`) | Planner on Sol (`codex-planner`) |
+| Role | Planner on Opus 5.5 (`default`) | Planner on Astra 6.3 / high (`codex-planner`) |
 | --- | --- | --- |
-| Owner | Opus 5.5 / high | `gpt-6.2-sol` / high |
-| Orchestrator | `gpt-6.2-sol` / high | Opus 5.5 / high |
+| Owner | Opus 5.5 / high | `gpt-6.3-astra` / medium |
+| Orchestrator | `gpt-6.3-astra` / medium | Opus 5.5 / high |
 | Implementation (`pl-implementer`), by assessed tier | Sol / high strong; `gpt-6-luna` / max routine and basic; Astra / high fallback | Opus 5.5 / high strong; Sonnet 5.5 routine; Haiku 5.5 basic; Opus fallback |
 | Verification (`pl-verifier`) | Opus 5.5 / high ordinary; Fable 5.2 / high high-impact and chunk reviews | Sol / high ordinary; Astra / high high-impact and chunk reviews |
 | Consultant (deep questions, outside views) | Astra / high | Fable 5.2 / high |
@@ -177,8 +177,9 @@ From Claude delivery-workflow 1.8.5 (the base text):
   Claude reviewing Claude (the `claude-only` profile) is labelled degraded.
 - The planner asks which models each role uses at read-in.
 - UI review uses T3 preview tools instead of the Browser pane.
-- Context handoffs rely on judgement and compaction counts: T3 shows no
-  context or quota reading.
+- Orchestrators continue after compaction when they can verify their state.
+  [Handoff triggers](skills/t3-implementation-orchestrator/references/shared-protocol.md#orchestrator-handoff)
+  apply equally across providers. Counts are for review.
 
 From Codex delivery-workflow 1.8.4 (ideas restated, not copied): limited
 confirmations never clear high-impact work alone; ask the same reviewer to

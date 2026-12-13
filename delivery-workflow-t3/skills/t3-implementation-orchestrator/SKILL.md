@@ -164,17 +164,12 @@ neither holds a commit.
 ## Handoff and completion
 
 Use the shared [context assessment](references/shared-protocol.md#context-assessment)
-before substantial work and at terminal evidence/phase boundaries. T3 gives no
-context reading, so the assessment is your judgement plus the compaction count;
-numeric thresholds apply only when a usage reading exists. Compaction is your
-normal reset: keep the brief compaction-safe before every evidence-heavy step,
-and work through `compactions: N` compactions (2 by default), reconciling the
-brief once after each and reassessing before any handoff made for context alone.
-In the final cycle, after the Nth compaction, finish the current phase and hand
-off at its boundary
-([compaction cycles](references/shared-protocol.md#compaction-cycles-orchestrators)).
-A `PREPARE_HANDOFF` whose basis has not changed cannot be deferred a second time:
-hand off at the next safe boundary.
+before substantial work and at terminal evidence/phase boundaries. After every compaction,
+[verify the five items](references/shared-protocol.md#orchestrator-handoff)
+in your brief before resuming. Record the count for review and continue
+without a limit. Hand off on human request, a material gap after one targeted
+reread, repeated loss of decisions or execution state, or demonstrated
+reasoning failure. Record the reason and settle your jobs before transfer.
 Keep the brief current before every long step and under about 150 lines. When due and
 authorized, use [context rollover](references/context-rollover.md): settle your
 jobs, carry the coordination, execution and handoff settings, original authority, evidence, repair counts and

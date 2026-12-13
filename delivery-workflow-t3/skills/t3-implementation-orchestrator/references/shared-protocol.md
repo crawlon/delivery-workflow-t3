@@ -266,31 +266,13 @@ Replace one line in the role's current brief only when evidence, decision or the
 named boundary changes; keep it within 60 words:
 
 ```text
-CTX <CONTINUE|PREPARE_HANDOFF|HANDOFF_DUE> @<checkpoint> | usage=<pct>%/<compact-at>% <tokens>k|? | compact=<count>/<N> (<source>)|?@<last> | quota=<pct>%|? | brief=<ok|recovered|gap> | load=<ordinary|raised:reason> | basis=<evidence> | next=<action/safe boundary>
+CTX <CONTINUE|HANDOFF_DUE> @<checkpoint> | usage=<pct>%/<compact-at>% <tokens>k|? | compact=<count> (<source>)|?@<last> | quota=<pct>%|? | brief=<ok|recovered|gap> | load=<ordinary|raised:reason> | basis=<evidence> | next=<action/safe boundary>
 ```
 
-T3 gives a role no reading of its own context or quota. So the assessment is a
-judgement from the compaction count, the brief and the load, and numbers are
-used only when a real reading exists.
-
-### Measure usage
-
-Write `usage=?` unless a reading exists. A reading is a figure the provider
-itself shows for this thread (for example its own context display, or one the
-human copies from the T3 window), with its source in `basis=`. Never estimate
-from feel or from transcript length. A reading is for this thread only: an
-overseer cannot read a child's usage and does not ask for it; the child's CTX
-line in its brief is the record.
-
-When a reading exists, thresholds use tokens and percent together, whichever is
-reached first (for orchestrators, in the final
-[compaction cycle](#compaction-cycles-orchestrators)). "Percent" always means
-the share of the auto-compact point: `percentUsed / autoCompactsAtPercent`, not
-`percentUsed` alone. Worked examples: a 400k window compacting at 92% (368k)
-prepares at about 221k and is due at about 276k; a 1M window prepares at 250k
-and is due at 300k. Per-turn cost grows with tokens used, not with the window.
-A compaction is far cheaper than a new thread's startup, so a compaction point
-above about 400k is not worth reaching (see below).
+Record observed compactions for review. Their number and the size of the
+context never require an orchestrator to hand off. T3 supplies no context
+reading. Use `usage=?` unless the provider or human supplies a reading for
+this thread. Cite its source and never estimate from transcript length.
 
 ### Quota guard
 
@@ -318,66 +300,28 @@ startup report. With a reading:
 - Each phase's `Cost:` line adds `quota=+<n>%` for each provider with a
   reading: weekly points used during the phase, by all threads.
 
-### Compaction cycles (orchestrators)
+### Orchestrator handoff
 
-The provider compacts a thread automatically near its context limit; a role
-cannot trigger or prevent it. In Claude measurements a compaction reset context
-about as well as a handoff (after it, sessions measured 82–94k tokens, against
-120–150k for a fresh successor after startup) and costs no new thread, claim or
-launch. So for an orchestrator, compaction is the normal reset and a handoff is
-the exception.
+After each compaction, reconcile the brief against the current evidence before
+resuming. Verify all five items in the existing brief:
 
-The brief records `compactions: <N>`, the number of compactions allowed before
-the final cycle: 2 by default, 3 if the human chooses. The thread's work splits
-into cycles, each ending at a compaction:
+1. Objective, adopted revision and current phase.
+2. Authority, approval receipts, holds and pending gates.
+3. Active workers, operational jobs and their handles.
+4. Accepted evidence and unresolved findings.
+5. Next authorized action, including waiting when blocked.
 
-| Cycle | Rule |
-| --- | --- |
-| before compaction N (compactions observed < N) | `CONTINUE` regardless of size. Work until the automatic compaction. |
-| final cycle (compactions observed = N) | The handoff rules below apply, so the thread hands off before compaction N+1. |
-| compactions observed > N (one long step crossed the final limit) | `HANDOFF_DUE` at the next settled-jobs boundary. |
+For a material gap, reread the decisive source once. If recovered, correct the
+brief and record `brief=recovered`. Continue through any number of compactions
+when the state checks out. Keep a known blocker at its existing gate.
 
-**Final cycle without a reading** (the usual case): judge from the brief and the
-load. Record `PREPARE_HANDOFF` at the start of the final cycle, finish the
-current phase, and hand off at its boundary (after its commit or commit gate);
-hand off earlier, before the next evidence-heavy step (verification,
-integration run, repair cycle), when the load is raised or the brief needed a
-reread to stay accurate.
-
-**Final cycle with a reading:**
-
-| Usage | State | Action |
-| --- | --- | --- |
-| under 250k and under 60% of the auto-compact point | `CONTINUE` | Work normally. |
-| 250k or more, or 60% or more | `PREPARE_HANDOFF` | Make the brief current now. Finish the current phase, then hand off at its boundary (after its commit or commit gate). Hand off earlier only if the rest of the phase would cross the limit below. Never start the next phase first. |
-| 300k or more, or 75% or more of the auto-compact point | `HANDOFF_DUE` | Start no new substantial work. Settle owned handles and hand off at the nearest safe boundary. |
-
-In `PREPARE_HANDOFF` with a reading, before each evidence-heavy step of the
-current phase, estimate its cost from the last similar step (with no comparable
-step, assume 40k for a verification or repair cycle) and go on only if usage
-will stay under the limit (300k and 75%). Otherwise hand off before it. If
-usage reaches `HANDOFF_DUE` mid-phase anyway, hand off at the next
-settled-jobs boundary; do not finish the phase.
-
-**No second deferral.** A `PREPARE_HANDOFF` names the boundary where the
-handoff happens. It may be deferred once to a later boundary, with the reason
-recorded. At the deferred boundary, if nothing in the assessment changed (same
-evidence, same load, no compaction), hand off: an unchanged `PREPARE_HANDOFF`
-is never deferred a second time.
-
-**Reassess after a compaction.** When a compaction happens after a handoff
-decision made for context alone, reassess before asking for the launch,
-recording relinquishment or launching: the compaction may have reset the
-reason. The cycle table still applies, so a count above N stays `HANDOFF_DUE`.
-
-In any cycle, `HANDOFF_DUE` also applies when brief reconciliation after a
-compaction finds a gap one reread cannot close.
-
-**Large compaction points.** When a reading shows the auto-compact point above
-about 400k tokens, calls near it cost too much, so treat every cycle as the
-final cycle.
-
-An unknown compaction count (`?` or `>=N`) means the final cycle.
+Record `HANDOFF_DUE` and the evidence on a human handoff request, a gap that
+survives that reread, repeated loss of a decision or execution state even
+when recoverable, or demonstrated reasoning failure (for example repeatedly
+acting on a superseded ruling after correction). Preserve unresolved facts
+and holds in the packet. A successor must resolve them before affected work.
+Reassess a context-only concern after compaction before relinquishing.
+A reset cannot cancel a human request or erase a documented pattern of loss.
 
 ### Compaction
 
@@ -395,35 +339,32 @@ A compaction is harmful only when it loses state, so:
   path ([adopted skill release](#adopted-skill-release)) and the reference
   sections the next step needs (the [lean startup](context-rollover.md) rule
   applies), reconcile once (reread the decisive source for a gap, not the
-  whole history), recount compactions (below) into the CTX line, and continue.
+  whole history), update the CTX count below and apply the role’s handoff rule.
   - Running jobs keep running: their completion notices still arrive. Pick them
     up from the handles in the brief and never start duplicates. Read verdicts
     and findings from their files, never from the compaction summary.
-  - A pending commit gate or decision is presented again from the brief. An
-    approval that is not in the brief with its source counts as not given: ask
-    again. Before a commit that follows a compaction, rerun `git status` and the
-    diff inspection.
+  - For a missing approval receipt, check the original human reply and
+    its scope once. Record a verified receipt or keep the gate pending
+    and ask if still needed. Before committing, rerun `git status` and
+    inspect the diff.
   - If the brief records your relinquishment, do no further work: report the
     pending launch only.
 - **Count** a compaction only where the provider's own context shows one (a
   compaction summary or notice at the head of your context). Add one to the
   brief's count for each you see, and write it into the CTX `compact=` field
   with its source. When you cannot tell whether earlier compactions happened,
-  use `>=N since <checkpoint>` from the ones you have seen, else `?` — never an
+  use a lower bound from observed events or `?` — never an
   assumed zero. Each thread keeps its own count: a successor starts at 0 and
   never inherits the source's counts or usage.
 
 ### Planner and owner
 
-They mostly wait and keep their state in files, so compaction is their normal
-reset with no limit: they have no `compactions: N` and no final cycle. They
-keep a compaction-safe brief and reconcile it once after each compaction; the
-planner keeps its CTX line (with `compact=<count>`, no limit) and the human's
-`handoffs: automatic` words in its notes. A handoff becomes due only when that
-reconciliation finds a gap one reread cannot close, or, when a reading shows
-auto-compact off or above about 400k, at 300k tokens or 75% of the window,
-whichever comes first. With usage `?`, only the reread-gap trigger applies. The
-no-second-deferral and reassess-after-compaction rules above apply to them too.
+Planners and owners have unlimited compactions. Reconcile once after each.
+The planner keeps its CTX line and the human's handoff instructions in its
+notes. Recommend or initiate a context handoff when a material gap survives
+one targeted reread. With a real reading showing auto-compaction off or
+above about 400k, also act at 300k tokens or 75% of the window, whichever
+comes first. Reassess after compaction before a context-only transfer.
 
 - **Owner:** hands off at the next settled-jobs boundary (no decision
   half-made, jobs settled).
@@ -431,26 +372,13 @@ no-second-deferral and reassess-after-compaction rules above apply to them too.
   judgment. At the owner's points it tells the human once, in its turn's report,
   that a handoff is advisable and why, and hands off only on the human's yes.
 
-### Other inputs
+### Context decisions
 
-- **Brief:** check that goal/adopted revision, role/workspace, authority/gates,
-  evidence/open decisions and next action/owned handles match current evidence.
-  For a gap, reread the decisive source once, not the whole history. A correctly
-  recorded blocker is not a gap.
-- **Load:** raised when integrating consequential interacting decisions,
-  changing assumptions, conflicting or large results, repeated rework or
-  interdependent jobs. Concise settled subagent outputs reduce load; agent count
-  alone does not raise it. In the final cycle, raised load lowers the bar:
-  treat the next threshold as already reached. In earlier cycles it only means
-  refreshing the brief before the step.
+Refresh the brief before heavy work, particularly with conflicting evidence,
+repeated repairs or interdependent jobs. Record raised load and its cause.
 
-States, as the table applies them:
-
-- **CONTINUE:** the thread is before its final cycle, or usage is under the
-  thresholds, and the brief is accurate. This is context readiness, not
-  execution permission.
-- **PREPARE_HANDOFF:** refresh the brief now and finish the current phase; its
-  boundary is the handoff point.
+- **CONTINUE:** state reconciles and no handoff trigger applies. Existing
+  permissions and gates still govern the next action.
 - **HANDOFF_DUE:** settle owned handles and perform the authorized exclusive
   rollover (`context-rollover.md`) before new substantial work. A missing
   permission remains its own blocker; transferring does not resolve it.
@@ -525,9 +453,9 @@ override these defaults when capability permits.
 
 | Role | Provider | Model | Effort | Codex service tier | Where it runs |
 | --- | --- | --- | --- | --- | --- |
-| Retained roadmap planner | the one the human started it on (DESIGN.md H12) | Opus 5.5 (`default`) or `gpt-6.2-sol` (`codex-planner`) | high | `default` when Codex | The human's planning thread |
-| Delivery owner | the planner's provider | Opus 5.5 or `gpt-6.2-sol`, as the planner | high | `default` when Codex | Own thread, delegated by the planner |
-| Orchestrator (standalone or managed) | the provider other than the planner's: Codex (`default`); Claude (`codex-planner`, and every role in `claude-led`) | `gpt-6.2-sol` (`default`) or Opus 5.5, or the existing approved thread model | high | `default` when Codex | Own thread, or the invoking thread |
+| Retained roadmap planner | the one the human started it on (DESIGN.md H12) | Opus 5.5 (`default`) or `gpt-6.3-astra` (`codex-planner`) | high | `default` when Codex | The human's planning thread |
+| Delivery owner | the planner's provider | Opus 5.5 or `gpt-6.3-astra` | Claude high, Codex medium | `default` when Codex | Own thread, delegated by the planner |
+| Orchestrator (standalone or managed) | the provider other than the planner's: Codex (`default`); Claude (`codex-planner`, and every role in `claude-led`) | `gpt-6.3-astra` (`default`) or Opus 5.5, or the existing approved thread model | Codex medium, Claude high unless otherwise approved | `default` when Codex | Own thread, or the invoking thread |
 | Bounded researcher | Claude | Sonnet 5.5 (`Explore`) | default | — | Subagent of the commissioning role |
 | Planning editor | Claude | Sonnet 5.5 for settled edits; Opus 5.5 for consequential wording | default / high | — | `pl-implementer` route of the planner, exclusive custody of named sections |
 | Implementation worker | the orchestrator's provider (DESIGN.md H10) | by assessed tier: Codex `gpt-6.2-sol` / `gpt-6-luna` / `gpt-6-luna` (`default`), or Opus 5.5 / Sonnet 5.5 / Haiku 5.5 (`codex-planner`, `claude-led`) | Codex high / max / max; Claude high / default / default | `default` when Codex | `pl-implementer` route |
@@ -737,7 +665,7 @@ provider becomes the phase's material author for the
 [reviewer choice](#choosing-a-reviewer-or-consultant): Codex-written work
 goes to Claude (Opus ordinary, Fable high-impact), Claude-written work to
 Codex (Sol, Astra), whichever provider orchestrates. A human-named Claude
-implementer under the Sol orchestrator is therefore reviewed by Codex.
+implementer under the Astra 6.3 orchestrator is therefore reviewed by Codex.
 If a route is unavailable, use the profile's `fallback`, which must meet the
 phase's required capability — move up a tier, never down — and record the
 reason. Do not call a model to
@@ -1049,7 +977,7 @@ and evidence in linked append-only history; history is evidence, not active
 instructions. The orchestrator's brief records:
 
 ```text
-Goal, remaining criteria, adopted plan revision; role, own thread id, release pin (SKILL.md path @version), coordination/execution/handoffs/compactions/quota settings:
+Goal, remaining criteria, adopted plan revision; role, own thread id, release pin (SKILL.md path @version), coordination/execution/handoffs/quota settings:
 Workspace: host, T3 project id, worktree, branch/HEAD, dirty-path custody:
 Now: phase, running jobs (taskId, child thread id or subagent id), material author, actual blocker:
 Next observable result and actor; last outcome checkpoint and next one:
@@ -1067,7 +995,7 @@ and next authorized action. Do not create a second status ledger.
 **Size cap.** Keep the brief under about 150 lines, so a successor or a
 compacted thread starts small (a target not yet met: under about 100k tokens
 after startup; in Claude measurements a bare thread starts near 73k and
-successors have measured 120–150k; other providers differ). Always keep the standing items: execution, handoff and compaction settings, the
+successors have measured 120–150k; other providers differ). Always keep the standing items: execution and handoff settings, the
 architecture reference and last conformance check, the release pin, the
 handover and efficiency line, standing
 authority and its sources, profile rows, provider consent and any Codex tier, workspace
