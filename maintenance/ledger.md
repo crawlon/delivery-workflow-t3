@@ -83,6 +83,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-13 | `7758f66` (Claude 1.8.9) | Review 2026-12-13, newest sibling review 2026-12-10 | Zero commits. Role split H14, consult H13 and window tokens T15 already covered. Legacy CLI path parser is harness-specific. Continue to watch the 200k compaction idea for a T3 equivalent and H20's remaining wake gap. |
 | 2026-12-13 | `7758f66` (Claude 1.8.9) | Release 1.12.0 (H28, H29) | No new commits. T3 model options are host-specific. December 10 review reports 8–17 lane compactions without rollover. H28 uses state checks across providers. |
 | 2026-12-14 | `b7be678` (Claude 1.8.10) | Release 1.13.0 | Verdict-count clarification separate. Preserve repair counts in live state. |
+| 2026-12-14 | `b7be678` (Claude 1.8.10) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |
 
 ## Sync log: Codex sibling
 
@@ -104,3 +105,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-13 | `3f982a8` (Codex 1.8.5) | Review 2026-12-13 | Zero commits. Review notes not read: Operation not permitted listing the notes directory or reading CURRENT_REVIEW.md and HANDOFF.md. T3 reopened. |
 | 2026-12-13 | `3f982a8` (Codex 1.8.5) | Release 1.12.0 (H28, H29) | No new commits. T3 model options are host-specific. Retain reassessment and fresh successor counts. Review notes not read: Operation not permitted. |
 | 2026-12-14 | `3f982a8` (Codex 1.8.5) | Release 1.13.0 | No new commits. Review notes not read: Operation not permitted. |
+| 2026-12-14 | `3f982a8` (Codex 1.8.5) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |

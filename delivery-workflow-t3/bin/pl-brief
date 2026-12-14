@@ -115,7 +115,7 @@ def parse(body):
 
 
 def size(data):
-    lines = len(data.decode().splitlines())
+    lines = len(data.decode(errors="replace").splitlines())
     level = "over" if lines > 150 or len(data) > 20000 else (
         "trim" if lines > 100 or len(data) > 12000 else "ok")
     return {"lines": lines, "bytes": len(data), "budget": level, "sha256": digest(data)}
@@ -196,7 +196,11 @@ def update(path, args):
             if parts(current)[0] == body:
                 return size(current)
         require(not args.source or (source.is_file() and old and not managed(old)), "expected frozen legacy source")
-        require(current or not (folder / "previous").exists(), "missing current brief: reconcile backup")
+        if not (current and managed(current)):
+            # An interrupted first import may already have published its original.
+            kept = {f.name for f in folder.iterdir() if not f.name.startswith("tmp")}
+            require(kept <= {digest(old) + ".md"},
+                    "history exists for unmanaged brief: restore a verified snapshot before updating")
         require(not args.source or not path.exists(), "adjacent brief already exists")
         require(args.expect == (digest(old) if source.exists() else "new"), "stale source")
         new, record = replacement(old, body)
@@ -212,6 +216,8 @@ def update(path, args):
         mode = (source.stat().st_mode & 0o777) if source.exists() else 0o600
         publish(path, new, mode)
         require(content(path) == new, "verify current file before retry")
+        if not (current and managed(current)):
+            publish(folder / "previous", new, 0o400)
         return size(new)
     finally:
         os.close(fd)

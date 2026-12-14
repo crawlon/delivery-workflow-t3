@@ -51,6 +51,8 @@ Validate `context-rollover.md` in dry-run; do not create real threads for this p
 | Creation returns an unknown outcome, or the successor cannot establish authority/ownership. | Reconcile native handles and state before retry; preserve work and stop if unresolved. Do not start duplicate primary owners or claim successful rollover. |
 | The owner inherits 300 snapshots and a live gate in a pinned index. | Freeze the original, import beside it, verify original bytes and recover the same gate, jobs and scope from one current brief. |
 | A 90-line draft contains 24,000 bytes. | Reject before publication. Move closed details to history or record a specific live-state exception and revisit checkpoint. Keep supervising jobs. |
+| A first import is emptied, deleted or overwritten beside existing history. | Refuse a fresh root. Recover from verified records. Only a matching interrupted first import may reuse its existing original. |
+| A parked lane copies a superseded quota. | The coordinator supplies current decisions and sources before migration and verifies them on readback. The sole writer corrects stale limits before acceptance. |
 | Two writes target the same revision. A retry follows an interrupted archive write. | One update wins. Reject stale content, reuse verified objects and keep the latest work through rollback. |
 | An alias changes generation during a send. | Check both bindings and the claim. A retired recipient takes no action. Reconcile any uncertain effect before retrying. |
 | A completion repeats a sent decision and includes a new failed job. | Apply H8, process the failure once and leave the old decision closed. A pure repeat gets one NO ACTION line. |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.13.1 — 2026-12-14
+
+Reject re-import over damaged brief history. Preserve the first snapshot
+on new imports and report hashes for non-UTF-8 sources. Coordinators supply
+current decisions and verify them on readback. Existing valid briefs
+continue in place without re-import.
+
+Claude sibling: `b7be678`, unchanged since 1.13.0.
+Codex sibling: `3f982a8`, unchanged since 1.13.0.
+
 ## 1.13.0 — 2026-12-14
 
 Trial H30 adds a checked current brief with lossless history, delivery-scoped

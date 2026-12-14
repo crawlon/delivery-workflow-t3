@@ -32,6 +32,37 @@ def run(*args, data="", ok=True):
 
 
 with tempfile.TemporaryDirectory() as tmp:
+    for adjacent in (False, True):
+        base = Path(tmp) / str(adjacent)
+        base.mkdir()
+        target = base / "current.md"
+        source = base / "old.md" if adjacent else target
+        source.write_bytes(b"legacy\xff")
+        sha = json.loads(run("health", source))["sha256"]
+        folder = base / "current.md.history"
+        folder.mkdir()
+        obj = folder / (sha + ".md")
+        obj.write_bytes(source.read_bytes())  # interrupted after archiving
+        extra = ["--source", source] if adjacent else []
+        run("update", target, "--expect", sha, *extra, data=body)
+        assert run("recover", target, "original") == b"legacy\xff"
+        backup = folder / "previous"
+        assert backup.read_bytes() == target.read_bytes()
+        backup.unlink()  # simulate 1.13.0 first import
+        for revision in range(3):
+            saved = target.read_bytes()
+            for damaged in (None, b"", b"# OPS brief (hand written)"):
+                if damaged is None:
+                    target.unlink()
+                else:
+                    target.write_bytes(damaged)
+                expected = "new" if damaged is None else sha256(damaged).hexdigest()
+                run("update", target, "--expect", expected, data=body, ok=False)
+                assert (target.read_bytes() if target.exists() else None) == damaged
+                target.write_bytes(saved)
+            run("update", target, "--expect", sha256(saved).hexdigest(), data=body + str(revision))
+            assert run("recover", target, "original") == obj.read_bytes()
+
     path = Path(tmp) / "old file.md"
     legacy = b"# Current status\r\n" + b"Evidence\r\n" * 10000
     path.write_bytes(legacy)

@@ -15,6 +15,13 @@ use verified existing bindings for peers still on the previous release.
 
 ## Write and verify
 
+Before migration the coordinator sends the current standing decisions,
+limits, exceptions and source references with the request. The writer
+checks those sources and reconciles stale local limits. The coordinator
+reads back the new brief against the current decisions before accepting
+it. Resolve differences with the writer. A structural pass cannot
+establish that a decision is still current.
+
 Start with `"$B" health "$P"` to get its SHA-256. For first adjacent import,
 use the **source** hash. Reconcile from the actual current receipts, jobs,
 source and gates, including earlier standing exceptions. A previous brief may
@@ -59,7 +66,7 @@ Replace fields on material change. Never stack snapshots or rewrite for a no-op.
   validation), then check [the five items](shared-protocol.md#orchestrator-handoff).
   Reuse one successful check at coincident boundaries. Keep H8 failure
   handling, urgent stops, settlement and the one-line no-action path first.
-- Aim for 100 lines and 12,000 bytes. Above either 150 lines or 20,000
+- Aim for 100 lines and 12,000 bytes including both footer lines. Above either 150 lines or 20,000
   bytes, condense before new substantial work. If live facts cannot safely
   fit, add `Exception: <specific reason and next consolidation checkpoint>`
   and recheck there. Keep supervising jobs and recording gates. Never
@@ -68,8 +75,12 @@ Replace fields on material change. Never stack snapshots or rewrite for a no-op.
   at the next safe point and surface any unresolved gap.
 - The hashed objects in adjacent `P.history/` are append-only. Every
   validation walks the chain locally. Recovery needs an intact current file.
-  A rolling `previous` backup of the last managed snapshot can anchor
-  recovery if P is damaged. Copy it beside its history under a separate
+  Never re-import a damaged or missing P over history.
+  Retry an interrupted first import only with its identical source.
+  New imports keep a `previous` copy of the initial snapshot. After
+  updates this holds the preceding snapshot and can lack the latest
+  changes. Earlier 1.13.0 imports may have no backup until updated.
+  If absent, find a verified copy or escalate the gap. Copy it beside its history under a separate
   recovery path with matching history directory, verify and reconcile later
   changes from receipts. Only cooperating writers share the lock. Preserve it together with P
   under the same evidence and publication policy. The first legacy object
