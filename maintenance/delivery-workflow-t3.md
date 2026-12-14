@@ -92,6 +92,32 @@ only the time since then and append `## Update <HH:MM>`.
 If no role ran since the last review, do only steps 1 and 5, write a short
 report and update the ledger.
 
+## H30 trial (T37)
+
+For three scheduled reviews after adoption, add one health section and record
+the date and result in T37. Use [the health procedure](../delivery-workflow-t3/skills/t3-implementation-orchestrator/references/working-brief.md#team-health-and-rollback)
+and inspect direct edits, stacked snapshots, stale bindings and exceptions.
+Use current role pointers. Verify recovery by hash without printing history.
+Compare like roles and completed phases on each side of actual adoption.
+Separate rollout cost, workload, model and 1.12.0 effects.
+
+Baseline on December 14 from pl-brief health before migration, lines/bytes:
+A-team lead 1049/392733, owner 3116/1850619, OPS 5217/1504248,
+Identity 1183/421185, Hermes 3204/861947, UI 3159/822604, COORD
+3832/1135737, T3 3306/870696. CT-259 planner 3521/766290,
+execution 130/43925. These are file sizes only. Use dw3-metrics and bounded
+T3 samples from 2026-12-13T20:40:00Z to 2026-12-14T15:37:52.126Z
+for matched pre-trial observations. Count repeated effects for the same
+subject, generation and outcome separately from native completion wakes.
+Report missing or incomparable denominators as unknown.
+
+Targets are 70% less working input per recovery, 20% fewer coordinator
+tokens per comparable completed phase and 50% fewer duplicate events per
+phase. Flag any lost authority, exceptions, jobs, evidence, duplicate
+launches, wrong addresses or quality loss immediately in findings. Recommend
+keep, adjust or revert for each mechanism. Review stays read-only outside
+maintenance.
+
 ## Review criteria
 
 Score each 1–5 with one line of evidence, or "n/a" when unused, with the trend.

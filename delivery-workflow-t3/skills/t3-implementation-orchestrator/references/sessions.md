@@ -194,6 +194,9 @@ launcher ([without session tools](#without-session-tools)) the human's typed
     notice goes to the retired thread.
 
   Never send `NO ACTION` or routine progress.
+- **Address and deduplicate** under [addresses and events](working-brief.md#addresses-and-events).
+  Reuse one event key across delivery channels. Resolve an active role at send
+  time and check the claim at receipt. Never suppress a changed or failed job.
 - **Repeats and late notices.** A notice can repeat a line a message already
   brought, or arrive after a newer message from the same thread. Compare with
   what you already handled: a line you handled is one line

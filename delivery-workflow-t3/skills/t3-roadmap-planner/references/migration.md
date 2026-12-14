@@ -39,6 +39,15 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.13.0
+
+At the authorized checkpoint follow [working brief migration](../../t3-implementation-orchestrator/references/working-brief.md).
+The current writer imports the old file once, checks recovery and the five
+live items, and publishes the new binding to its coordinator. Preserve source
+hashes, effective exceptions, consumed grants, active jobs and launch settings.
+Use existing verified thread ids during transition. A parked lane stays parked.
+An unanswered human question stays pending. No new profile selection or restart.
+
 ## 1.12.0
 
 - Codex role recommendations now use Astra 6.3 at high for the retained

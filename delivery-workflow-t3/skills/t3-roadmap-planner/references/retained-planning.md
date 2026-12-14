@@ -442,6 +442,10 @@ against the record lines by hand and say so.
 
 ## Events and economical coordination
 
+Apply [event identity and role binding](../../t3-implementation-orchestrator/references/working-brief.md#addresses-and-events).
+An unchanged question or status already handled stays with its original
+asker. End a repeat-only completion in one NO ACTION line after H8.
+
 You are continued by events: a child's completion notice, a `t3_thread_send`
 message, the human, or an authorized scheduled backstop (`schedule_task`). A
 run a `NO ACTION:` notice started skips this check and ends in one line

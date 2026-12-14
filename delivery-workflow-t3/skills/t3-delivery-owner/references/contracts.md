@@ -7,6 +7,10 @@ instead of copying logs. Model and effort follow the shared
 
 ## Owner index
 
+Keep the [current snapshot and active routes](../../t3-implementation-orchestrator/references/working-brief.md)
+in the index or its explicitly bound adjacent brief. Put long standing detail
+and completed events behind verified references.
+
 The owner is its sole writer. One file (for example `delivery/<roadmap-key>-index.md`).
 
 ### Current snapshot

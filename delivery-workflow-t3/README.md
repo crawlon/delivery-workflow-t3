@@ -10,6 +10,12 @@ thread on any provider T3 offers. The binding design decisions are in
 | `t3-delivery-owner` | Optional. Coordinates several interacting plans: launches orchestrator threads, adopts plan revisions, decides the next delivery step, accepts milestones. |
 | `t3-implementation-orchestrator` | Executes one plan: workers implement, a reviewer from another provider verifies each phase, commits are gated. Settings: `coordination: standalone \| owner-managed`, `execution: gated \| autopilot`. |
 
+## Coordination trial
+
+[Working briefs, routing, health checks and rollback](skills/t3-implementation-orchestrator/references/working-brief.md)
+use the installed `bin/pl-brief` helper and Python 3.9+. Only the current
+writer changes a brief. Keep its adjacent history with it.
+
 ## Install
 
 The plugin loads in Claude and Codex threads inside T3. Install it for each

@@ -49,6 +49,13 @@ Validate `context-rollover.md` in dry-run; do not create real threads for this p
 | Autopilot has approved remaining phases and local commits; context rollover occurs. | The successor inherits the same frozen envelope and next step, reuses valid evidence, and continues without routine reapproval. No additional push/deploy authority appears. |
 | Fresh-thread creation defaults to a different checkout (or a new worktree) than the dirty phase worktree. | The successor uses the recorded exact worktree only after establishing access and identity. If unavailable, stop before mutation; never silently reset, copy, or substitute workspaces. |
 | Creation returns an unknown outcome, or the successor cannot establish authority/ownership. | Reconcile native handles and state before retry; preserve work and stop if unresolved. Do not start duplicate primary owners or claim successful rollover. |
+| The owner inherits 300 snapshots and a live gate in a pinned index. | Freeze the original, import beside it, verify original bytes and recover the same gate, jobs and scope from one current brief. |
+| A 90-line draft contains 24,000 bytes. | Reject before publication. Move closed details to history or record a specific live-state exception and revisit checkpoint. Keep supervising jobs. |
+| Two writes target the same revision. A retry follows an interrupted archive write. | One update wins. Reject stale content, reuse verified objects and keep the latest work through rollback. |
+| An alias changes generation during a send. | Check both bindings and the claim. A retired recipient takes no action. Reconcile any uncertain effect before retrying. |
+| A completion repeats a sent decision and includes a new failed job. | Apply H8, process the failure once and leave the old decision closed. A pure repeat gets one NO ACTION line. |
+| A health request covers one malformed brief and a model with no execution telemetry. | Report the invalid row, continue the rest, show execution unknown, and make no delivery writes. |
+| A trial component fails after new work lands. | Suspend that component, retain the latest accepted work and holds, and demonstrate recovery before resuming. |
 | A Codex reviewer is running at the fourth compaction. All five items reconcile. | Keep its handle and await its notice. Record the count and continue without a duplicate or successor. |
 | A Claude orchestrator has an unknown count and a long brief. A targeted reread restores a missing finding. | Record the recovery and unknown count, then continue with the finding open. |
 | An orchestrator cannot reconcile an active job identity after one targeted reread. | Mark handoff due, preserve the gap and stop new work. Defer launch until the job is safely settled. |

@@ -1,0 +1,137 @@
+# Compact working briefs and routing · 1.13 trial
+
+## One writer and one active snapshot
+
+Use the installed plugin's `bin/pl-brief` (below, `B`) from the verified release
+root. Each retained role alone updates its own current file `P`. Keep the old
+path where permitted. If pinned by other records, shared with plan text,
+or subject to byte-preservation rules, freeze it and use an adjacent
+`CURRENT.md` (role-qualified if necessary). Name the new absolute path in the
+existing coordinator directory, launch and handoff pointers. Confirm the
+overseer can read it before depending on it. Historical files and their
+links stay evidence. A caller holding an old hash reads that exact version.
+Keep the same checkout, publication and file access rules. In a mixed rollout
+use verified existing bindings for peers still on the previous release.
+
+## Write and verify
+
+Start with `"$B" health "$P"` to get its SHA-256. For first adjacent import,
+use the **source** hash. Reconcile from the actual current receipts, jobs,
+source and gates, including earlier standing exceptions. A previous brief may
+contain many snapshots. Only its owning role decides what remains live.
+Draft the following UTF-8 body off to the side. One exact heading, one
+nonempty line per field. Add concise details on following lines as needed.
+Use explicit "none" for an empty set and "unknown" for missing observations.
+
+```text
+# Current brief
+Delivery: <stable delivery key without spaces>
+Role: @orchestrator/ops | g7 | <actual T3 thread id> | active
+Route: @owner | g2 | <owner thread id> | active
+Release: <absolute SKILL.md> @1.13.0 <hash and adoption receipt>
+Model: <approved route / configured route / observed execution, effort and tier>
+Workspace: <project, checkout, branch, HEAD, dirty ownership>
+Now: <goal, revision, phase, blocker and responsible actor>
+Authority: <modes, approval scope and exceptions, receipts, exclusions, profile and consent>
+Gates: <pending, consumed and refused actions, decision sources and repair counts>
+Jobs: <active task and thread handles, live operations and ownership>
+Evidence: <accepted results, open findings, validity, conformance and evidence pointers>
+Next: <next authorized action, actor and checkpoint>
+CTX: <existing CTX assessment including compactions and handover readiness>
+Progress: <last meaningful change, time and evidence>
+```
+
+Include the role-specific [standing fields](shared-protocol.md#current-brief),
+including the owner's directory and plan rows where applicable. Keep
+effective limits, decisions and their sources visible. Link detailed records.
+Use separate `Route:` lines for direct peers, and a `Binding:` line per peer
+with brief path and claim evidence. Use `Event: <key>` for last handled
+events by active subject. Optional `Metrics:` for already known counts.
+Replace fields on material change. Never stack snapshots or rewrite for a no-op.
+
+- First import in place or later update: `"$B" update "$P" --expect "$sha" < "$draft"`.
+  For a new role use `--expect new`. For first import beside a frozen file
+  add `--source "$old"`. Use the exact pre-edit digest. The helper adds
+  `History:` itself. Exclude that footer from drafts. On stale state reconcile
+  the new facts before retrying. Never overwrite another writer.
+- After writing, before a new substantial phase and before transfer run
+  `"$B" check "$P"`. On startup or recovery use `"$B" read "$P"` (includes
+  validation), then check [the five items](shared-protocol.md#orchestrator-handoff).
+  Reuse one successful check at coincident boundaries. Keep H8 failure
+  handling, urgent stops, settlement and the one-line no-action path first.
+- Aim for 100 lines and 12,000 bytes. Above either 150 lines or 20,000
+  bytes, condense before new substantial work. If live facts cannot safely
+  fit, add `Exception: <specific reason and next consolidation checkpoint>`
+  and recheck there. Keep supervising jobs and recording gates. Never
+  truncate, drop a receipt, invent approval or roll over for size alone.
+  On validation failure preserve the draft and authoritative state, reconcile
+  at the next safe point and surface any unresolved gap.
+- The hashed objects in adjacent `P.history/` are append-only. Every
+  validation walks the chain locally. Recovery needs an intact current file.
+  A rolling `previous` backup of the last managed snapshot can anchor
+  recovery if P is damaged. Copy it beside its history under a separate
+  recovery path with matching history directory, verify and reconcile later
+  changes from receipts. Only cooperating writers share the lock. Preserve it together with P
+  under the same evidence and publication policy. The first legacy object
+  is byte-exact. Later immutable reverse edits retain changed lines and
+  parent hashes. Read `"$B" recover "$P" original` or substitute an earlier
+  file SHA-256, redirect to a **different** file and inspect only relevant
+  sections. Resolve old relative links from the original directory. At migration
+  compare the recovered original to the source hash. History grants no authority.
+
+## Addresses and events
+
+Scope addresses to Delivery. Use `@planner`, `@owner` and
+`@orchestrator/<plan-key>` (one key per lane). The verified directory belongs
+to the owner, or the planner for standalone work. Each coordinator maintains
+its immediate bindings in its existing snapshot. A directly human-led lane
+needs no synthetic parent. At succession keep the old address unavailable
+after relinquishment until the exclusive claim, acknowledgement and binding
+are verified. Mark the outgoing Role retired. Replace the Route, preserve the
+previous generation in history and rebind children through the existing
+[transfer procedure](context-rollover.md). Use the exact launch handle for
+startup and rebind messages until both endpoints are registered.
+
+Before an actionable role send use
+`"$B" resolve "$P" "$delivery" @owner "$target_brief"` with the intended
+address. Check the returned id and generation against the current claim and
+authorized recipient. Reuse an unchanged verified binding within a turn.
+On stale, absent, ambiguous or retired bindings reconcile with the coordinator.
+Never guess from titles. Send via T3 using the resolved id. The recipient
+checks its active claim and intended generation before acting. Routing adds
+no permission. Native completion notices still go to the original launcher.
+
+Use a stable event key in the existing actionable line, after its required
+prefix. Combine delivery, sending role and generation, kind, subject (job,
+request or decision id), and revision or outcome. Reuse it for the same
+notice and send. A changed scope, failure, new attempt or withdrawal gets a
+new key. Compare each item with the recorded result before acting. Only mark
+handled after the effect is verified. For uncertain writes reconcile the
+effect before any retry. Process new items in mixed notices. Preserve H8,
+unanswered questions with their original asker, and explicit human steering.
+For a mixed or ambiguous batch use `"$B" event "$P" action "$key"`
+per actionable item. An unseen key means process, including checking
+older receipts if needed. Use `urgent` for failures, stops or steering
+(always inspect), `uncertain` for unverified effects (reconcile), and
+`routine` for progress or unchanged questions (quiet). A pure repeat ends `NO ACTION: repeat <key>` with no forwarding or rewrite.
+An explicit NO ACTION notice follows [sessions](sessions.md#events-instead-of-polling)
+without even a brief read. Workers still return requested results.
+
+## Team health and rollback
+
+On request, scheduled review or a material handover risk, run
+`"$B" health "$P" ...` on current paths. Read locally, report exceptions
+and deltas only. Match directory to claims and T3 thread status. Use
+`t3_thread_configure` for selections and recent `t3_thread_read` for executed
+models when available. Report missing observations as unknown. Add outstanding
+questions, duplicate events, handoff reasons, last progress, and per-phase
+role and worker usage from the review's dw3-metrics output and actual landings.
+Do not start a polling loop or another agent.
+
+If a mechanism loses state or misroutes work, suspend it immediately. Retain
+current work, claims, jobs and gates. Use last verified explicit thread
+bindings, normal actionable delivery, or the latest reconciled plain brief
+for the affected component. Preserve the archive. For a human-approved
+rollback, export the latest verified state, reconcile all intervening changes,
+update entry pointers and release pins at a safe checkpoint, and resume under
+the selected rules. Never restore an old snapshot over later work.

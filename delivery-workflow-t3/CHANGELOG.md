@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.13.0 — 2026-12-14
+
+Trial H30 adds a checked current brief with lossless history, delivery-scoped
+role routing, duplicate event handling and read-only health reporting. T3
+still controls native wake-ups. Evaluate components independently over three
+reviews. Keep the 1.12.0 release available for rollback.
+
+Claude sibling: `b7be678` (1.8.10), verdict-count clarification is separate
+from this trial. Preserve repair counts when archiving.
+Codex sibling: `3f982a8`, no new commits. Review notes inaccessible under
+macOS privacy (Operation not permitted).
+
 ## 1.12.0 — 2026-12-13
 
 Orchestrators on all providers can continue through unlimited compactions

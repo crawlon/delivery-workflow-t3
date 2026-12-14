@@ -32,6 +32,14 @@ mechanism, `mcp__t3_code__orchestrator_capabilities`).
   workflow instead: in Claude Code `/delivery-workflow:implementation-orchestrator`, in Codex
   `$implementation-orchestrator`. Inside T3, reopen the thread or retry once the T3 tools load."
 
+## Working state and events
+
+Apply [compact briefs and role routing](references/working-brief.md)
+on adoption, startup, recovery, material updates, phase starts, transfers
+and actionable sends. Use `bin/pl-brief` for current state. Reconcile
+receipts before repeating any effect. H8 and the one-line NO ACTION path
+take precedence. On a health request report verified observations and gaps.
+
 ## Bind the assignment
 
 Record these settings in the current brief (see

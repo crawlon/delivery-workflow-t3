@@ -307,4 +307,6 @@ check "every role skill has a Codex openai.yaml without implicit invocation" '(f
 
 check "review metrics count only real T3 role transcripts (self-test)" 'python3 -I "$plugin/../maintenance/tools/dw3-metrics.py" --self-test >/dev/null'
 
+check "compact briefs, concurrent updates, recovery and role routing" 'python3 -I "$here/brief.py"'
+
 [ $fails -eq 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

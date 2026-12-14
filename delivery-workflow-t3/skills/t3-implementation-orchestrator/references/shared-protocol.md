@@ -970,6 +970,10 @@ explicit waiver.
 
 ## Current brief
 
+Use the [working brief helper](working-brief.md) to enforce the format, both
+size budgets and verified history. Keep one current snapshot. The following
+is a content checklist for that snapshot.
+
 Keep one replaceable current brief at the top of the role's existing state (the
 canonical plan's status section or an adjacent state file); each role writes only
 its own brief and links the others. Retain superseded decisions, failed attempts

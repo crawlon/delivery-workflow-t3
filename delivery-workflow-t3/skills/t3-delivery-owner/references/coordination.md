@@ -36,6 +36,9 @@ other; route a cycle to a decision once.
 
 ## Events
 
+Match [event keys](../../t3-implementation-orchestrator/references/working-brief.md#addresses-and-events)
+before forwarding. A repeat with no new action ends in one NO ACTION line.
+
 Your orchestrators' completion notices and messages continue you (an
 orchestrator also sends each line you act on, because notices do not chain:
 [events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)).
