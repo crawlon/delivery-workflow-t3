@@ -52,7 +52,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T34 | 2026-12-13 | F2/H19: CT-259 C9 printed the reviewed PR head in the acceptance line, which g43 copied. Planner recorded the actual equal-tree squash integration SHA. Clarify in DESIGN if needed, print the reviewed candidate from the gate and have the accepting role send the verified integration SHA after merge. Add one squash scenario and script case. | proposed |
 | T35 | 2026-12-13 | F3/H20: Planner g23 events 9117–9118 and 9137–9138 repeated status or unchanged questions after owner completion notices. Tighten repeat receipt handling. T3 change for the remaining T26 wake gap: opt-in notices for explicit sends, questions and failures. | 1.13.0 repeat handling on trial, native wake control open |
 | T36 | 2026-12-13 | F4: nine A-team successor transcripts (6 Codex, 3 Claude) totaling 246.02M window tokens were in other. Attribute by verified T3 identity, then recognized successor openings, with quote-only negative cases. Replaces the remaining classification follow-up to T28. | proposed |
-| T37 | 2026-12-14 | H30 trial from each verified 1.13.0 adoption. Evaluate the four components independently in the next three scheduled reviews. Record dates and outcomes here. | 0/3 reviews |
+| T37 | 2026-12-14 | H30 trial from each verified adoption. Start with the [1.13.1 rollout checks](delivery-workflow-t3.md#first-review-after-1131). Evaluate the four components independently in the next three scheduled reviews. Record dates and outcomes here. | 0/3 reviews |
 
 ## Trend
 

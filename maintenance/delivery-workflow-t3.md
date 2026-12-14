@@ -101,6 +101,31 @@ Use current role pointers. Verify recovery by hash without printing history.
 Compare like roles and completed phases on each side of actual adoption.
 Separate rollout cost, workload, model and 1.12.0 effects.
 
+### First review after 1.13.1
+
+Report each check as verified, failed or unknown with evidence. Carry
+unresolved items forward in T37. Do not wake roles or change live records.
+
+- Reconcile the December 14 adoption snapshot (A-team 6/8, CT-259 2/2)
+  against current claims and release pins. Expansion preceded the OPS pilot.
+  Check whether OPS kept its timing question with the original asker, then
+  migrated at a safe checkpoint with verified recovery before Planner.
+  Report a justified hold separately from a missed adoption.
+- Fable caught a history reset in 1.13.0. Verify the 1.13.1 fix is in use.
+  Compare recovered originals to frozen source hashes and recover the
+  previous snapshot by hash. Flag missing backups, changed roots, direct
+  edits, re-imports and any remaining 1.13.0 writers. Check that the
+  migration notes and example release pins point readers to the patch.
+- Identity initially copied a stale Claude limit (96% versus 98% in T3).
+  Compare current limits, approvals, spent exceptions and holds with
+  their human sources per delivery. Check coordinator readback, including
+  parked roles. A passing structural check alone cannot establish currency.
+- Recheck both directions for every active coordinator pair (12 directions
+  at patch rollout). Trace one real job transition and any duplicate
+  events to their effects. Flag missed failures or repeated work. Separate
+  native wakes from avoidable handling and report measured savings below
+  independently of file shrinkage.
+
 Baseline on December 14 from pl-brief health before migration, lines/bytes:
 A-team lead 1049/392733, owner 3116/1850619, OPS 5217/1504248,
 Identity 1183/421185, Hermes 3204/861947, UI 3159/822604, COORD
