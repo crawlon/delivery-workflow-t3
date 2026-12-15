@@ -54,6 +54,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T36 | 2026-12-13 | F4: nine A-team successor transcripts (6 Codex, 3 Claude) totaling 246.02M window tokens were in other. Attribute by verified T3 identity, then recognized successor openings, with quote-only negative cases. Replaces the remaining classification follow-up to T28. | proposed |
 | T37 | 2026-12-14 | H30 trial from each verified adoption. Start with the [1.13.1 rollout checks](delivery-workflow-t3.md#first-review-after-1131). Evaluate the four components independently in the next three scheduled reviews. Record dates and outcomes here. | 0/3 reviews |
 | T38 | 2026-12-15 | H31 Alytiqa Linear pilot. Compare detection against checkpoint reads, quiet runs and handovers. | 0/3 reviews |
+| T39 | 2026-12-15 | Every review from Dec 16. Check stock T3 Linear setup and alternatives under [Harness drift](delivery-workflow-t3.md#harness-drift). Record dated result and remaining manual steps. No custom build dependency. | recurring |
 
 ## Trend
 

@@ -1,7 +1,7 @@
 # Maintaining delivery-workflow-t3
 
 How the T3 edition is reviewed and changed. This applies to any agent in any
-harness that edits `delivery-workflow-t3/`, and to the twice-weekly review.
+harness that edits `delivery-workflow-t3/`, and to the scheduled review.
 The human decides every change; reviews propose.
 
 Everything the review needs lives here:
@@ -20,7 +20,7 @@ it is a proposal to change DESIGN.md first, never a silent rule edit.
 
 | Checkpoint | What runs |
 | --- | --- |
-| **Twice-weekly review** (Monday and Thursday 08:30 local, the T3 scheduled task `delivery-workflow-t3-review` in the T3 project "T3 Roadmap Workflow Skill") | The full review below. Each run starts a fresh session in one shared review thread; the human assesses the report in that thread. If T3 is closed at 08:30, the run happens when T3 next runs. |
+| **Scheduled review** (Sunday, Monday, Wednesday and Friday at 06:30 Stockholm time, the T3 scheduled task `delivery-workflow-t3-review` in the T3 project "T3 Roadmap Workflow Skill") | The full review below. Each run starts a fresh session in one shared review thread; the human assesses the report in that thread. If T3 is closed at 06:30, the run happens when T3 next runs. |
 | **Every release** (any version bump) | The sibling check for the areas the release touches, before the bump. The CHANGELOG entry ends with `Claude sibling:` and `Codex sibling:` lines. |
 
 The two sibling editions keep their own reviews; this review reads them and
@@ -34,7 +34,7 @@ never writes to them:
   report in its Codex chat, compact notes in
   `/Users/eqjv/Documents/Kodning-LLMs/workflow-reviews/` (`HANDOFF.md`,
   `CURRENT_REVIEW.md`). On a Monday the Codex review may not have run yet at
-  08:30; then use its previous report and say so.
+  06:30; then use its previous report and say so.
 
 ## Review procedure (keep it cheap)
 
@@ -227,6 +227,21 @@ Check with the tools themselves, not from memory:
   `createdBy`, `creationSource`, `visibility`, `itemId`; `t3_thread_configure`
   options, `orchestrator_capabilities`, `schedule_task`, `preview_*`). Note new
   T3 capabilities the skills could use.
+- **Standard T3 Linear setup (T39), starting next review and every review
+  thereafter.** Report the installed version, latest public Nightly checked,
+  changes since the prior report and evidence. Separate upstream features
+  from local patches. Inspect the live scheduling schema for gate creation,
+  saved-gate readback, queue mode and rebinding. Check stock Settings,
+  Linear subscriptions, workflow triggers and webhooks for a simpler route.
+  Test claims against new comments, replies, edits, reopenings, exact own-write
+  suppression, retries, quiet checks without AI turns, handovers and disable.
+  State what a colleague on a clean stock install still has to do. Mark
+  unverified features unknown. Never create or run a task for this check.
+  Include a dated T39 line even if unchanged. Recommend native monitoring,
+  programmatic gate, guided Settings or checkpoints. During T38 compare
+  the pilot's API load, failures and missed scans with each option. Inspect
+  the local `t3/linear-setup-preview` branch if available, without switching
+  branches. Propose promotion only after the pilot evaluation.
 - **Providers:** model ids and option names in `profiles/*.json` against
   `orchestrator_capabilities`; Claude subagent types and Codex native subagent
   calls (`spawn_agent`, `fork_turns`, `wait_agent`, `followup_task`) still as

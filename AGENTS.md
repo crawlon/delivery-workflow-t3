@@ -6,7 +6,7 @@ marketplaces (`.claude-plugin/marketplace.json`,
 
 Before changing `delivery-workflow-t3/`, read
 [maintenance/delivery-workflow-t3.md](maintenance/delivery-workflow-t3.md):
-the twice-weekly review, the release checklist and both sibling sync logs.
+the scheduled review, the release checklist and both sibling sync logs.
 
 ## Rules
 
