@@ -309,4 +309,6 @@ check "review metrics count only real T3 role transcripts (self-test)" 'python3 
 
 check "compact briefs, concurrent updates, recovery and role routing" 'python3 -I "$here/brief.py"'
 
+check "Linear gate observation, receipts, pagination, failure and handover" 'python3 -I "$here/linear-watch.py"'
+
 [ $fails -eq 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

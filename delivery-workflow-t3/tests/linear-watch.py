@@ -1,0 +1,118 @@
+"""Black-box Linear gate tests with disposable briefs and a fake CLI."""
+import datetime
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+bin_dir = Path(__file__).resolve().parents[1] / "bin"
+body = """# Current brief
+Delivery: pilot
+Role: @planner | g1 | p1 | active
+Release: /plugin/SKILL.md @1.14.0
+Model: verified
+Workspace: main
+Now: pilot
+Authority: observe
+Gates: none
+Jobs: none
+Evidence: tests
+Next: check
+CTX: continue
+Progress: active
+"""
+
+
+def run(*args, rc=0):
+    result = subprocess.run([bin_dir / "pl-linear-watch", folder, *args], capture_output=True)
+    assert result.returncode == rc, (args, result.stderr, result.returncode)
+    if result.stdout:
+        return json.loads(result.stdout)
+
+
+def brief(path, text):
+    subprocess.run([bin_dir / "pl-brief", "update", path, "--expect", "new"],
+                   input=text.encode(), check=True, stdout=subprocess.DEVNULL)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    folder = root / "state"
+    cli = root / "linear"
+    cli.write_text("""#!/usr/bin/env python3
+import json, sys
+query = sys.stdin.read()
+assert 'mutation' not in query and 'body' not in query
+cursor = json.loads(sys.argv[-1])['c0']
+print(open('second' if cursor else 'first').read())
+""")
+    cli.chmod(0o700)
+    brief(root / "old", body)
+    brief(root / "new", body.replace("g1 | p1", "g2 | p2"))
+    run("init", "p1", root / "old", "pilot", root, cli, "CT-1")
+    stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    key = "CT-1/comments/a@" + stamp
+    run("own", "p1", "write-1", key)
+    row = dict(id="a", createdAt=stamp, editedAt=None, parent=None)
+    change = dict(id="h", createdAt=stamp, fromState={"name": "Done"}, toState={"name": "Open"})
+
+    def page(kind, rows, more=False):
+        return {"identifier": "CT-1", kind: {"nodes": rows,
+                "pageInfo": {"hasNextPage": more, "endCursor": "next" if more else None}}}
+
+    def first(history, more=False):
+        (root / "first").write_text(json.dumps({"data": {
+            "i0": page("comments", [row], more), "i1": page("history", history)}}))
+
+    first([])
+    run("gate", "p1", rc=1)
+    assert run("health")["pending"] == 0
+    run("mode", "p1", "notify", "--verified", rc=2)
+    # Oldest-first history with a reopen only on page two.
+    old = dict(change, createdAt="2020-01-01T00:00:00Z")
+    (root / "first").write_text(json.dumps({"data": {
+        "i0": page("comments", [row]), "i1": page("history", [old] * 25, True)}}))
+    (root / "second").write_text(json.dumps({"data": {"i0": page("history", [change])}}))
+    run("gate", "p1", rc=1)
+    observed = run("inbox", "p1")
+    assert list(observed) == ["CT-1/history/h@" + stamp]
+    run("mode", "p1", "notify", "--verified", rc=2)
+    run("ack", "p1", "checkpoint", *observed)
+    run("mode", "p1", "notify", rc=2)
+    run("mode", "p1", "notify", "--verified")
+    run("gate", "p1", rc=1)
+    first([change, dict(change, id="h2")], True)
+    (root / "second").write_text(json.dumps({"data": {
+        "i0": page("comments", [dict(row, id="b", parent={"id": "a"})])}}))
+    assert run("health")["requests"] == 0
+    for expected in [0, 0, 0, 1]:
+        journal = folder / "watch.json"
+        state = json.loads(journal.read_text())
+        state["lease"] = 0
+        journal.write_text(json.dumps(state))
+        run("gate", "p1", rc=expected)
+    assert run("health")["exhausted"] == 2
+    run("gate", "p1", rc=1)
+    inbox = run("inbox", "p1")
+    assert len(inbox) == 2 and {e["kind"] for e in inbox.values()} == {"comment", "state"}
+    assert all("delivered" in e for e in inbox.values())
+    run("rebind", "p2", root / "new", rc=2)
+    run("pause")
+    run("gate", "p1", rc=1)
+    run("rebind", "p2", root / "new")
+    run("gate", "p1", rc=2)
+    assert run("inbox", "p2") == inbox
+    run("ack", "p2", "handled", *inbox)
+    run("ack", "p2", "handled", *inbox)
+    row["editedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    first([change], True)
+    run("gate", "p2", rc=1)
+    assert [v["kind"] for v in run("inbox", "p2").values()] == ["edit"]
+    prior = run("health")
+    (root / "second").write_text('{"errors":[{}]}')
+    run("gate", "p2", rc=1)
+    failed = run("health")
+    assert failed["success"] == prior["success"] and failed["failures"] == 1
+    assert failed["retry"] > time.time() and failed["pending"] == 1
+    assert not (folder / "watch.json").stat().st_mode & 0o077

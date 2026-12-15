@@ -164,7 +164,9 @@ a step needs them, and don't reread what the packet says is settled. Authority
 and ownership checks are never skipped as settled. Reconcile the workspace with
 short commands (`git status --short`, `git log --oneline -3`, the claim file),
 not full diffs. Carry the recorded `watch:` value: `watch: off` stays off.
-Only when reading is on does the successor choose between `hook` (its own
+For the [Linear pilot](linear-watch.md#recovery-and-health) pause before
+transfer, rebind after claim and verify in observation before notifying.
+For other deliveries with reading on the successor chooses between `hook` (its own
 thread loaded the hook) and `checkpoints`
 ([tracker mirror](shared-protocol.md#tracker-mirror), how reading happens).
 Keep the first turn after the claim small; when a usage reading exists, record

@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Read Linear metadata. Only 'gate' exit 0 requests a scheduled T3 turn."""
+import argparse
+import datetime as dt
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+BRIEF = Path(__file__).resolve().with_name("pl-brief")
+FIELDS = {"comments": "id createdAt editedAt parent { id }",
+          "history": "id createdAt fromState { name } toState { name }"}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def epoch(value):
+    return dt.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+
+
+def save(path, state):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
+        tmp = Path(out.name)
+        try:
+            json.dump(state, out, sort_keys=True)
+            out.flush()
+            os.fsync(out.fileno())
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+    fd = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def planner(state, thread):
+    result = subprocess.run([BRIEF, "health", state["brief"]], capture_output=True,
+                            check=True, timeout=6)
+    brief = json.loads(result.stdout)
+    require(brief.get("status") in ("valid", "exception") and
+            brief["Delivery"] == state["delivery"], "invalid planner brief")
+    role, generation, current, status = map(str.strip, brief["Role"].split("|"))
+    require((role, current, status) == ("@planner", thread, "active"), "stale planner")
+    return generation
+
+
+def fetch(state, pages, since, deadline):
+    fields, variables, types = [], {}, []
+    stamp = dt.datetime.fromtimestamp(since, dt.timezone.utc).isoformat(timespec="milliseconds")
+    for i, (issue, kind, cursor) in enumerate(pages):
+        key = "c" + str(i)
+        types.append("$" + key + ":String")
+        variables[key] = cursor
+        options = ('orderBy:updatedAt,filter:{updatedAt:{gte:"' + stamp + '"}}'
+                   if kind == "comments" else "orderBy:createdAt")
+        fields.append(f'i{i}:issue(id:"{issue}"){{identifier {kind}(first:25,after:$' + key +
+                      "," + options + "){nodes{" + FIELDS[kind] + "} pageInfo{hasNextPage endCursor}}}")
+    query = "query(" + ",".join(types) + "){" + " ".join(fields) + "}"
+    remaining = deadline - time.monotonic()
+    require(remaining > 0, "scan timeout")
+    result = subprocess.run([state["linear"], "api", "--no-input", "--variables-json",
+                             json.dumps(variables)], cwd=state["repo"], input=query,
+                            text=True, capture_output=True, timeout=min(remaining, 20), check=True)
+    response = json.loads(result.stdout)
+    require(not response.get("errors"), "Linear returned errors")
+    for i, (issue, kind, _) in enumerate(pages):
+        data = response["data"]["i" + str(i)]
+        require(data and data["identifier"] == issue, "issue unavailable or renamed")
+        yield data[kind]
+
+
+def scan(state):
+    since = max(state["start"], state["success"] - 300)
+    pages = [(issue, kind, None) for issue in state["issues"] for kind in FIELDS]
+    found, seen = {}, set()
+    deadline = time.monotonic() + 40
+    while pages:
+        batch, pages = pages[:12], pages[12:]
+        for (issue, kind, cursor), page in zip(batch, fetch(state, batch, since, deadline)):
+            require((issue, kind, cursor) not in seen, "repeated cursor")
+            seen.add((issue, kind, cursor))
+            more = page["pageInfo"]["hasNextPage"]
+            require(isinstance(more, bool) and isinstance(page["nodes"], list), "invalid page")
+            for node in page["nodes"]:
+                if kind == "history":
+                    changed = node["createdAt"]
+                    if epoch(changed) < since:
+                        continue
+                    if not node["toState"]:
+                        continue
+                    detail = dict(kind="state", before=(node["fromState"] or {}).get("name"),
+                                  after=node["toState"]["name"])
+                else:
+                    changed = node["editedAt"] or node["createdAt"]
+                    detail = dict(kind="edit" if node["editedAt"] else "comment",
+                                  parent=(node["parent"] or {}).get("id"))
+                if epoch(changed) >= state["start"]:
+                    key = f'{issue}/{kind}/{node["id"]}@{changed}'
+                    found[key] = dict(issue=issue, changed=changed, detected=time.time(), **detail)
+            if more:
+                cursor = page["pageInfo"]["endCursor"]
+                require(cursor, "missing cursor")
+                pages.append((issue, kind, cursor))
+    return found
+
+
+def pending(state):
+    return {k: v for k, v in state["events"].items() if "ack" not in v}
+
+
+def eligible(state):
+    return [event for event in pending(state).values() if event.get("attempts", 0) < 3]
+
+
+def gate(state, thread, now):
+    if state["mode"] == "paused" or now < state["retry"]:
+        return False
+    require(planner(state, thread) == state["generation"], "generation changed")
+    for key, event in scan(state).items():
+        if key in state["own"]:
+            event.update(ack=now, receipt=state["own"][key])
+        state["events"].setdefault(key, event)
+    state.update(success=now, scans=state["scans"] + 1, failures=0, retry=0, error=None)
+    if state["mode"] != "notify" or state["lease"] > now or not eligible(state):
+        return False
+    require(planner(state, thread) == state["generation"], "generation changed")
+    for event in eligible(state):
+        event["attempts"] = event.get("attempts", 0) + 1
+    state["lease"] = now + 600
+    state["requests"] += 1
+    return True
+
+
+def execute(args, path):
+    op, now = args.action, time.time()
+    if op == "init":
+        require(not path.exists(), "already initialized")
+        require(all(re.fullmatch(r"[A-Z][A-Z0-9_]*-[1-9]\d*", key) for key in args.issues),
+                "invalid issue key")
+        state = dict(delivery=args.delivery, brief=str(args.brief.resolve(strict=True)),
+                     repo=str(args.repo.resolve(strict=True)), linear=str(args.linear.absolute()),
+                     thread=args.thread, issues=sorted(set(args.issues)), mode="observe",
+                     start=now, success=0, scans=0, failures=0, retry=0, requests=0, lease=0, events={}, own={})
+        state["generation"] = planner(state, args.thread)
+        save(path, state)
+        return 0
+    state = json.loads(path.read_text())
+    if op == "health":
+        print(json.dumps({**{k: v for k, v in state.items() if k not in ("events", "own")},
+                          "exhausted": len(pending(state)) - len(eligible(state)),
+                          "total": len(state["events"]), "pending": len(pending(state))}))
+        return 0
+    if op == "pause":
+        state["mode"] = "paused"
+    elif op == "rebind":
+        require(state["mode"] == "paused", "pause before handoff")
+        state["brief"] = str(args.brief.resolve(strict=True))
+        state.update(thread=args.thread, generation=planner(state, args.thread),
+                     mode="observe", lease=0, scans=0, retry=0)
+    else:
+        require(args.thread == state["thread"], "wrong destination")
+        if op == "gate":
+            try:
+                wake = gate(state, args.thread, now)
+            except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+                state["failures"] += 1
+                state.update(error=type(error).__name__, retry=now + min(900, 60 * 2**min(4, state["failures"])))
+                wake = False
+            save(path, state)
+            return 0 if wake else 1
+        require(planner(state, args.thread) == state["generation"], "generation changed")
+        if op == "mode":
+            if args.mode == "notify":
+                require(not pending(state), "reconcile observation backlog first")
+                require(state["mode"] == "observe" and state["scans"] >= 2 and not state["failures"] and
+                        now - state["success"] < 300 and args.verified, "verify observation first")
+            state.update(mode=args.mode, lease=0)
+        elif op == "inbox":
+            if state["mode"] == "notify":
+                for event in pending(state).values():
+                    event.setdefault("delivered", now)
+            save(path, state)
+            print(json.dumps(pending(state)))
+            return 0
+        elif op == "own":
+            require(args.receipt.strip(), "receipt required")
+            for key in args.keys:
+                require(key.split("/")[0] in state["issues"] and
+                        re.fullmatch(r"[^/]+/(comments|history)/[a-zA-Z0-9-]+@[^ ]+", key),
+                        "exact issue, object and revision required")
+                epoch(key.split("@", 1)[1])
+                require(state["own"].get(key, args.receipt) == args.receipt, "receipt conflict")
+                state["own"][key] = args.receipt
+                if key in pending(state):
+                    state["events"][key].update(ack=now, receipt=args.receipt)
+        elif op == "ack":
+            require(args.receipt.strip(), "receipt required")
+            for key in args.keys:
+                event = state["events"][key]
+                if "ack" in event:
+                    require(event["receipt"] == args.receipt, "receipt conflict")
+                    continue
+                require("delivered" in event or state["mode"] == "observe", "read inbox first")
+                event.update(ack=now, receipt=args.receipt)
+            if not pending(state):
+                state["lease"] = 0
+    save(path, state)
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    sub = parser.add_subparsers(dest="action", required=True)
+    for name in ("init", "health", "gate", "inbox", "ack", "own", "mode", "pause", "rebind"):
+        cmd = sub.add_parser(name)
+        if name not in ("health", "pause"):
+            cmd.add_argument("thread")
+        if name in ("init", "rebind"):
+            cmd.add_argument("brief", type=Path)
+        if name == "init":
+            cmd.add_argument("delivery")
+            cmd.add_argument("repo", type=Path)
+            cmd.add_argument("linear", type=Path)
+            cmd.add_argument("issues", nargs="+")
+        if name == "mode":
+            cmd.add_argument("mode", choices=["observe", "notify"])
+            cmd.add_argument("--verified", action="store_true")
+        if name in ("ack", "own"):
+            cmd.add_argument("receipt")
+            cmd.add_argument("keys", nargs="+")
+    args = parser.parse_args()
+    folder = args.directory
+    os.umask(0o077)
+    if args.action == "init":
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    require(not folder.is_symlink() and folder.stat().st_uid == os.getuid() and
+            not folder.stat().st_mode & 0o077, "use a private directory")
+    fd = os.open(folder, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return execute(args, folder / "watch.json")
+    finally:
+        os.close(fd)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        print("pl-linear-watch:", str(exc) if type(exc) is ValueError else type(exc).__name__,
+              file=sys.stderr)
+        sys.exit(2)

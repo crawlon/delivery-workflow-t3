@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.0 — 2026-12-15
+
+H31 adds a provider-independent Linear gate for the Alytiqa pilot.
+Observe before notifying. Preserve pending events across planner changes.
+No watcher is enabled by installing the plugin.
+
+Claude sibling: `1ff2068`, ledger only. Keep the repository hook option.
+Codex sibling: `3f982a8`, unchanged. Keep checkpoint fallback.
+
 ## 1.13.1 — 2026-12-14
 
 Reject re-import over damaged brief history. Preserve the first snapshot

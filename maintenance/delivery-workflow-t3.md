@@ -143,6 +143,16 @@ launches, wrong addresses or quality loss immediately in findings. Recommend
 keep, adjust or revert for each mechanism. Review stays read-only outside
 maintenance.
 
+## H31 Linear pilot (T38)
+
+For the next three reviews record dates and outcomes in T38. Inspect
+[watch health](../delivery-workflow-t3/skills/t3-implementation-orchestrator/references/linear-watch.md#recovery-and-health)
+and the actual T3 destination. Compare an independent sample to event keys,
+delivery receipts and acknowledgements. Report detection over five minutes,
+missed or duplicate events, quiet model turns, stale bindings, own writes,
+question interference and checkpoint fallback. Distinguish observation
+from notifications and mark missing evidence unknown. Never trigger a run.
+
 ## Review criteria
 
 Score each 1–5 with one line of evidence, or "n/a" when unused, with the trend.

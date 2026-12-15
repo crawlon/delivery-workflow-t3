@@ -612,6 +612,10 @@ unless the human says yes.
   shows someone else's comment.
 - **How reading happens** (only when reading is on; `watch: off` stays off
   across handoffs and successors until the author check turns reading on).
+  - For the authorized [Linear pilot](linear-watch.md) use `watch: observe`
+    alongside checkpoints, then `watch: gate` for verified registered issues.
+    Only the deterministic helper polls. Use checkpoints for remaining issues.
+    Do not combine a gate with another automatic watcher.
   - `watch: hook` only for a thread that actually runs a tracker watch hook: a
     Claude thread with the hook from the repository's Claude settings
     (`.claude/settings*.json`) loaded. A hook file in the repository is not
@@ -621,7 +625,7 @@ unless the human says yes.
     that, so the planner lists the comments on each mirrored issue once with
     that command (Linear: `linear issue comment list <id>`): after it creates
     the issues, and at each successor startup.
-  - Every other thread with reading on (Codex, other providers, or a Claude
+  - Every remaining thread with reading on (Codex, other providers, or a Claude
     thread without the hook loaded), including a successor after a handoff,
     uses `watch: checkpoints`: at phase start the tracker writer reads
     new comments on that phase's issue and passes anything from others to the

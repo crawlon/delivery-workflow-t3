@@ -53,6 +53,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T35 | 2026-12-13 | F3/H20: Planner g23 events 9117–9118 and 9137–9138 repeated status or unchanged questions after owner completion notices. Tighten repeat receipt handling. T3 change for the remaining T26 wake gap: opt-in notices for explicit sends, questions and failures. | 1.13.0 repeat handling on trial, native wake control open |
 | T36 | 2026-12-13 | F4: nine A-team successor transcripts (6 Codex, 3 Claude) totaling 246.02M window tokens were in other. Attribute by verified T3 identity, then recognized successor openings, with quote-only negative cases. Replaces the remaining classification follow-up to T28. | proposed |
 | T37 | 2026-12-14 | H30 trial from each verified adoption. Start with the [1.13.1 rollout checks](delivery-workflow-t3.md#first-review-after-1131). Evaluate the four components independently in the next three scheduled reviews. Record dates and outcomes here. | 0/3 reviews |
+| T38 | 2026-12-15 | H31 Alytiqa Linear pilot. Compare detection against checkpoint reads, quiet runs and handovers. | 0/3 reviews |
 
 ## Trend
 
@@ -84,6 +85,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-13 | `7758f66` (Claude 1.8.9) | Release 1.12.0 (H28, H29) | No new commits. T3 model options are host-specific. December 10 review reports 8–17 lane compactions without rollover. H28 uses state checks across providers. |
 | 2026-12-14 | `b7be678` (Claude 1.8.10) | Release 1.13.0 | Verdict-count clarification separate. Preserve repair counts in live state. |
 | 2026-12-14 | `b7be678` (Claude 1.8.10) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |
+| 2026-12-15 | `1ff2068` | Release 1.14.0 | No sibling tracker changes. Local gated pilot. |
 
 ## Sync log: Codex sibling
 
@@ -106,3 +108,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-13 | `3f982a8` (Codex 1.8.5) | Release 1.12.0 (H28, H29) | No new commits. T3 model options are host-specific. Retain reassessment and fresh successor counts. Review notes not read: Operation not permitted. |
 | 2026-12-14 | `3f982a8` (Codex 1.8.5) | Release 1.13.0 | No new commits. Review notes not read: Operation not permitted. |
 | 2026-12-14 | `3f982a8` (Codex 1.8.5) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |
+| 2026-12-15 | `3f982a8` | Release 1.14.0 | No sibling tracker changes. Local gated pilot. |

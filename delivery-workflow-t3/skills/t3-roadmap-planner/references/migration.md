@@ -39,6 +39,16 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.14.0
+
+Only the approved Alytiqa pilot starts [Linear observation](../../t3-implementation-orchestrator/references/linear-watch.md).
+Carry all decisions and active jobs. Keep other tracker modes unchanged.
+
+## 1.13.1
+
+Check current standing decisions with the coordinator. Keep the existing
+managed brief and its history. Never re-import over a damaged snapshot.
+
 ## 1.13.0
 
 At the authorized checkpoint follow [working brief migration](../../t3-implementation-orchestrator/references/working-brief.md).

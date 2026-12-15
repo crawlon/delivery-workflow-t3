@@ -130,6 +130,7 @@ without even a brief read. Workers still return requested results.
 
 ## Team health and rollback
 
+Include [Linear gate health](linear-watch.md#recovery-and-health) when registered.
 On request, scheduled review or a material handover risk, run
 `"$B" health "$P" ...` on current paths. Read locally, report exceptions
 and deltas only. Match directory to claims and T3 thread status. Use

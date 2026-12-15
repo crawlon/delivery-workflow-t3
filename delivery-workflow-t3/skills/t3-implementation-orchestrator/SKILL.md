@@ -34,6 +34,10 @@ mechanism, `mcp__t3_code__orchestrator_capabilities`).
 
 ## Working state and events
 
+For the approved [Linear pilot](../t3-implementation-orchestrator/references/linear-watch.md),
+only the planner manages notifications. Give it exact tracker write receipts.
+Keep checkpoint reads during observation and any gap.
+
 Apply [compact briefs and role routing](references/working-brief.md)
 on adoption, startup, recovery, material updates, phase starts, transfers
 and actionable sends. Use `bin/pl-brief` for current state. Reconcile

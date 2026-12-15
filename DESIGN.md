@@ -45,6 +45,7 @@ document disagree, this document wins until the rule file is fixed.
 | H28 | Orchestrators on every provider continue through unlimited compactions when they can verify the objective and phase, authority and gates, active jobs and handles, evidence and findings, and next authorized action. Count compactions for review only. Hand off on human request, a material gap after one targeted reread, repeated loss of decisions or execution state, or demonstrated reasoning failure. Preserve settlement, exclusive transfer and launch permissions. (2026-12-13, human decision to reduce successor startup overhead) | human |
 | H29 | For Codex role threads recommend `gpt-6.3-astra` with high reasoning effort for the retained planner and medium for owner and orchestrator. Keep H12 provider assignments, H5 approval and separate worker routes. (2026-12-13) | human |
 | H30 | Trial 1.13.0 in both running deliveries. Use one replaceable working brief per retained role, verified original and append-only history, mechanical budget checks (target 100 lines and 12 KB, intervene above 150 lines or 20 KB), documented live-state exceptions, stable delivery-scoped role addresses, action-only event handling and read-only health reporting. Preserve all gates, claims, evidence and jobs. Pilot OPS, Identity and CT-259 execution before broadening. Evaluate for three reviews and adjust or revert components independently. (2026-12-14) | human |
+| H31 | Pilot a single provider-independent Linear watcher on Alytiqa. Use a timed T3 gate, durable events, Planner-only notification and recovery across handovers. Observe alongside checkpoints before enabling notifications on verified accuracy. Keep A-team out. Opus 5.5 reviews before deployment. (2026-12-15) | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -67,6 +68,7 @@ reversible by one edit and listed so a review can challenge it):
 | A14 | H27's "any other harness or version" means work coming from another harness or edition (at any version), or a brief with no release pin of this edition; an upgrade within this edition reads only the version notes and their **Re-confirm** items. Reason: asking every carried consent again at each release of this edition would multiply the questions H22 cuts, and those consents were typed under this edition's rules already. | author |
 | A16 | Reject unverified re-import over existing brief history. The coordinator supplies current standing decisions with sources and compares them to the resulting snapshot before accepting migration. | Preserve original evidence after head damage and catch stale limits on idle lanes. |
 | A15 | Use decimal KB. Keep the approved live path unless pinned or shared. For those cases explicitly bind an adjacent working file and freeze the original. Store byte-exact originals and changes under the role's sole writer. Resolve addresses from current bindings at send time, verify claims and keep T3 ids for actual delivery. | Protect existing references during adoption. T3 controls parent notifications and has no delegated role alias API. |
+| A17 | Poll only explicitly registered collaborative issues every two minutes. Persist metadata outside the checkout. Fail closed on unknown binding or incomplete reads and keep checkpoints as fallback. | A skipped gate costs no model turn. A schedule targets a physical thread and must follow verified succession. |
 
 ## T3 mechanics (the only harness this edition supports)
 
@@ -99,8 +101,8 @@ cards, typed `Launch`, held notes, the send limit, `get_session`,
 Known gaps: no context or quota reading (A1, A6); no tool allow-list for a
 read-only worker (use `interactionMode: plan` where the provider honours it,
 the prompt prohibition, and the orchestrator's before/after `git status`
-check); tracker watch hooks exist only for Claude threads (others use
-checkpoint reads); T3 marks ancestor threads only for a subagent's approval,
+check); tracker hooks are Claude-only (H31 adds a scheduled gate,
+otherwise use checkpoint reads); T3 marks ancestor threads only for a subagent's approval,
 not its question (`pendingSubagentRequestsByThread` in t3code, v0.1.9 and
 `main` at `9a08ffb`), hence H7. Since 2026-12-08 (the human's report) T3's
 agent tree shows every level below the planner, so a deep thread's state is
