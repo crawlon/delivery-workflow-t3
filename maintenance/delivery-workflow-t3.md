@@ -143,6 +143,27 @@ launches, wrong addresses or quality loss immediately in findings. Recommend
 keep, adjust or revert for each mechanism. Review stays read-only outside
 maintenance.
 
+### Follow-up after December 16 (T43)
+
+For reviews 2 and 3, record a dated T43 result for A-team and CT-259
+separately. Use existing evidence only. Keep the T37 targets above and
+the T38 watcher checks below.
+
+- For matched phases, split fresh input, cache reads and writes, and output.
+  Report subscription usage only if directly attributable. Identify missing
+  workers. Trace a sample of Owner and orchestrator wakes to repeated reads,
+  new decisions or duplicate work. Check whether fewer handovers saved work.
+- Break down elapsed time into serial regression runs, reruns, review queues
+  and human holds where measurable. Avoid double-counting parallel work.
+  Identify the largest avoidable delay and any safe parallelism.
+- Recheck T40–T42 for repeated execution or authorship violations, advisory
+  verdicts and stale settings on resumption. Distinguish an untested path
+  from a verified fix. Surface any recurrence in the review summary.
+
+At review 3 summarize the trial and recommend what to keep, adjust or
+revert. For each unresolved question record the missing evidence and the
+next event that would allow a decision in the ledger.
+
 ## H31 Linear pilot (T38)
 
 For the next three reviews record dates and outcomes in T38. Inspect

@@ -59,6 +59,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T40 | 2026-12-16 | F1. Bind worker and coordinator actions to exclusions in shared-protocol.md. Delegate overlays and qualification code. After STOP use only authorized settlement. Two Docker probes, three typechecks and direct code edits. | proposed |
 | T41 | 2026-12-16 | F2. Keep the H25 advisory output format across substitute providers in agent-prompts.md. Compare item outcomes and added time. Five SubQ verdicts included a green beside a primary blocker. | proposed |
 | T42 | 2026-12-16 | F4. In working-brief.md use the verified release in the example and compare dormant profile pins with current decisions before resumption. Identity and T3 acknowledged the new route but kept stale files. | proposed |
+| T43 | 2026-12-16 | [Follow-up after December 16](delivery-workflow-t3.md#follow-up-after-december-16-t43) in T37 reviews 2 and 3. Compare coordinator usage and wake causes, regression delays and T40–T42 recurrence by delivery. | Open. Dec 16 baseline in T37 and the review. Trial decision due at review 3. |
 
 ## Trend
 
