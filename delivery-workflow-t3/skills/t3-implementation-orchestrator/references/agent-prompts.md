@@ -265,6 +265,13 @@ EVIDENCE:
 
 ## Second opinion
 
+Carry the exact advisory contract below through every approved substitution,
+retry and provider change. Never substitute the primary verdict template.
+Reject verdict language (including GREEN or RED) as a format violation.
+Preserve specific evidence for independent assessment, record the violation,
+usefulness and lag, and leave the primary gate untouched. A conflicting
+advisory opinion cannot clear a blocker or trigger another round by itself.
+
 Only when the role profile has `verifier.second` (DESIGN.md H18, H25). Start it on
 that route with its options unchanged (Neon runs at `thought_level: high`;
 record the executed model T3 returns, and treat a lower level as a failed
@@ -290,7 +297,7 @@ by module and whether the reference still matches, reading each listed lane at
 its own commit. When more than one lane is listed, write each location as
 `<lane>@<commit>:file:line`. Skip what is accepted. Do not review
 correctness, and return no verdict: you clear and block nothing. Write no
-verdict word (PASS, BLOCKED, VERDICT, CONFORMS) anywhere in your answer. Use git and
+verdict word (PASS, BLOCKED, VERDICT, CONFORMS, GREEN, RED) anywhere in your answer. Use git and
 file reads only; do not edit, stage, commit, push, or run live actions. Name
 the invariant and cite the line for each drift item. Return no prose before:
 

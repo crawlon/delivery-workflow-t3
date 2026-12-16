@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.0 — 2026-12-16
+
+H32 offers three scheduling modes and checks capacity before waiting.
+Carry exclusions through delegation and stops, preserve advisory reviews
+on route changes and reconcile parked profiles before resuming.
+Update existing briefs in place. No automatic changes to running roles.
+
+Claude sibling: `1ff2068`, unchanged. No new scheduling or review changes.
+Codex sibling: `3f982a8`, unchanged. Review notes not read (Operation not permitted).
+
 ## 1.14.0 — 2026-12-15
 
 H31 adds a provider-independent Linear gate for the Alytiqa pilot.

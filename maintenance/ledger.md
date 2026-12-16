@@ -56,10 +56,11 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T37 | 2026-12-14 | H30 trial from each verified adoption. Start with the [1.13.1 rollout checks](delivery-workflow-t3.md#first-review-after-1131). Evaluate the four components independently in the next three scheduled reviews. Record dates and outcomes here. | 1/3 Dec 16. Ten originals and parents recovered, 16 directions pass. Keep history and compact briefs on trial. Adjust stale profile and repeat handling (T42, T35). Savings unknown. |
 | T38 | 2026-12-15 | H31 Alytiqa Linear pilot. Compare detection against checkpoint reads, quiet runs and handovers. | 1/3 Dec 16. 15/15 matched and acknowledged, seven own, six delivered, two initial delays over five minutes. 633 scans, cumulative errors and missed intervals unknown. Continue pilot evaluation. |
 | T39 | 2026-12-15 | Every review from Dec 16. Check stock T3 Linear setup and alternatives under [Harness drift](delivery-workflow-t3.md#harness-drift). Record dated result and remaining manual steps. No custom build dependency. | Dec 16 baseline. Stable 0.1.16, installed 6253 and public 6303. Guided Settings gate and manual readback, queue to verified Planner, checkpoints on gaps. No complete native subscription or MCP gate write/readback verified. Recurring. |
-| T40 | 2026-12-16 | F1. Bind worker and coordinator actions to exclusions in shared-protocol.md. Delegate overlays and qualification code. After STOP use only authorized settlement. Two Docker probes, three typechecks and direct code edits. | proposed |
-| T41 | 2026-12-16 | F2. Keep the H25 advisory output format across substitute providers in agent-prompts.md. Compare item outcomes and added time. Five SubQ verdicts included a green beside a primary blocker. | proposed |
-| T42 | 2026-12-16 | F4. In working-brief.md use the verified release in the example and compare dormant profile pins with current decisions before resumption. Identity and T3 acknowledged the new route but kept stale files. | proposed |
+| T40 | 2026-12-16 | F1. Bind worker and coordinator actions to exclusions in shared-protocol.md. Delegate overlays and qualification code. After STOP use only authorized settlement. Two Docker probes, three typechecks and direct code edits. | 1.15.0 implemented, verify in T44 |
+| T41 | 2026-12-16 | F2. Keep the H25 advisory output format across substitute providers in agent-prompts.md. Compare item outcomes and added time. Five SubQ verdicts included a green beside a primary blocker. | 1.15.0 implemented, verify in T44 |
+| T42 | 2026-12-16 | F4. In working-brief.md use the verified release in the example and compare dormant profile pins with current decisions before resumption. Identity and T3 acknowledged the new route but kept stale files. | 1.15.0 implemented, verify in T44 |
 | T43 | 2026-12-16 | [Follow-up after December 16](delivery-workflow-t3.md#follow-up-after-december-16-t43) in T37 reviews 2 and 3. Compare coordinator usage and wake causes, regression delays and T40–T42 recurrence by delivery. | Open. Dec 16 baseline in T37 and the review. Trial decision due at review 3. |
+| T44 | 2026-12-16 | [H32 proactive trial](delivery-workflow-t3.md#h32-parallel-work-trial-t44). A-team and CT-259, three reviews each from adoption. T36 adds successor recognition, verified handoff IDs and matched window markers. | 0/3 each. Check T36 coverage and T40–42 in live use. |
 
 ## Trend
 
@@ -94,6 +95,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-14 | `b7be678` (Claude 1.8.10) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |
 | 2026-12-15 | `1ff2068` | Release 1.14.0 | No sibling tracker changes. Local gated pilot. |
 | 2026-12-16 | `1ff2068` | Dec 16 review, Dec 14 Claude review and ledger | Zero commits. H13 covers settled review counts. Watch consults. H29 covers coordinator upgrade. No evidence for changing reviewer tiers. Their scanner and inactivity are local. |
+| 2026-12-16 | `1ff2068` | 1.15.0 scheduling, authority and review | Unchanged. Dec 14 review covered by Dec 16 assessment. |
 
 ## Sync log: Codex sibling
 
@@ -118,3 +120,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-14 | `3f982a8` (Codex 1.8.5) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |
 | 2026-12-15 | `3f982a8` | Release 1.14.0 | No sibling tracker changes. Local gated pilot. |
 | 2026-12-16 | `3f982a8` | Dec 16 review | Zero commits. CURRENT_REVIEW.md, HANDOFF.md and newest note not read: Operation not permitted. T3 remains open. |
+| 2026-12-16 | `3f982a8` | 1.15.0 scheduling, authority and review | Unchanged. CURRENT_REVIEW.md not read: Operation not permitted. |

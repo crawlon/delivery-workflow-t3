@@ -87,6 +87,28 @@ def managed(data):
         re.search(rb"\nHistory: (?:start|[0-9a-f]{64}\.(?:json|md)) [0-9a-f]{64}\s*$", data))
 
 
+MODES = ("pending", "sequential", "proactive", "maximum")
+
+
+def parallelism(lines, release):
+    version = re.search(r"SKILL\.md\s+@(\d+)\.(\d+)\.(\d+)\b", release)
+    require(version, "release needs SKILL.md path followed by @version")
+    if tuple(map(int, version.groups())) < (1, 15, 0):
+        return None
+    row = [s.strip() for s in field(lines, "Parallelism").split("|")]
+    require(len(row) == 5 and all(row) and row[0] in MODES,
+            "Parallelism: mode | active | available | reason | next event")
+    mode, active, available, reason, event = row
+    require(event.lower() not in ("none", "unknown"), "name next reassessment event")
+    if mode in ("pending", "sequential"):
+        require(reason == ("pending" if mode == "pending" else "sequence"), "wrong scheduling reason")
+    elif reason == "full":
+        require(active.lower() != "none" and available.lower() == "none", "capacity not full")
+    else:
+        require(re.fullmatch(r"(blocked|clear):\s*\S.*", reason), "explain idle capacity")
+    return mode
+
+
 def parse(body):
     require(b"\r" not in body, "use LF line endings")
     lines = body.decode().splitlines()
@@ -98,8 +120,7 @@ def parse(body):
     missing = [k for k in FIELDS if not fields[k]]
     require(not missing, "missing: " + ", ".join(missing))
     require(re.fullmatch(r"\S+", fields["Delivery"]), "one delivery key")
-    require("SKILL.md" in fields["Release"] and re.search(r"@\d+\.\d+\.\d+", fields["Release"]),
-            "release needs SKILL.md path and @version")
+    fields["Parallelism"] = parallelism(lines, fields["Release"])
     routes = {}
     for line in lines:
         if not line.startswith(("Role:", "Route:")):
@@ -243,6 +264,8 @@ def main():
     for name in ("read", "check", "update", "recover", "resolve", "health"):
         sub = commands.add_parser(name)
         sub.add_argument("path", type=Path, nargs="+" if name == "health" else None)
+        if name == "check":
+            sub.add_argument("--parallelism", choices=MODES)
         if name == "update":
             sub.add_argument("--expect", required=True, help="current SHA-256 or new")
             sub.add_argument("--source", type=Path, help="frozen legacy file for adjacent import")
@@ -270,6 +293,8 @@ def main():
         return
     data = content(path)
     fields, routes = checked(path, data)
+    if args.action == "check" and args.parallelism:
+        require(fields["Parallelism"] == args.parallelism, "parallelism differs from decision")
     if args.action == "recover":
         while args.revision != digest(data) and not (args.revision == "original" and parts(data)[1] == "start"):
             _, name = parts(data)

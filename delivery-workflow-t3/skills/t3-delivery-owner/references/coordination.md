@@ -29,7 +29,7 @@ an unknown launch outcome, check `t3_thread_list` and retry only with the same
 ## Readiness and parallel work
 
 Reserve implementation and review capacity for active plans before preparing the
-next one. Independent plans run in parallel; dependent plans wait for the
+next one. Apply the [approved mode](../../t3-implementation-orchestrator/references/parallelism.md) to independent plans (preserve existing scheduling while pending); dependent plans wait for the
 producer's verified delivery (WAITING_DEPENDENCY with the exact revision or
 commit needed). Check for reciprocal waits before letting two plans pause on each
 other; route a cycle to a decision once.
@@ -43,7 +43,7 @@ Your orchestrators' completion notices and messages continue you (an
 orchestrator also sends each line you act on, because notices do not chain:
 [events](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)).
 A notice and a message with the same line are one event. On each: read its
-first line (after any `HUMAN NEEDED` lines); on a routine `PHASE n GREEN`,
+first line (after any `HUMAN NEEDED` lines); on a routine `PHASE n GREEN` that changes no capacity or dependencies,
 update the plan row only if the index needs it and end your turn quietly.
 A run started by a `NO ACTION:` notice ends with one line, its only tool call
 the failed-child check below when you wait on another orchestrator

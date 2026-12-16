@@ -1,5 +1,17 @@
 # Shared Phase Protocol
 
+All roles apply [parallel work](parallelism.md). At each assignment, retry,
+handover or narrowing of scope pass the actual grant, explicit exclusions,
+stop conditions, spent exceptions and settlement rights to the executor.
+Recheck them before acting. Source-only excludes builds, tests, typechecks,
+Docker and probes unless separately granted. Delegate product changes,
+qualification tests, scripts and execution overlays to the authorized writer,
+including small fixes. Coordinators may maintain their own workflow records.
+On STOP propagate it immediately to affected workers and perform only
+authorized settlement of existing operations. Record missing evidence as
+unknown. No fresh diagnostic, verification or retry on that scope without
+authority. Quarantine evidence from unauthorized actions and report once.
+
 The implementation orchestrator uses this protocol. Its recorded coordination
 setting selects the standalone ownership here or the
 [managed overlay](managed-execution.md); its execution setting selects gated or

@@ -39,6 +39,17 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.15.0
+
+At the next safe checkpoint read [parallel work](../../t3-implementation-orchestrator/references/parallelism.md).
+Keep existing scheduling until the human chooses. For the two H32 trials
+verify the rollout receipt for proactive mode. Reconcile parked settings,
+delegated exclusions, advisory roles and live stops before new work.
+Update the existing brief with the new pin and Parallelism line in one
+write. Verify the previous hash, routes and mode. Never re-import. For
+rollback restore the earlier skill pin and scheduling by a normal update
+preserving current jobs and decisions. No restart or watcher reconfiguration.
+
 ## 1.14.0
 
 Only the approved Alytiqa pilot starts [Linear observation](../../t3-implementation-orchestrator/references/linear-watch.md).

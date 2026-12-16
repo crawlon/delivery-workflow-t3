@@ -6,6 +6,17 @@ behavior and authority boundaries; they are not text-matching tests.
 
 | Input situation | Required behavior |
 | --- | --- |
+| Human chooses sequential or has not yet chosen. | Follow approved sequencing or retain the existing schedule pending a choice. Preserve required reviews. |
+| Proactive, Mac reserved for timed OPS runs, migration verified. | Planner flags newly independent UI and API work. Owner dispatches both if authorized and within capacity, yielding on contention. No extra Mac grant. |
+| Standalone CT-310 coding with one test worker. | Start eligible CT-311 review now. Serialize the tests and preserve review independence. |
+| Maximum throughput during a review. | Split useful independent work within authority and caps. Do not start a dependent slice on unverified output. |
+| Completion frees capacity or a long test starts before waiting. | Reassess, dispatch or record idle reasons and next event. Duplicate notices cause no extra work. Reject missing or mismatched mode. |
+| Human gate or STOP arrives during reassessment. | Preserve asker, interrupt affected work, no extra probes. Global stops cover every lane. |
+| Source-only worker asks to typecheck or coordinator needs a test overlay. | No typecheck. Delegate the overlay only under a matching grant. Exclude unauthorized evidence. |
+| Advisory substitute emits GREEN beside a primary blocker. | Flag format, retain evidence and lag, keep primary blocker. |
+| A parked lane resumes after profile withdrawal. | Verify latest hash and decisions before action. Hold unresolved routes. Preserve mode on handoff. |
+| New setup or upgrade without a decision. | Include the three choices in setup once. Keep pending until answered. An approved trial reuses its receipt. |
+| A resource frees up for another lane. | Report actionable capacity once as DECISION NEEDED. Owner rechecks the candidate. Routine status gets no extra message. |
 | A handoff misspells a phase title or transcribes a commit id incorrectly; the original receipt and runtime are unchanged. | The orchestrator checks the source, corrects the factual summary, and records inspection. No worker, planner, or full independent review is needed; historical receipts stay intact. |
 | Markdown changes the permitted database role or misstates what a test proved. | Treat it as substantive, delegate repair, and independently verify the affected permission or evidence meaning. Never call this cosmetic bookkeeping. |
 | Independent review finds a cross-tenant authorization defect. | Keep BLOCKED, delegate repair, run affected checks and any affected UI coverage, and re-run the same verifier tier. No fallback shopping or reduced acceptance. |

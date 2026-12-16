@@ -164,6 +164,20 @@ At review 3 summarize the trial and recommend what to keep, adjust or
 revert. For each unresolved question record the missing evidence and the
 next event that would allow a decision in the ledger.
 
+## H32 parallel work trial (T44)
+
+For each delivery run three scheduled reviews from verified adoption. Record
+dates, coverage and findings in T44. Reuse T43 evidence. For T36 pass
+`--role-thread-id ID` for each verified role (especially top-level provider
+switches). Compare equal windows with `--since` and exclusive `--until` in UTC,
+using `window_compactions` and window tokens. Sample decisions against actual
+receipts and independent opportunities. Measure avoidable idle time, time
+from verified readiness to dispatch, human reminders (target zero), accepted
+work/day, tokens per comparable phase and conflicts or rework due to overlap.
+Separate hard holds and capacity constraints. Mark unknowns and distinguish
+no opportunity from a missed one. Check T40–42 on every trial review. Flag
+overreach immediately. At review three recommend keep, adjust or revert.
+
 ## H31 Linear pilot (T38)
 
 For the next three reviews record dates and outcomes in T38. Inspect

@@ -307,7 +307,7 @@ check "every role skill has a Codex openai.yaml without implicit invocation" '(f
 
 check "review metrics count only real T3 role transcripts (self-test)" 'python3 -I "$plugin/../maintenance/tools/dw3-metrics.py" --self-test >/dev/null'
 
-check "compact briefs, concurrent updates, recovery and role routing" 'python3 -I "$here/brief.py"'
+check "parallelism wait checks, compact briefs, concurrent updates, recovery and role routing" 'python3 -I "$here/brief.py"'
 
 check "Linear gate observation, receipts, pagination, failure and handover" 'python3 -I "$here/linear-watch.py"'
 

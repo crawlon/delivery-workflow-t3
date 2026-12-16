@@ -1,5 +1,12 @@
 # Compact working briefs and routing · 1.13 trial
 
+Use the [wait check](parallelism.md#wait-check) on 1.15+ briefs.
+Before a parked role resumes, the coordinator and role compare its recorded
+profile hash, mode and decisions with the current authoritative snapshot
+and human changes. Resolve stale or withdrawn routes against receipts,
+update and read back the pin before dispatch. If unresolved hold the
+affected work. Never wake a parked role just to synchronize it.
+
 ## One writer and one active snapshot
 
 Use the installed plugin's `bin/pl-brief` (below, `B`) from the verified release
@@ -35,12 +42,13 @@ Use explicit "none" for an empty set and "unknown" for missing observations.
 Delivery: <stable delivery key without spaces>
 Role: @orchestrator/ops | g7 | <actual T3 thread id> | active
 Route: @owner | g2 | <owner thread id> | active
-Release: <absolute SKILL.md> @1.13.0 <hash and adoption receipt>
+Release: <absolute SKILL.md> @1.15.0 <hash and adoption receipt>
 Model: <approved route / configured route / observed execution, effort and tier>
 Workspace: <project, checkout, branch, HEAD, dirty ownership>
 Now: <goal, revision, phase, blocker and responsible actor>
 Authority: <modes, approval scope and exceptions, receipts, exclusions, profile and consent>
 Gates: <pending, consumed and refused actions, decision sources and repair counts>
+Parallelism: <mode> | <active work> | <available capacity> | <reason> | <next event>
 Jobs: <active task and thread handles, live operations and ownership>
 Evidence: <accepted results, open findings, validity, conformance and evidence pointers>
 Next: <next authorized action, actor and checkpoint>

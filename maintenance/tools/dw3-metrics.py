@@ -21,7 +21,11 @@ thread), a session T3 opens with a context handoff naming a role thread (a
 provider switch), and a job a role's delegated thread sent are delivery too.
 Codex's own approval reviewer (`codex-auto-review`) is skipped. Usage:
 
-  dw3-metrics.py --since 2026-12-03T00:00:00Z [--claude-root DIR] [--codex-root DIR ...]
+  window_compactions counts dated markers in [since, until). compactions
+  counts all markers through that cutoff. Supply --role-thread-id only for
+  each independently verified T3 role identity.
+
+  dw3-metrics.py [--until ISO] [--role-thread-id ID ...] --since 2026-12-03T00:00:00Z [--claude-root DIR] [--codex-root DIR ...]
   dw3-metrics.py --self-test
 """
 import argparse, collections, datetime as dt, glob, json, os, re, sys
@@ -86,7 +90,7 @@ def new_record(path, provider):
     return {"file": path, "provider": provider, "first": None, "last": None,
             "roles": collections.Counter(), "tags": collections.Counter(),
             "models": collections.Counter(), "tokens": {}, "session_tokens": {},
-            "compactions": 0, "messages": 0, "relevant": False, "opening": None}
+            "compactions": 0, "window_compactions": 0, "messages": 0, "relevant": False, "opening": None}
 
 
 # The first real user message decides the kind. Skip harness preambles
@@ -154,19 +158,25 @@ def job_of(text):
     return None
 
 
-def classify(r):
+SUCCESSOR = re.compile(
+    r"(?:Act as the [a-z]+ sub-agent for this task\.\s*)?"
+    r"(?:You are successor implementation orchestrator for [^\n]{1,200}?\. Canonical name "
+    r"|Startup only for \S+ @orchestrator/\S+ g\d+, )Orchestrator-[A-Za-z0-9-]+-g\d+\b")
+
+
+def classify(r, role_ids=()):
     """Named role first; then any stated job (a worker brief may carry the
     release pin too); then the pin alone."""
     t = r.pop("opening", None) or ""
     sender = r.pop("sender", None) or ""
     h = HANDOFF.match(t)
     if h:  # a provider switch: only the handed-off thread's id counts, never its summary
-        if ROLE_TID.search(h.group(1)):
+        if h.group(1) in role_ids or ROLE_TID.search(h.group(1)):
             return "role", None
         if h.group(1).startswith("thread:delegated-task:"):
             return "worker", None
         return "other", None
-    if ROLE_NAMED.search(t):
+    if SUCCESSOR.match(t) or ROLE_NAMED.search(t):
         return "role", None
     job = job_of(t)
     if job and (JOB_NAME.match(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
@@ -200,7 +210,7 @@ def stamp(r, t):
         r["last"] = max(r["last"], t) if r["last"] else t
 
 
-def scan_claude(path, since=None):
+def scan_claude(path, since=None, until=None):
     r = new_record(path, "claude")
     tok, win = collections.Counter(), collections.Counter()
     seen = set()
@@ -209,10 +219,15 @@ def scan_claude(path, since=None):
             o = json.loads(line)
         except ValueError:
             continue
+        when = ts(o.get("timestamp"))
+        if until is not None and when and when >= until:
+            continue
         stamp(r, o.get("timestamp"))
         note_cwd(r, o.get("cwd"))
         if o.get("subtype") == "compact_boundary":
             r["compactions"] += 1
+            if when and (since is None or when >= since):
+                r["window_compactions"] += 1
         msg = o.get("message") if isinstance(o.get("message"), dict) else None
         if not msg:
             continue
@@ -242,13 +257,16 @@ def scan_claude(path, since=None):
     return r
 
 
-def scan_codex(path, since=None):
+def scan_codex(path, since=None, until=None):
     r = new_record(path, "codex")
     before = {}
     for line in open(path, errors="replace"):
         try:
             o = json.loads(line)
         except ValueError:
+            continue
+        when = ts(o.get("timestamp"))
+        if until is not None and when and when >= until:
             continue
         stamp(r, o.get("timestamp"))
         p = o.get("payload") or {}
@@ -261,6 +279,8 @@ def scan_codex(path, since=None):
             r["cid"], r["parent_cid"] = p.get("id"), p.get("parent_thread_id")
         if typ == "compacted" or ptyp in ("context_compacted", "compacted"):
             r["compactions"] += 1
+            if when and (since is None or when >= since):
+                r["window_compactions"] += 1
         if typ == "turn_context" and p.get("model"):
             r["models"][p["model"]] += 1
         if typ == "event_msg" and ptyp == "token_count":
@@ -297,7 +317,7 @@ def subagent_parent(path):
     return None
 
 
-def collect(since, claude_roots, codex_roots):
+def collect(since, claude_roots, codex_roots, role_ids=(), until=None):
     cutoff = since.timestamp()
     out, scanned, parents = [], [], {}
     for roots, fn in ((claude_roots, scan_claude), (codex_roots, scan_codex)):
@@ -306,12 +326,12 @@ def collect(since, claude_roots, codex_roots):
                 try:
                     if os.path.getmtime(path) < cutoff:
                         continue
-                    r = fn(path, since)
+                    r = fn(path, since, until)
                 except OSError as e:
                     out.append({"file": path, "error": str(e)})
                     parents[path] = None
                     continue
-                r["kind"], r["job"] = classify(r)
+                r["kind"], r["job"] = classify(r, role_ids)
                 scanned.append(r)
                 parents[path] = r
 
@@ -319,12 +339,12 @@ def collect(since, claude_roots, codex_roots):
         """The parent session's record, scanned once; None when unreadable or missing."""
         if path not in parents:
             try:
-                p = scan_claude(path) if os.path.exists(path) else None
+                p = scan_claude(path, until=until) if os.path.exists(path) else None
             except OSError as e:
                 out.append({"file": path, "error": str(e)})
                 p = None
             if p is not None:
-                p["kind"], p["job"] = classify(p)
+                p["kind"], p["job"] = classify(p, role_ids)
             parents[path] = p
         return parents[path]
 
@@ -338,8 +358,8 @@ def collect(since, claude_roots, codex_roots):
             p = None
             if hit:
                 try:
-                    p = scan_codex(hit[0])
-                    p["kind"], p["job"] = classify(p)
+                    p = scan_codex(hit[0], until=until)
+                    p["kind"], p["job"] = classify(p, role_ids)
                 except OSError:
                     p = None
             codex_ids[cid] = p
@@ -540,6 +560,29 @@ def self_test():
               cx_line("2026-12-04T10:00:00Z", "session_meta", {"id": "kid-3", "parent_thread_id": "par-2", "cwd": "/x"}),
               cx_line("2026-12-04T10:00:00Z", "response_item", {"type": "agent_message", "content": [{"type": "input_text", "text": "Check skills/t3-implementation-orchestrator/ wording"}]}),
               cx_tok("2026-12-04T10:01:00Z", 20))
+        for lane, gen in (("ops", 14), ("coord", 22), ("ui", 39), ("coord", 23)):
+            start = (f"Startup only for D @orchestrator/{lane} g{gen}, " if gen == 23 else
+                     f"You are successor implementation orchestrator for D @orchestrator/{lane} g{gen}. Canonical name ")
+            opening = start + f"Orchestrator-d-{lane}-g{gen}."
+            expect(opening, classify({"opening": opening})[0] == "role")
+            expect("quoted " + lane, classify({"opening": "Explain this: " + opening})[0] == "other")
+        switch = "Context handoff (full_thread_summary):\nProvider context handoff. Thread: actual-id. Covered app runs: 1-436."
+        expect("verified Planner", classify({"opening": switch}, {"actual-id"})[0] == "role")
+        expect("unknown Planner", classify({"opening": switch + " actual-id"}, {"other-id"})[0] == "other")
+        with tempfile.TemporaryDirectory() as markers:
+            times = ["2026-12-0%dT10:00:00Z" % i for i in (1, 2, 3)]
+            for provider, scan in (("claude", scan_claude), ("codex", scan_codex)):
+                rows = []
+                for i, t in enumerate(times):
+                    if provider == "claude":
+                        rows.extend([json.dumps({"timestamp": t, "subtype": "compact_boundary"}) + "\n",
+                                     line("test", t=t, typ="assistant", mid=str(i), usage={"input_tokens": 10})])
+                    else:
+                        rows.extend([cx_line(t, "compacted", {}), cx_tok(t, (i + 1) * 10)])
+                write(markers, provider, *rows)
+                rec = scan(os.path.join(markers, provider), ts(times[1]), ts(times[2]))
+                expect("matched window " + provider, rec["compactions"] == 2 and
+                       rec["window_compactions"] == 1 and sum(rec["tokens"].values()) == 10)
         real_open = builtins.open
         def guarded_open(path, *a, **k):
             if os.path.abspath(str(path)) == locked:
@@ -614,6 +657,8 @@ def main():
     if "--self-test" in sys.argv[1:]:
         self_test()
     ap = argparse.ArgumentParser()
+    ap.add_argument("--role-thread-id", action="append", default=[])
+    ap.add_argument("--until", help="exclusive end of observation window")
     ap.add_argument("--since", required=True)
     ap.add_argument("--claude-root", default=os.path.expanduser("~/.claude/projects"))
     ap.add_argument("--codex-root", action="append",
@@ -624,8 +669,11 @@ def main():
         sys.exit("bad --since")
     codex_roots = a.codex_root or [os.path.expanduser("~/.codex/sessions"),
                                    os.path.expanduser("~/.codex/archived_sessions")]
-    out, totals = collect(since, [a.claude_root], codex_roots)
-    json.dump({"since": a.since, "totals": totals, "transcripts": out}, sys.stdout, indent=1)
+    until = ts(a.until)
+    if a.until is not None and (not until or not until.tzinfo or not since.tzinfo or until <= since):
+        ap.error("require timezone-aware --since < --until")
+    out, totals = collect(since, [a.claude_root], codex_roots, set(a.role_thread_id), until)
+    json.dump({"since": a.since, "until": a.until, "totals": totals, "transcripts": out}, sys.stdout, indent=1)
     print()
 
 

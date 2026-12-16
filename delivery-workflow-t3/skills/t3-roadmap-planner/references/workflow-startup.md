@@ -105,7 +105,10 @@ watching (otherwise "no backstop" is the default and recommended answer);
 whether successor handoffs are automatic (the default: an overseer launches
 the successor without asking) or manual (it asks the human before each launch)
 ([automatic handoffs](../../t3-implementation-orchestrator/references/sessions.md#automatic-handoffs));
-the weekly [quota pause](../../t3-implementation-orchestrator/references/shared-protocol.md#quota-guard)
+the [parallel work](../../t3-implementation-orchestrator/references/parallelism.md)
+choice if undecided (sequential, proactive recommended, or maximum throughput),
+limits, priority and exclusive resources. Preserve an existing choice.
+Include the weekly [quota pause](../../t3-implementation-orchestrator/references/shared-protocol.md#quota-guard)
 per provider (`quota: 95%` unless the human names another; it acts only where a
 quota reading exists, so record `quota=?` for a provider without one);
 and the assignment's end. State which execution grants carry forward and which
@@ -136,6 +139,7 @@ Architecture reference and invariants: [tracked path, invariant ids, last confor
 Planner review checkpoint, max interval and recovery route: [values].
 Workspace: [T3 project id and root folder, isolation shared | worktree, branch, HEAD, dirty paths and their owner].
 Your route and permitted fallback: [provider, model, effort, Codex service tier; approved row and selection source].
+Parallelism: [approved mode and source from Standing delivery practice, limits, scarce resources, priorities and next reassessment]. Pass through assignments and successors. No extra grants.
 Role profile: snapshot [absolute path of <planning-dir>/role-profile.json, committed revision]; source: [H5 answer receipt: thread id + item id, date]. Read it; it holds every resolved row (roles, implementer tiers, planning_worker, ui_reviewer, consultants, verifier by_author / provider_domain / confirm / adjudicator / chunk_review, the optional verifier.second and consultants.second, rollover). Restate it for visibility; ask only for a missing row or a proposed change, never re-approve the mapping. An owner passes the same path into each assignment and prompt.
 Settings: coordination [standalone | owner-managed]; execution [gated | autopilot]; handoffs [automatic | manual]; quota [95% | <pct> | off | ?, per provider]; tracker [line]; backstop [none | task id]; source: [approval].
 Authority: [each grant you rely on — launch, provider consent, messaging, autopilot envelope, planner writes — with its receipt: source thread id + item id (+ question item id for a bare "yes"); allowed actions, limits, gates]; provider consent: [providers and scope, with receipts].

@@ -32,6 +32,33 @@ def run(*args, data="", ok=True):
 
 
 with tempfile.TemporaryDirectory() as tmp:
+    target = Path(tmp) / "current.md"
+    run("update", target, "--expect", "new", data=body)
+    old = target.read_bytes()
+    pin = body.replace("@1.13.0", "@1.15.0")
+    run("check", target, "--parallelism", "proactive", ok=False)
+    tagged = pin.replace("/plugin/", "/plugin@0.0.1/")
+    run("update", target, "--expect", sha256(old).hexdigest(), data=tagged, ok=False)
+    assert target.read_bytes() == old
+    for row in ("", "auto | A | none | full | done", "proactive | A | UI | full | done",
+                "maximum | A | UI | blocked: | done", "proactive | A | UI | clear: UI | none",
+                "pending | A | UI | sequence | done", "sequential | A | none | full | done",
+                "maximum | none | none | full | done", "proactive | A | UI | idle | done",
+                "pending | A | UI | pending | answer\nParallelism: pending | A | UI | pending | answer"):
+        run("update", target, "--expect", sha256(old).hexdigest(),
+            data=pin + ("Parallelism: " + row if row else ""), ok=False)
+        assert target.read_bytes() == old
+    for row in ("pending | A | UI | pending | answer", "sequential | A | UI | sequence | done",
+                "maximum | A | none | full | done", "proactive | A | UI | blocked: Mac | release",
+                "proactive | none | UI | clear: UI | closure"):
+        run("update", target, "--expect", sha256(target.read_bytes()).hexdigest(),
+            data=pin + "Parallelism: " + row)
+        run("check", target, "--parallelism", row.split()[0])
+        run("recover", target, sha256(old).hexdigest())
+    run("check", target, "--parallelism", "maximum", ok=False)
+
+
+with tempfile.TemporaryDirectory() as tmp:
     for adjacent in (False, True):
         base = Path(tmp) / str(adjacent)
         base.mkdir()
