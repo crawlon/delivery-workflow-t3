@@ -1,6 +1,6 @@
 # delivery-workflow-t3 review ledger
 
-Last review: 2026-12-13T05:30:26Z ([reviews/2026-12-13.md](reviews/2026-12-13.md)). Next window starts there.
+Last review: 2026-12-16T05:30:30Z ([reviews/2026-12-16.md](reviews/2026-12-16.md)). Next window starts there.
 Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 
 ## Reviewed threads
@@ -11,6 +11,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-10 | Round 4 `dw3r4`: Planner-dw3r4-g1 (edeb7724, items 0–149 at 400–500 chars); Owner-dw3r4-g1, Orchestrator-E-g1, Orchestrator-F-g1 by metrics, briefs and titles only. |
 | 2026-12-11 | First real deliveries. A-team: Planner-ateam-g23 (6dae60ee, start and items 4615–4645), Owner-ateam-g22 (sampled runs; P4 respond checked in transcripts `da802ed7`/`73e2bece`), Orchestrator-ateam ops-g13, ui-g36, identity-g8/g9, hermes-g11, t3-g24, coord-g19/g20 and their job threads (records, titles, sampled items). CT-259: Planner-ct259-g14 (19356bca), Orchestrator-ct259-g43 (records and sampled items). Four read-only workers. |
 | 2026-12-13 | A-team: Planner g23 (6dae60ee, activities 9111–9139), Owner g22 (brief, late items and live options), T3 g25 (runs 3–4), COORD g21 (runs 5–7), OPS g20 and selected successors (briefs, runs, startup). CT-259: Planner g14 (19356bca, PR #94 items 1732/1734 and G4b stop), Orchestrator g43 (PR #93 items 577–590, G4b stop). Adoption source item 88294135. Other roles and jobs by title/records. |
+| 2026-12-16 | A-team Planner g23 (9727, 12505, 13454, 13485–86), Owner g22, COORD g23 (1227, 2360, 2725, 3957, 4766), OPS g29 (4149–51, 5045), UI g39, Hermes g15, Identity g9, T3 g38. CT-259 Planner g14 (3584, 5281, 5860–64, 6370, 6385, 7103), execution g43 (4905, 9970), three failed jobs and 40 advisory titles. Rollout receipts 2491 and 2828. Links and samples in report. |
 
 ## Open recommendations
 
@@ -50,11 +51,14 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T32 | 2026-12-11 | Claude sibling F2 (a planner opened a PR with no typed human turn): CT-259's draft PR #93 was opened on a planner message after "T3 is back. Go on as you were.", with no PR-specific receipt. `shared-protocol.md` → Who writes what: only the coordinator opens a pull request, at a milestone, on a recorded go-ahead or standing exception. | done 2026-12-11 in 1.11.0 (H26) |
 | T33 | 2026-12-11 | A role moved provider by T3's in-thread switch (Owner-ateam-g22, Claude Opus → Codex `gpt-6.2-sol`, at the human's hand, to cut Claude usage: the owner was 632M of A-team's ~2.07B Claude tokens since 2026-12-10). The skill has no step for it; the owner's handoff path would leave every lane's notices waking the retired Claude owner until each lane hands off. The thread kept its id and children, re-read its 1.11.0 skill and recorded its runtime, but at low effort (the composer default, not the profile's). Proposed: sanction the in-thread provider switch for owner and orchestrators: re-read SKILL.md at the pin, index and brief, compare model and options with `t3_thread_configure` against the profile (ask when they differ), record the new route; the human's typed change is a new H5 answer for that row, and a planner/owner split triggers A11's consultant question. One scenario. | open: human asked to carry it into this review. F1 adds five Sol-executed turns after Astra was requested in two lanes. Verify execution on first completed turn where reported. Use ordinary handoff on confirmed mismatch and seek host rebinding fix |
 | T34 | 2026-12-13 | F2/H19: CT-259 C9 printed the reviewed PR head in the acceptance line, which g43 copied. Planner recorded the actual equal-tree squash integration SHA. Clarify in DESIGN if needed, print the reviewed candidate from the gate and have the accepting role send the verified integration SHA after merge. Add one squash scenario and script case. | proposed |
-| T35 | 2026-12-13 | F3/H20: Planner g23 events 9117–9118 and 9137–9138 repeated status or unchanged questions after owner completion notices. Tighten repeat receipt handling. T3 change for the remaining T26 wake gap: opt-in notices for explicit sends, questions and failures. | 1.13.0 repeat handling on trial, native wake control open |
-| T36 | 2026-12-13 | F4: nine A-team successor transcripts (6 Codex, 3 Claude) totaling 246.02M window tokens were in other. Attribute by verified T3 identity, then recognized successor openings, with quote-only negative cases. Replaces the remaining classification follow-up to T28. | proposed |
-| T37 | 2026-12-14 | H30 trial from each verified adoption. Start with the [1.13.1 rollout checks](delivery-workflow-t3.md#first-review-after-1131). Evaluate the four components independently in the next three scheduled reviews. Record dates and outcomes here. | 0/3 reviews |
-| T38 | 2026-12-15 | H31 Alytiqa Linear pilot. Compare detection against checkpoint reads, quiet runs and handovers. | 0/3 reviews |
-| T39 | 2026-12-15 | Every review from Dec 16. Check stock T3 Linear setup and alternatives under [Harness drift](delivery-workflow-t3.md#harness-drift). Record dated result and remaining manual steps. No custom build dependency. | recurring |
+| T35 | 2026-12-13 | F3/H20: Planner g23 events 9117–9118 and 9137–9138 repeated status or unchanged questions after owner completion notices. Tighten repeat receipt handling. T3 change for the remaining T26 wake gap: opt-in notices for explicit sends, questions and failures. | Dec 16 trial: 13485–86 repeated status and an ask after a native wake. No second dispatch seen. Native wake control open |
+| T36 | 2026-12-13 | F4: nine A-team successor transcripts (6 Codex, 3 Claude) totaling 246.02M window tokens were in other. Attribute by verified T3 identity, then recognized successor openings, with quote-only negative cases. Replaces the remaining classification follow-up to T28. | Dec 16 recurred, five transcripts and 1,153.91M tokens including a planner switch. Proposed. |
+| T37 | 2026-12-14 | H30 trial from each verified adoption. Start with the [1.13.1 rollout checks](delivery-workflow-t3.md#first-review-after-1131). Evaluate the four components independently in the next three scheduled reviews. Record dates and outcomes here. | 1/3 Dec 16. Ten originals and parents recovered, 16 directions pass. Keep history and compact briefs on trial. Adjust stale profile and repeat handling (T42, T35). Savings unknown. |
+| T38 | 2026-12-15 | H31 Alytiqa Linear pilot. Compare detection against checkpoint reads, quiet runs and handovers. | 1/3 Dec 16. 15/15 matched and acknowledged, seven own, six delivered, two initial delays over five minutes. 633 scans, cumulative errors and missed intervals unknown. Continue pilot evaluation. |
+| T39 | 2026-12-15 | Every review from Dec 16. Check stock T3 Linear setup and alternatives under [Harness drift](delivery-workflow-t3.md#harness-drift). Record dated result and remaining manual steps. No custom build dependency. | Dec 16 baseline. Stable 0.1.16, installed 6253 and public 6303. Guided Settings gate and manual readback, queue to verified Planner, checkpoints on gaps. No complete native subscription or MCP gate write/readback verified. Recurring. |
+| T40 | 2026-12-16 | F1. Bind worker and coordinator actions to exclusions in shared-protocol.md. Delegate overlays and qualification code. After STOP use only authorized settlement. Two Docker probes, three typechecks and direct code edits. | proposed |
+| T41 | 2026-12-16 | F2. Keep the H25 advisory output format across substitute providers in agent-prompts.md. Compare item outcomes and added time. Five SubQ verdicts included a green beside a primary blocker. | proposed |
+| T42 | 2026-12-16 | F4. In working-brief.md use the verified release in the example and compare dormant profile pins with current decisions before resumption. Identity and T3 acknowledged the new route but kept stale files. | proposed |
 
 ## Trend
 
@@ -64,6 +68,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-10 | 1 smoke round (r4, 1.5.0) | 3 landed, 0 repairs | ≈ 10.2M | ≈ 25 (toy phases) | 1.33 | 66 min wall, 46 min human wait; 7/20 planner runs no-op; metrics repaired by hand again (F1) |
 | 2026-12-11 | 2 real (A-team 6 lanes managed; CT-259 standalone), both migrated in on 1.9.0 | 21 landed (A-team 18, CT-259 3) | A-team ≈ 185M, CT-259 ≈ 42M | ≈ 9.7 (metrics classes) | A-team ≈ 1.4, CT-259 ≈ 4.3 | planner 594 runs, ≈ 63% no-op (F3); agent filled another thread's human form (F1); 256M misfiled as other (F5) |
 | 2026-12-13 | 2 real (A-team managed; CT-259 standalone), both adopted 1.11.0 | 22 branch units (A-team 16, CT-259 6), CT-259 had 2 additional milestone merges | A-team ≈ 290M, CT-259 ≈ 99M | ≈ 17.7 after 246.02M classification correction | unavailable | T3 ran five turns on the old model (F1). H19 held C8 and cleared C9, with a squash-record clarification (F2). |
+| 2026-12-16 | 2 real, A-team managed and CT-259 standalone. H28 observation 1/3 | 4 + 4 first-parent landings, plus PR #96 | A-team 1356.93M, CT 520.73M, all window work allocated | 13.3 observed, incomplete worker coverage | unknown | 14 new lane generations, 305 window role markers. F1 scope deviations, F2 advisory verdicts, F3 T36 recurred (1,153.91M), F4 parked profile lag. |
 
 ## Sync log: Claude sibling
 
@@ -87,6 +92,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-14 | `b7be678` (Claude 1.8.10) | Release 1.13.0 | Verdict-count clarification separate. Preserve repair counts in live state. |
 | 2026-12-14 | `b7be678` (Claude 1.8.10) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |
 | 2026-12-15 | `1ff2068` | Release 1.14.0 | No sibling tracker changes. Local gated pilot. |
+| 2026-12-16 | `1ff2068` | Dec 16 review, Dec 14 Claude review and ledger | Zero commits. H13 covers settled review counts. Watch consults. H29 covers coordinator upgrade. No evidence for changing reviewer tiers. Their scanner and inactivity are local. |
 
 ## Sync log: Codex sibling
 
@@ -110,3 +116,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-14 | `3f982a8` (Codex 1.8.5) | Release 1.13.0 | No new commits. Review notes not read: Operation not permitted. |
 | 2026-12-14 | `3f982a8` (Codex 1.8.5) | Release 1.13.1 | No changes since 1.13.0. History guard and decision readback are local fixes. |
 | 2026-12-15 | `3f982a8` | Release 1.14.0 | No sibling tracker changes. Local gated pilot. |
+| 2026-12-16 | `3f982a8` | Dec 16 review | Zero commits. CURRENT_REVIEW.md, HANDOFF.md and newest note not read: Operation not permitted. T3 remains open. |
