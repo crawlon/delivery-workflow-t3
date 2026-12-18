@@ -39,6 +39,16 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.15.1
+
+At a safe checkpoint reconcile [standing decisions](../../t3-implementation-orchestrator/references/working-brief.md#changed-standing-decisions)
+against human receipts before forwarding. Keep proactive mode and existing
+grants. Apply the [authorization block](../../t3-implementation-orchestrator/references/shared-protocol.md#bounded-authorization)
+and [advisory checks](../../t3-implementation-orchestrator/references/agent-prompts.md#second-opinion)
+on the next dispatch and intake, including active returns. No restart.
+For the existing CT-259 task follow [watch recovery](../../t3-implementation-orchestrator/references/linear-watch.md#recovery-and-health).
+No new subscription, issue, permission or timer.
+
 ## 1.15.0
 
 At the next safe checkpoint read [parallel work](../../t3-implementation-orchestrator/references/parallelism.md).

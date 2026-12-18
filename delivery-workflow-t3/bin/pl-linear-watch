@@ -122,15 +122,33 @@ def eligible(state):
     return [event for event in pending(state).values() if event.get("attempts", 0) < 3]
 
 
+STALE = 300
+
+
+def record_success(state, now):
+    prior = state["success"] or state["start"]
+    gap = max(0, now - prior)
+    state["last_gap_seconds"] = gap
+    state["max_gap_seconds"] = max(gap, state.get("max_gap_seconds", 0))
+    if gap >= STALE:
+        state["gap_count"] = state.get("gap_count", 0) + 1
+        state.setdefault("reconcile_from", prior)
+        state["gap_end"] = now
+    state.update(success=now, scans=state["scans"] + 1, failures=0, retry=0, error=None)
+
+
 def gate(state, thread, now):
     if state["mode"] == "paused" or now < state["retry"]:
         return False
+    state["stage"] = "planner"
     require(planner(state, thread) == state["generation"], "generation changed")
+    state["stage"] = "linear_read"
     for key, event in scan(state).items():
         if key in state["own"]:
             event.update(ack=now, receipt=state["own"][key])
         state["events"].setdefault(key, event)
-    state.update(success=now, scans=state["scans"] + 1, failures=0, retry=0, error=None)
+    record_success(state, now)
+    state["stage"] = "pre_notify"
     if state["mode"] != "notify" or state["lease"] > now or not eligible(state):
         return False
     require(planner(state, thread) == state["generation"], "generation changed")
@@ -155,8 +173,13 @@ def execute(args, path):
         save(path, state)
         return 0
     state = json.loads(path.read_text())
+    age = max(0, now - (state["success"] or state["start"]))
     if op == "health":
         print(json.dumps({**{k: v for k, v in state.items() if k not in ("events", "own")},
+                          "age_seconds": age, "stale": age >= STALE,
+                          "needs_reconciliation": age >= STALE or "reconcile_from" in state,
+                          "late_own_events": sum(k in state["own"] and bool(e.get("attempts"))
+                                                 for k, e in state["events"].items()),
                           "exhausted": len(pending(state)) - len(eligible(state)),
                           "total": len(state["events"]), "pending": len(pending(state))}))
         return 0
@@ -170,21 +193,37 @@ def execute(args, path):
     else:
         require(args.thread == state["thread"], "wrong destination")
         if op == "gate":
+            state.setdefault("diagnostics_since", now)
+            state.setdefault("failed_attempts", 0)
+            state.setdefault("gap_count", 0)
             try:
                 wake = gate(state, args.thread, now)
-            except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+            except Exception as error:
+                state["failed_attempts"] += 1
+                state["last_failure"] = dict(at=now, stage=state.get("stage", "gate"),
+                                             error=type(error).__name__)
                 state["failures"] += 1
                 state.update(error=type(error).__name__, retry=now + min(900, 60 * 2**min(4, state["failures"])))
                 wake = False
+            state.pop("stage", None)
             save(path, state)
             return 0 if wake else 1
         require(planner(state, args.thread) == state["generation"], "generation changed")
         if op == "mode":
             if args.mode == "notify":
-                require(not pending(state), "reconcile observation backlog first")
+                require(not pending(state) and "reconcile_from" not in state, "reconcile observation backlog and gaps first")
                 require(state["mode"] == "observe" and state["scans"] >= 2 and not state["failures"] and
                         now - state["success"] < 300 and args.verified, "verify observation first")
             state.update(mode=args.mode, lease=0)
+        elif op == "reconcile":
+            require(state["mode"] != "paused", "inactive planner")
+            require("reconcile_from" in state and args.gap == state["gap_count"],
+                    "no matching scan gap")
+            require(age < STALE and not state["failures"] and not pending(state)
+                    and args.receipt.strip(), "need fresh coverage, empty inbox and checkpoint receipt")
+            state["last_reconciliation"] = dict(start=state.pop("reconcile_from"),
+                                                end=state["gap_end"], gap=args.gap,
+                                                receipt=args.receipt, at=now)
         elif op == "inbox":
             if state["mode"] == "notify":
                 for event in pending(state).values():
@@ -203,6 +242,8 @@ def execute(args, path):
                 state["own"][key] = args.receipt
                 if key in pending(state):
                     state["events"][key].update(ack=now, receipt=args.receipt)
+            if not pending(state):
+                state["lease"] = 0
         elif op == "ack":
             require(args.receipt.strip(), "receipt required")
             for key in args.keys:
@@ -222,7 +263,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("init", "health", "gate", "inbox", "ack", "own", "mode", "pause", "rebind"):
+    for name in ("init", "health", "gate", "inbox", "ack", "own", "reconcile", "mode", "pause", "rebind"):
         cmd = sub.add_parser(name)
         if name not in ("health", "pause"):
             cmd.add_argument("thread")
@@ -236,6 +277,9 @@ def main():
         if name == "mode":
             cmd.add_argument("mode", choices=["observe", "notify"])
             cmd.add_argument("--verified", action="store_true")
+        if name == "reconcile":
+            cmd.add_argument("gap", type=int)
+            cmd.add_argument("receipt")
         if name in ("ack", "own"):
             cmd.add_argument("receipt")
             cmd.add_argument("keys", nargs="+")

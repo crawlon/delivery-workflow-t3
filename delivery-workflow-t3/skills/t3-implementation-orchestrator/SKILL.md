@@ -34,6 +34,11 @@ mechanism, `mcp__t3_code__orchestrator_capabilities`).
 
 ## Working state and events
 
+Apply [exact assignment limits](references/shared-protocol.md#bounded-authorization)
+before dispatch and execution. [Update live decisions](references/working-brief.md#changed-standing-decisions)
+before forwarding. Use [advisory checks](references/agent-prompts.md#second-opinion)
+when commissioning or receiving second opinions.
+
 Apply [parallel work](references/parallelism.md) at startup, on changed
 capacity or dependencies, after recovery and before waiting. Carry the
 approved mode and its source forward. Reconcile parked profiles before use.

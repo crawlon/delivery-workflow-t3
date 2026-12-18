@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.15.1 — 2026-12-18
+
+Carry the named check and exact operation limits into every assignment.
+Keep advisory templates separate and flag malformed returns. Replace
+superseded live settings at source. The Linear watcher records scan gaps,
+failed attempts and late own receipts. Reconcile gaps at checkpoints.
+Existing schedules need both the gate and prompt updated in place.
+
+Claude sibling: `1ff2068`, unchanged. Dec 14 review covered in Dec 18 review.
+Codex sibling: `3f982a8`, unchanged. Weekly notes not read (Operation not permitted).
+
 ## 1.15.0 — 2026-12-16
 
 H32 offers three scheduling modes and checks capacity before waiting.

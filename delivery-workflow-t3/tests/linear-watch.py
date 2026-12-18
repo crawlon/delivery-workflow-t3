@@ -116,3 +116,44 @@ print(open('second' if cursor else 'first').read())
     assert failed["success"] == prior["success"] and failed["failures"] == 1
     assert failed["retry"] > time.time() and failed["pending"] == 1
     assert not (folder / "watch.json").stat().st_mode & 0o077
+
+    assert failed["failed_attempts"] == 1 and failed["last_failure"]["stage"] == "linear_read"
+    run("gate", "p2", rc=1)  # backoff is not another failure
+    assert run("health")["failed_attempts"] == 1
+    run("ack", "p2", "edit", *run("inbox", "p2"))
+    first([change])
+
+    def age(seconds):
+        state = json.loads(journal.read_text())
+        state.update(success=time.time() - seconds, retry=0)
+        journal.write_text(json.dumps(state))
+        return state["success"]
+
+    boundary = age(2600)
+    assert run("health")["stale"]
+    run("gate", "p2", rc=1)
+    gap = run("health")
+    assert gap["failures"] == 0 and gap["failed_attempts"] == 1
+    assert gap["needs_reconciliation"] and gap["reconcile_from"] == boundary
+    age(400)
+    run("reconcile", "p2", "1", "too-early", rc=2)
+    run("gate", "p2", rc=1)
+    run("gate", "p2", rc=1)
+    gap = run("health")
+    assert gap["gap_count"] == 2 and gap["max_gap_seconds"] >= 2600
+    assert gap["last_gap_seconds"] < 300 and gap["reconcile_from"] == boundary
+    run("mode", "p2", "notify", "--verified", rc=2)
+    run("reconcile", "p2", "1", "old", rc=2)
+    run("reconcile", "p2", "2", "verified")
+    assert not run("health")["needs_reconciliation"]
+    assert run("health")["last_reconciliation"]["start"] == boundary
+    run("mode", "p2", "notify", "--verified")
+    row["id"] = "late"
+    first([change])
+    run("gate", "p2")
+    run("own", "p2", "late-write", "CT-1/comments/late@" + row["editedAt"])
+    assert run("health")["late_own_events"] == 1 and run("health")["lease"] == 0
+    row["editedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    first([change])
+    run("gate", "p2")
+    assert len(run("inbox", "p2")) == 1

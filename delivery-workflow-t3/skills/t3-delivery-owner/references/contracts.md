@@ -66,6 +66,9 @@ unknowns and next planning action — see [progressive planning](progressive-pla
 
 ## Assignment
 
+Use [bounded authorization](../../t3-implementation-orchestrator/references/shared-protocol.md#bounded-authorization)
+for each assignment and revision.
+
 Owner writes, orchestrator acknowledges. Assign outcomes and invariants; delegate
 technical choices and repairs inside them. Mark mandatory mechanisms as
 restrictions with their reason and source.
@@ -79,7 +82,8 @@ Canonical plan path/revision and assigned phase range:
 Skill: <plugin root>/skills/t3-implementation-orchestrator/SKILL.md at the release pin; coordination: owner-managed;
 execution: gated | autopilot (original mode authority); handoffs: automatic | manual; quota: <pct> | off | ?:
 T3 project, isolation (shared | worktree), exact worktree, branch and baseline HEAD:
-Allowed areas/resources, shared interfaces, exclusions; hard limits and their sources:
+Allowed areas/resources and shared interfaces:
+Grant / Allow / Exclude / Check / Stop (expand the five lines from Bounded authorization):
 Security/privacy/compatibility invariants; mandatory restrictions and sources:
 Architecture reference, numbered invariant ids the slices touch, accepted exceptions:
 Delegated technical choices; reserved owner/human decisions; design pointer:

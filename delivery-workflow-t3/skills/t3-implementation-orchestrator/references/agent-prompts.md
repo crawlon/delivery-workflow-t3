@@ -10,6 +10,10 @@ on every route, with the [two-line header](#role-first-line-tags). The receiving
 text: it has no plugin agent definition, so every prompt carries its role,
 prohibition and output block inline.
 
+After the two-line header include the five [authorization lines](shared-protocol.md#bounded-authorization)
+for every dispatch. Repeat controlling constraints inline even when the
+phase brief is linked. Resolve conflicts before sending.
+
 **Write once, point by path.** Everything an orchestrator writes stays in its
 context until handoff, so don't restate the same text in each prompt:
 - Keep these files in a `briefs/` folder beside the role's durable state,
@@ -265,6 +269,12 @@ EVIDENCE:
 
 ## Second opinion
 
+Before every advisory dispatch, including a free-only substitute, replace
+any primary output instructions in the prompt **and assigned brief** with
+the items-only block below. If a shared file asks for a verdict, pass only
+the relevant evidence excerpts. Check the assembled task for conflicting
+requests and correct them before sending. Preserve route limits and H25.
+
 Carry the exact advisory contract below through every approved substitution,
 retry and provider change. Never substitute the primary verdict template.
 Reject verdict language (including GREEN or RED) as a format violation.
@@ -308,6 +318,13 @@ DRIFT:
 - none, or <invariant id>: at risk | breached — file:line — evidence
 - conformance only: lines changed per module; files outside the map; reference matches | stale: what differs
 ```
+
+At intake require SECOND OPINION, SIMPLICITY and DRIFT in order with
+items or explicit none. Check verdict language case-insensitively. Label
+any mismatch `advisory format violation` in the existing record. Keep the
+raw response as evidence, discard any verdict and extract only concrete,
+independently verifiable observations. Give them credit only upon confirmation.
+Do not start a replacement solely for formatting or delay the primary gate.
 
 Handle the result like this:
 - Its `SIMPLICITY` items join the recorded findings (phase review) or the

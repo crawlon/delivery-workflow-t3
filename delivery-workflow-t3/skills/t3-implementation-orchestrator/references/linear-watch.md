@@ -39,6 +39,7 @@ Use this prompt with the absolute B, D and T filled in.
 
 > Linear watch. Verify active claim, generation, current binding and notify
 > mode for this delivery. If stale, paused or observing, stop without action.
+> Check health and reconcile outstanding gaps at the first checkpoint.
 > Read the pinned linear-watch.md and run "B" "D" inbox "T". Reconcile
 > pending events and prior receipts individually. Record the verified
 > disposition of each event before acknowledgement. No action on empty.
@@ -82,6 +83,33 @@ restart. No task on a second machine. Sleeping or offline time delays checks.
   observation again. Never count an empty sample as evidence of detection.
 
 ## Recovery and health
+
+At each checkpoint check health, including after a quiet period. At age
+≥300 seconds use direct reads immediately. A recovered scan keeps
+`needs_reconciliation` true. At the first checkpoint reconcile all registered
+issues from `reconcile_from` (or last success/start while stale) through the
+latest gap and current checkpoint against independent paged Linear reads,
+exact inbox keys and prior receipts. Process missing changes under normal
+authority. Record interval, discrepancies, evidence and dispositions. After
+a fresh successful scan, empty inbox and verified coverage use
+`"$B" "$D" reconcile "$T" "$gap_count" "$receipt"` with the observed count.
+Read back health. If the count changed or evidence is incomplete, repeat
+the comparison for the outstanding interval before relying on alerts.
+No automatic clearance, timer wake or change to event acknowledgement.
+
+From `diagnostics_since`, compare last and max gap seconds, gap count,
+failed attempts, last failure time, stage and error class with T3 run history.
+A linear_read failure can be CLI, connectivity, parsing or service related.
+An interval without an observed attempt has unknown cause. Counts exclude
+lock conflicts, pre-journal failures and skipped runs. Older history is
+unknown. Late own events count exact registered revisions with a prior
+wake attempt. Register promptly after verified readback. A queued turn can
+still arrive empty. Never suppress by author or drop other pending changes.
+
+For an in-place upgrade verify both saved gate and prompt point at the
+new release with the existing directory, destination and cadence. Preserve
+the journal, verify a real timer scan and reconcile any gap. Never use
+Run now. Restore both paths together for rollback and keep manual coverage.
 
 Review health for mode, issues, last successful scan (epoch seconds),
 failures, retry, pending and exhausted counts and requested turns. A request is not proof

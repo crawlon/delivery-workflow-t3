@@ -403,6 +403,30 @@ launching an idle successor.
 
 ## Bounded authorization
 
+Include this compact block in **every** assignment and worker dispatch,
+including retries, replacements, parallel tasks and changes of scope.
+Copy the controlling terms from the verified grant. Use explicit
+`none` where appropriate. A missing or ambiguous term cannot grant access.
+
+```text
+Grant: <source, revision, actor and exact targets>
+Allow: <operations, paths, permitted edits and effects>
+Exclude: <prohibitions including commands, scratch, notes and memory>
+Check: <named check, authority to measure, exact thresholds, logic and timing>
+Stop: <predicates, retry bounds, authorized settlement and reporting>
+```
+
+Dispatcher compares the block with the source before sending. Executor
+checks it before acting and on changes. Use only the named check and
+authorized observations. If it fails, is unavailable or cannot be measured
+within the grant, report readings or the gap and stop affected work.
+Never substitute a looser guard. A private draft does not permit applying
+a scratch patch. No commands includes no diagnostic or no-op command.
+A permitted file does not authorize unrelated edits. Keep personal notes,
+indexes and memory outside custody unless expressly included. Verify actual
+effects against the block before accepting evidence. Preserve and report
+deviations without self-authorizing cleanup or a repeat.
+
 Use the existing phase approval or autopilot envelope to name targets, allowed
 actions, risks, incidental effects, repair/retry bounds and exclusions. Reuse
 explicit authority from the thread: ordinary steps, approved verifier use and

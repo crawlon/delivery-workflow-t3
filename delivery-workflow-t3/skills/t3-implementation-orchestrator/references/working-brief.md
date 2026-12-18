@@ -7,6 +7,17 @@ and human changes. Resolve stale or withdrawn routes against receipts,
 update and read back the pin before dispatch. If unresolved hold the
 affected work. Never wake a parked role just to synchronize it.
 
+## Changed standing decisions
+
+The role receiving a verified change first replaces superseded settings
+in its own active brief, including Model, Now, expiry, counts, exceptions
+and Next where affected. Record the source, effective scope and replacement
+in standing practice under its writer. Read back the live fields before
+forwarding the change once. Retain the old ruling only as history. An
+urgent stop is immediate even if a write fails. Hold conflicting work until
+the correction is verified. Active recipients update their own snapshots
+before acting. Parked roles reconcile on resume without a sync wake.
+
 ## One writer and one active snapshot
 
 Use the installed plugin's `bin/pl-brief` (below, `B`) from the verified release
@@ -42,7 +53,7 @@ Use explicit "none" for an empty set and "unknown" for missing observations.
 Delivery: <stable delivery key without spaces>
 Role: @orchestrator/ops | g7 | <actual T3 thread id> | active
 Route: @owner | g2 | <owner thread id> | active
-Release: <absolute SKILL.md> @1.15.0 <hash and adoption receipt>
+Release: <absolute SKILL.md> @1.15.1 <hash and adoption receipt>
 Model: <approved route / configured route / observed execution, effort and tier>
 Workspace: <project, checkout, branch, HEAD, dirty ownership>
 Now: <goal, revision, phase, blocker and responsible actor>
