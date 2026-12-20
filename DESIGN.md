@@ -50,6 +50,7 @@ document disagree, this document wins until the rule file is fixed.
 | H33 | Carry exact operation and resource limits into each assignment. Enforce advisory-only output at dispatch and intake. Persist Linear scan gaps and failures and reconcile after stale intervals. Replace superseded decisions in the active source before forwarding. Keep parked roles asleep. (Dec 18, F2–F5) | human |
 | H34 | In proactive and maximum modes maintain a ready queue, challenge sequencing and seek work outside occupied resources. Dispatch eligible work before waiting. Planner checks coordinator action. Validate decisions and measure unnecessary reminders (target zero) over three reviews per delivery. Preserve H32 boundaries and mandatory stops. (2026-12-20) | human |
 | H35 | New Planner, Owner and Orchestrator threads including successors are independent top-level T3 threads. Keep temporary jobs on existing worker routes. Logical overseers coordinate by explicit messages. Migrate existing bindings at authorized handoffs without forced restarts. (2026-12-20) | human |
+| H36 | CT-259 uses one stable timer command. Verify the actual schedule destination, active brief and exclusive claim before scanning and waking. Expose binding errors and separate manual and scheduled evidence. Restore notifications only after verified observation. | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -77,6 +78,7 @@ reversible by one edit and listed so a review can challenge it):
 | A19 | Keep one outstanding coverage interval from the first stale boundary through the latest gap, with a generation counter and checkpoint receipt. Distinguish observed gate failures from intervals without telemetry. | A resumed scan hides an outage unless the obligation survives success. Idle timers must stay quiet. |
 | A20 | Check candidate outcomes and idle resource coverage at voluntary waits on 1.16+ briefs via check --parallelism. Allow snapshots of work in progress. | Capture stops and unfinished decisions safely. Receipts still need independent review. |
 | A21 | Use explicit startup ACK and verify first-run state. Keep legacy notice rules only for actual delegated edges. H7/H8/H20 follow current assignments for independent roles. | First-run notification is best effort. A root has no parent to wake or stop it. |
+| A22 | Read only the registered local scheduled task via SQLite in read-only mode. Fail closed on unavailable or changed schema. Keep checkpoint reads. | The gate receives no destination argument from T3 and schedule tools omit the saved command. |
 
 ## T3 mechanics (the only harness this edition supports)
 

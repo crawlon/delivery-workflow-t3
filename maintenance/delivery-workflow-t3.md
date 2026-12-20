@@ -199,6 +199,11 @@ and any overreach. Continue reporting reminders and idle time thereafter.
 
 ## H31 Linear pilot (T38)
 
+For T52 check binding_error, timer_stale, two distinct timer slots and
+actual saved destination after migration. Separate manual coverage from
+scheduled scans and verify observation, reconciliation and notification
+status at the next review and next handover.
+
 For the next three reviews record dates and outcomes in T38. Inspect
 [watch health](../delivery-workflow-t3/skills/t3-implementation-orchestrator/references/linear-watch.md#recovery-and-health)
 and the actual T3 destination. Compare an independent sample to event keys,

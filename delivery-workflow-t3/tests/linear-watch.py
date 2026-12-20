@@ -157,3 +157,92 @@ print(open('second' if cursor else 'first').read())
     first([change])
     run("gate", "p2")
     assert len(run("inbox", "p2")) == 1
+
+    # Upgrade the existing journal without dropping its receipts.
+    import sqlite3
+    import shlex
+    claim = root / "planner-pilot-g2"
+    claim.write_text("p2\n")
+    db = root / "scheduler.sqlite"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE scheduled_tasks(task_id,project_id,thread_id,enabled,thread_mode,"
+                "send_mode,gate_script,schedule_json,next_run_at)")
+    command = shlex.join([str(bin_dir / "pl-linear-watch"), str(folder.resolve()), "timer"])
+    def schedule(thread="p2", gate=command, elapsed=1):
+        con.execute("DELETE FROM scheduled_tasks")
+        due = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=elapsed)
+        con.execute("INSERT INTO scheduled_tasks VALUES('task','project',?,1,'continue','queue',?,?,?)",
+                    (thread, gate, '{"type":"interval","everyMs":120000}', due.isoformat()))
+        con.commit()
+
+    run("mode", "p2", "observe")
+    run("ack", "p2", "prior", *run("inbox", "p2"))
+    run("bind", "p2", db, "task", "project", claim)
+    schedule(gate="old gate p1")
+    assert run("health")["binding_error"] == "saved gate mismatch"
+    run("gate", "p1", rc=2)
+    assert run("health")["last_rejected_gate"]["error"] == "wrong destination"
+    schedule("p1")
+    run("timer", rc=1)
+    assert run("health")["last_failure"]["error"] == "schedule destination mismatch"
+    schedule()
+    claim.write_text("retired")
+    assert run("health")["binding_error"] == "claim mismatch"
+    claim.write_text("p2")
+    newer = root / "planner-pilot-g3"
+    newer.write_text("p3")
+    assert run("health")["binding_error"] == "newer planner claim"
+    newer.unlink()
+    age(1)
+    run("gate", "p2", rc=1)
+    run("gate", "p2", rc=1)
+    assert run("health")["manual_scans"] == 2 and run("health")["timer_scans"] == 0
+    run("mode", "p2", "notify", "--verified", rc=2)
+    schedule(elapsed=-120)
+    run("timer", rc=1)
+    assert run("health")["timer_scans"] == 0
+    age(1)
+    for i in range(2):
+        schedule()
+        run("timer", rc=1)
+    assert run("health")["timer_scans"] == 2
+    run("mode", "p2", "notify", "--verified")
+    row["id"] = "incoming"
+    first([])
+    run("gate", "p2", rc=1)
+    schedule()
+    run("timer")
+    assert run("health")["pending"] == 1
+    run("pause")
+    run("rebind", "p1", root / "old", rc=2)
+    claim = root / "planner-pilot-g3"
+    claim.write_text("p3")
+    brief(root / "third", body.replace("g1 | p1", "g3 | p3"))
+    run("rebind", "p3", root / "third", "--claim", claim)
+    assert run("health")["binding_error"] == "schedule destination mismatch"
+    schedule("p3")
+    run("timer", rc=1)
+    assert run("health")["timer_scans"] == 1 and run("health")["pending"] == 1
+    run("ack", "p3", "verified", *run("inbox", "p3"))
+    schedule("p3")
+    run("timer", rc=1)
+    run("mode", "p3", "notify", "--verified")
+    # Quiet recovery never wakes. An eligible event still wakes across a gap.
+    age(360)
+    schedule("p3")
+    run("timer", rc=1)
+    assert run("health")["needs_reconciliation"]
+    row["id"] = "queued"
+    first([])
+    schedule("p3")
+    run("timer")
+    age(360)
+    schedule("p3")
+    run("timer", rc=1)  # existing lease
+    assert len(run("inbox", "p3")) == 1
+    run("ack", "p3", "checkpoint", *run("inbox", "p3"))
+    current = run("health")
+    assert current["needs_reconciliation"]
+    run("reconcile", "p3", str(current["gap_count"]), "independent-read")
+    assert not run("health")["needs_reconciliation"]
+    con.close()

@@ -310,6 +310,6 @@ check "review metrics count only real T3 role transcripts (self-test)" 'python3 
 check "independent role entry points and startup prompt" 'python3 -I "$here/role-launch.py"'
 check "independent role rebinding, ready queue coverage and parallelism wait checks, compact briefs, concurrent updates, recovery and role routing" 'python3 -I "$here/brief.py"'
 
-check "Linear gate observation, receipts, pagination, failure, stale recovery, own race and handover" 'python3 -I "$here/linear-watch.py"'
+check "Linear timer binding, manual attribution, observation, receipts, pagination, failure, stale recovery, own race and handover" 'python3 -I "$here/linear-watch.py"'
 
 [ $fails -eq 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

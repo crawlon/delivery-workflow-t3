@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.17.1 — 2026-12-20
+
+CT-259 uses a stable timer command with read-only local schedule checks.
+Check the bound planner and claim on every timer scan. Report stale
+bindings, timer and manual coverage separately. Upgrade in observation.
+
+Claude sibling: `1ff2068` unchanged. Dec 14 review covered Dec 20.
+Codex sibling: `3f982a8` unchanged. Weekly notes not read (Operation not permitted).
+
 ## 1.17.0 — 2026-12-20
 
 Start persistent roles as independent T3 threads. Verify the first run,

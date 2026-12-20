@@ -357,3 +357,9 @@ Validate in dry-run; do not start real threads.
 | Existing worktree unavailable or launch refused. | Hold custody. Never substitute a different checkout or bypass refusal. |
 | A message-started independent Owner reaches HANDOFF_DUE. | After relinquishing it explicitly sends the packet pointer once to the current Planner. No automatic notice is expected. |
 | A first launch has a pending gate. | Supply message, workspaceStrategy and one ongoing overseer. Verify ACK, withhold CONTINUE and preserve the original asker. |
+| The journal moves to g15 but the saved command or destination still names g14. | Health identifies the mismatch. No timer scan or wake. Checkpoints continue. |
+| A claim changes mid-scan or the schedule becomes unreadable. | Refuse delivery. Reconcile current authority and coverage. |
+| Two manual scans succeed in observation. | No activation. Verify two distinct scheduled slots and compare receipts before notify. |
+| A registered timer follows a new planner. | Rebind the claim and destination, preserve the command and pending events, reset timer evidence. |
+| Planner busy for six minutes with a queued alert. | Verify binding, read Linear and process inbox even when stale. Gaps persist until reconciled. A gap alone never wakes, eligible events still can. |
+| A later planner claim exists alongside an active older brief. | Block the obsolete timer and report the newer generation. |

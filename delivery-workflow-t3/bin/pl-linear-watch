@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read Linear metadata. Only 'gate' exit 0 requests a scheduled T3 turn."""
+"""Read Linear metadata. Only a gate exit 0 requests a scheduled T3 turn."""
 import argparse
 import datetime as dt
 import fcntl
@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -137,21 +139,88 @@ def record_success(state, now):
     state.update(success=now, scans=state["scans"] + 1, failures=0, retry=0, error=None)
 
 
-def gate(state, thread, now):
+class BindingError(ValueError):
+    pass
+
+
+def binding(state, folder):
+    config = state.get("timer")
+    if not config:
+        raise BindingError("timer not registered")
+    claim = Path(config["claim"])
+    if claim.is_symlink() or claim.read_text().strip() != state["thread"]:
+        raise BindingError("claim mismatch")
+    prefix, _, generation = claim.name.rpartition("-g")
+    if not prefix.startswith("planner-") or "g" + generation != state["generation"]:
+        raise BindingError("claim generation mismatch")
+    for entry in claim.parent.iterdir():
+        name, _, suffix = entry.name.rpartition("-g")
+        if name == prefix and suffix.isdecimal() and int(suffix) > int(generation):
+            raise BindingError("newer planner claim")
+    db = sqlite3.connect(Path(config["db"]).as_uri() + "?mode=ro", uri=True, timeout=0.5)
+    try:
+        row = db.execute(
+            "SELECT thread_id, enabled, thread_mode, send_mode, gate_script, schedule_json, next_run_at "
+            "FROM scheduled_tasks WHERE task_id=? AND project_id=?",
+            (config["task"], config["project"])).fetchone()
+    finally:
+        db.close()
+    if not row or row[0] != state["thread"]:
+        raise BindingError("schedule destination mismatch")
+    if row[1:4] != (1, "continue", "queue") or json.loads(row[5]) != dict(type="interval", everyMs=120000):
+        raise BindingError("schedule disabled or settings changed")
+    command = shlex.join([str(Path(__file__).resolve()), str(folder.resolve()), "timer"])
+    if row[4] != command:
+        raise BindingError("saved gate mismatch")
+    return row[6]
+
+
+def verify_timer(state, folder):
+    binding(state, folder)
+    if planner(state, state["thread"]) != state["generation"]:
+        raise BindingError("generation mismatch")
+
+
+def gate(state, thread, now, folder=None):
     if state["mode"] == "paused" or now < state["retry"]:
         return False
+    if folder is not None:
+        state["stage"] = "binding"
+        slot = binding(state, folder)
+        if not slot or epoch(slot) > now or slot == state.get("timer_slot"):
+            raise BindingError("no new due timer slot")
     state["stage"] = "planner"
     require(planner(state, thread) == state["generation"], "generation changed")
     state["stage"] = "linear_read"
-    for key, event in scan(state).items():
+    events = scan(state)
+    if folder is not None:
+        state["stage"] = "binding"
+        if binding(state, folder) != slot:
+            raise BindingError("timer slot changed")
+        require(planner(state, thread) == state["generation"], "generation changed")
+        state["timer_slot"] = slot
+        if now - state["timer_success"] >= STALE:
+            state["timer_scans"] = 0
+        state["timer_scans"] += 1
+        state["timer_success"] = now
+    else:
+        state["manual_scans"] = state.get("manual_scans", 0) + 1
+        state["manual_success"] = now
+    for key, event in events.items():
         if key in state["own"]:
             event.update(ack=now, receipt=state["own"][key])
         state["events"].setdefault(key, event)
     record_success(state, now)
     state["stage"] = "pre_notify"
+    if folder is None and "timer" in state:
+        return False
     if state["mode"] != "notify" or state["lease"] > now or not eligible(state):
         return False
-    require(planner(state, thread) == state["generation"], "generation changed")
+    if folder is None:
+        require(planner(state, thread) == state["generation"], "generation changed")
+    else:
+        if binding(state, folder) != slot:
+            raise BindingError("timer slot changed")
     for event in eligible(state):
         event["attempts"] = event.get("attempts", 0) + 1
     state["lease"] = now + 600
@@ -175,6 +244,13 @@ def execute(args, path):
     state = json.loads(path.read_text())
     age = max(0, now - (state["success"] or state["start"]))
     if op == "health":
+        if "timer" in state:
+            try:
+                verify_timer(state, path.parent)
+                state["binding_error"] = None
+            except Exception as error:
+                state["binding_error"] = str(error) if isinstance(error, ValueError) else type(error).__name__
+            state["timer_stale"] = not state["timer_success"] or now - state["timer_success"] >= STALE
         print(json.dumps({**{k: v for k, v in state.items() if k not in ("events", "own")},
                           "age_seconds": age, "stale": age >= STALE,
                           "needs_reconciliation": age >= STALE or "reconcile_from" in state,
@@ -183,25 +259,45 @@ def execute(args, path):
                           "exhausted": len(pending(state)) - len(eligible(state)),
                           "total": len(state["events"]), "pending": len(pending(state))}))
         return 0
-    if op == "pause":
+    if op == "bind":
+        require(state["mode"] in ("paused", "observe"), "pause before binding")
+        require(args.thread == state["thread"] and planner(state, args.thread) == state["generation"],
+                "stale binding")
+        require(not args.claim.is_symlink() and args.claim.read_text().strip() == args.thread,
+                "claim mismatch")
+        state.update(timer=dict(db=str(args.db.resolve(strict=True)), task=args.task,
+                                project=args.project, claim=str(args.claim.absolute())),
+                     timer_scans=0, timer_success=0, manual_scans=0, manual_success=0)
+    elif op == "pause":
         state["mode"] = "paused"
     elif op == "rebind":
         require(state["mode"] == "paused", "pause before handoff")
+        if "timer" in state:
+            require(args.claim and not args.claim.is_symlink() and
+                    args.claim.read_text().strip() == args.thread, "new claim required")
+            state["timer"]["claim"] = str(args.claim.absolute())
+            state.update(timer_scans=0, timer_success=0, manual_scans=0, manual_success=0)
         state["brief"] = str(args.brief.resolve(strict=True))
         state.update(thread=args.thread, generation=planner(state, args.thread),
                      mode="observe", lease=0, scans=0, retry=0)
     else:
-        require(args.thread == state["thread"], "wrong destination")
-        if op == "gate":
+        if op != "timer" and args.thread != state["thread"]:
+            if op == "gate":
+                state["last_rejected_gate"] = dict(at=now, error="wrong destination")
+                save(path, state)
+            raise ValueError("wrong destination")
+        if op in ("gate", "timer"):
             state.setdefault("diagnostics_since", now)
             state.setdefault("failed_attempts", 0)
             state.setdefault("gap_count", 0)
             try:
-                wake = gate(state, args.thread, now)
+                wake = gate(state, state["thread"], now, path.parent if op == "timer" else None)
             except Exception as error:
+                if op == "timer" and "timer" in state:
+                    state["timer_scans"] = 0
                 state["failed_attempts"] += 1
                 state["last_failure"] = dict(at=now, stage=state.get("stage", "gate"),
-                                             error=type(error).__name__)
+                                             error=str(error) if isinstance(error, BindingError) else type(error).__name__)
                 state["failures"] += 1
                 state.update(error=type(error).__name__, retry=now + min(900, 60 * 2**min(4, state["failures"])))
                 wake = False
@@ -211,6 +307,10 @@ def execute(args, path):
         require(planner(state, args.thread) == state["generation"], "generation changed")
         if op == "mode":
             if args.mode == "notify":
+                if "timer" in state:
+                    verify_timer(state, path.parent)
+                    require(state["timer_scans"] >= 2 and now - state["timer_success"] < STALE,
+                            "verify two fresh timer scans")
                 require(not pending(state) and "reconcile_from" not in state, "reconcile observation backlog and gaps first")
                 require(state["mode"] == "observe" and state["scans"] >= 2 and not state["failures"] and
                         now - state["success"] < 300 and args.verified, "verify observation first")
@@ -263,12 +363,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("init", "health", "gate", "inbox", "ack", "own", "reconcile", "mode", "pause", "rebind"):
+    for name in ("init", "health", "timer", "bind", "gate", "inbox", "ack", "own", "reconcile", "mode", "pause", "rebind"):
         cmd = sub.add_parser(name)
-        if name not in ("health", "pause"):
+        if name not in ("health", "pause", "timer"):
             cmd.add_argument("thread")
         if name in ("init", "rebind"):
             cmd.add_argument("brief", type=Path)
+        if name == "bind":
+            cmd.add_argument("db", type=Path)
+            cmd.add_argument("task")
+            cmd.add_argument("project")
+            cmd.add_argument("claim", type=Path)
+        if name == "rebind":
+            cmd.add_argument("--claim", type=Path)
         if name == "init":
             cmd.add_argument("delivery")
             cmd.add_argument("repo", type=Path)

@@ -39,6 +39,14 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.17.1
+
+CT-259 Planner only. Upgrade the existing [Linear watch](../../t3-implementation-orchestrator/references/linear-watch.md#setup)
+in observation. Keep the same journal. Check saved destination, gate,
+claim, independent Linear coverage and two real timer scans before notify.
+Future handovers rebind with the successor claim and change the task
+destination. No new task or other role migration required.
+
 ## 1.17.0
 
 Adopt the new pin in place. Record actual parentage and the logical overseer
