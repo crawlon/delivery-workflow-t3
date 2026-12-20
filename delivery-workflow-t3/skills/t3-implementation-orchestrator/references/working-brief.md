@@ -56,7 +56,7 @@ Use explicit "none" for an empty set and "unknown" for missing observations.
 Delivery: <stable delivery key without spaces>
 Role: @orchestrator/ops | g7 | <actual T3 thread id> | active
 Route: @owner | g2 | <owner thread id> | active
-Release: <absolute SKILL.md> @1.16.0 <hash and adoption receipt>
+Release: <absolute SKILL.md> @1.17.0 <hash and adoption receipt>
 Model: <approved route / configured route / observed execution, effort and tier>
 Workspace: <project, checkout, branch, HEAD, dirty ownership>
 Now: <goal, revision, phase, blocker and responsible actor>
@@ -127,6 +127,13 @@ previous generation in history and rebind children through the existing
 [transfer procedure](context-rollover.md). Use the exact launch handle for
 startup and rebind messages until both endpoints are registered.
 
+For the startup ACK and CONTINUE exchange only, verify the launch packet,
+pending launch key, verifier ID and returned successor ID directly against
+T3 launch evidence. A relinquished self-launcher can verify this startup
+only. Never route delivery decisions to it. When a continuing role still
+points to a retired overseer, verify the new claim and transfer directly
+before recording the new route. Do not rely on a stale reverse pointer.
+
 Before an actionable role send use
 `"$B" resolve "$P" "$delivery" @owner "$target_brief"` with the intended
 address. Check the returned id and generation against the current claim and
@@ -134,7 +141,7 @@ authorized recipient. Reuse an unchanged verified binding within a turn.
 On stale, absent, ambiguous or retired bindings reconcile with the coordinator.
 Never guess from titles. Send via T3 using the resolved id. The recipient
 checks its active claim and intended generation before acting. Routing adds
-no permission. Native completion notices still go to the original launcher.
+no permission. Only delegated threads retain native parent notices. Record top-level or legacy lineage and the current overseer alongside the binding.
 
 Use a stable event key in the existing actionable line, after its required
 prefix. Combine delivery, sending role and generation, kind, subject (job,

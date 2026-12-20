@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.17.0 — 2026-12-20
+
+Start persistent roles as independent T3 threads. Verify the first run,
+route actionable events explicitly and check failures by current bindings.
+Keep workers delegated and migrate legacy roles at authorized handoffs.
+
+Claude sibling: `1ff2068` unchanged. Dec 14 review covered on Dec 20.
+Codex sibling: `3f982a8` unchanged. Weekly notes not read (Operation not permitted).
+
 ## 1.16.0 — 2026-12-20
 
 Keep a ready queue and check independent work outside a busy slot.

@@ -81,7 +81,7 @@ Milestone criterion served; next observable result and required evidence:
 Canonical plan path/revision and assigned phase range:
 Skill: <plugin root>/skills/t3-implementation-orchestrator/SKILL.md at the release pin; coordination: owner-managed;
 execution: gated | autopilot (original mode authority); handoffs: automatic | manual; quota: <pct> | off | ?:
-T3 project, isolation (shared | worktree), exact worktree, branch and baseline HEAD:
+T3 project, workspaceStrategy.type (root | existing_worktree | worktree), exact worktree, branch and baseline HEAD:
 Allowed areas/resources and shared interfaces:
 Grant / Allow / Exclude / Check / Stop (expand the five lines from Bounded authorization):
 Security/privacy/compatibility invariants; mandatory restrictions and sources:
@@ -131,9 +131,9 @@ CTX line:
 Pause: required event/decision, next actor, notification result, resume trigger:
 ```
 
-Ordinary GREEN checkpoints stay in the state file; the turn's final message
-(the owner's completion notice) carries a one-line status. The orchestrator
-signals the owner (first line of that message, or `t3_thread_send`) only for an agreed outcome checkpoint, an owner decision,
+Ordinary GREEN checkpoints stay in the state file. Follow the
+[event rules](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling)
+to signal the owner only for an agreed outcome checkpoint, an owner decision,
 awareness of a pending human approval, a dependency delivery, a stop, a material
 human intervention, a handoff or completion.
 

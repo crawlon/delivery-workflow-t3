@@ -69,6 +69,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T48 | 2026-12-20 | F2. Bind design reds to phase IDs before review in delegated-jobs.md. S5 closed at three by ruling. | Proposed. Check next cross-phase design and any fourth red. |
 | T49 | 2026-12-20 | F3. Reserve attended response margin in shared-protocol.md. Owner cue left 11.27s. | Local mitigation, watch next handback. |
 | T50 | 2026-12-20 | H34, T44 follow-up. Four reminders in Dec 20 review. | 1.16.0 trial, A-team and CT-259 each 0/3 from verified adoption. Target zero unnecessary reminders. |
+| T51 | 2026-12-20 | H35 independent role migration | 1.17.0. Track actual root vs delegated ancestry separately from adoption. Verify first transfer per team and remaining legacy edges. |
 
 ## Trend
 
@@ -110,6 +111,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-18 | `1ff2068` | 1.15.1 assignments, reviews, watcher and decisions | Unchanged. Dec 14 review covered by Dec 18 assessment. |
 | 2026-12-20 | `1ff2068` | Dec 20 review, Dec 14 review and ledger | No commits. F1 H13 covered, T48 related. F2 consult watch. F3 H29. F4–5 Claude only. |
 | 2026-12-20 | `1ff2068` | 1.16.0 parallel dispatch | No commits. Dec 14 covered above. |
+| 2026-12-20 | `1ff2068` | 1.17.0 role handoff | No changes. Dec 14 covered above. |
 
 ## Sync log: Codex sibling
 
@@ -139,3 +141,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-18 | `3f982a8` | 1.15.1 assignments, reviews, watcher and decisions | Unchanged. Weekly notes not read: Operation not permitted. |
 | 2026-12-20 | `3f982a8` | Dec 20 review | No commits. CURRENT_REVIEW.md, HANDOFF.md and newest note not read: Operation not permitted. |
 | 2026-12-20 | `3f982a8` | 1.16.0 parallel dispatch | No commits. Weekly notes not read: Operation not permitted. |
+| 2026-12-20 | `3f982a8` | 1.17.0 role handoff | No changes. Weekly notes not read: Operation not permitted. |

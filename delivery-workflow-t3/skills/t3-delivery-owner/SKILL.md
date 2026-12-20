@@ -89,8 +89,8 @@ Record whether a planner is bound; without one, plan progressively
    and [review policy](references/review-policy.md). Name the next observable
    result, its required evidence, dependencies and review boundary. Start with at
    most two active plans.
-4. Launch each orchestrator yourself (you are its sole launcher, so its
-   completion notices reach you) under [coordination](references/coordination.md), with `coordination:
+4. Launch each orchestrator as an independent top-level thread
+   under [coordination](references/coordination.md), with `coordination:
    owner-managed` and the approved `execution` setting. Pass the same
    role-profile snapshot path and H5 receipt in its assignment and its
    prompt's `Role profile:` line, with the receipts of the grants it relies
@@ -182,8 +182,10 @@ after each, with no compaction limit. Hand off at the next settled-jobs
 boundary when one reread cannot close a brief gap, and tell the human in one
 line why
 ([planner and owner](../t3-implementation-orchestrator/references/shared-protocol.md#planner-and-owner)). When a handoff is due, prepare the packet, record your
-relinquishment, and either signal `HANDOFF_DUE` to the current planner (by
-`t3_thread_send` when it is not your launcher), which launches your successor or, with no planner, launch the successor yourself
+relinquishment and signal the current planner. A top-level Owner always sends
+`HANDOFF_DUE` via `t3_thread_send` to that planner, even on a message-started
+turn. Only legacy delegated roles can rely on a matching parent notice.
+With no planner, launch the successor yourself
 ([who launches the successor](../t3-implementation-orchestrator/references/context-rollover.md#who-launches-the-successor)).
 Your orchestrators keep running; the successor rebinds them. The successor must
 read the owner's SKILL.md, the entrypoint matching its role; it acknowledges

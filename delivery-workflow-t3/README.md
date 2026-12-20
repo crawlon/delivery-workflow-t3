@@ -43,7 +43,7 @@ never trigger implicitly; name them (`$t3-roadmap-planner`).
 Requirements:
 
 - **T3 Code**, with the delivery workspace **registered as a T3 project**. Roles
-  start each other with `delegate_task`, which needs a project id; a folder
+  start each other with `t3_thread_launch`, which needs a project id; a folder
   that is not a project gets a one-line request to add it.
 - **Git** in the workspace.
 - Codex and Claude both. Start the planner on Opus 5.5 and Codex
@@ -83,18 +83,14 @@ New work is gated unless you explicitly authorize autopilot; the word
 
 ```text
 you ── planning thread (t3-roadmap-planner)
-         ├─ standalone: delegates one orchestrator thread
-         └─ managed:    delegates one owner thread ── delegates orchestrator threads
+         ├─ standalone: supervises one independent orchestrator
+         └─ managed:    supervises one independent owner ── supervises independent orchestrators
 ```
 
-- A role starts another with `delegate_task` (async, titled with its canonical
-  name such as `Orchestrator-auth-g1`, a stable `clientRequestId`, the
-  provider, model and options from the role profile). The child is a T3 thread
-  you can open and talk to.
-- Each time a child ends a turn, T3 wakes its launcher with a completion
-  notice. That is the whole event system: no polling, heartbeats or relay
-  messages. The first line of each turn's final message carries what the
-  launcher needs (`DECISION NEEDED`, `BLOCKED`, `HANDOFF_DUE`, `NO ACTION`).
+- Launch persistent roles with `t3_thread_launch` in separate top-level
+  threads. Send actionable events directly to the current overseer.
+  Temporary workers keep native or delegated routes. Legacy roles change
+  topology at their next authorized handoff.
 - Roles write a compact brief to a file; notices and messages point to it.
   `t3_thread_send` carries decisions, changed assignments, stops and handoffs
   between threads, never routine progress.
@@ -172,9 +168,8 @@ reviews), `claude-only`, `cost-tiered`.
 
 From Claude delivery-workflow 1.8.5 (the base text):
 
-- Roles are T3 threads started with `delegate_task`, not Claude desktop
-  sessions; completion notices replace session notes, `t3_thread_send`
-  replaces cross-session messages, and any provider can run a role.
+- Independent T3 roles coordinate with `t3_thread_send`. Any approved
+  provider can run a role.
 - No CLI bridges: `pl-codex`, `pl-agy`, `pl-cursor`, `pl-opencode`,
   `pl-status` and `pl-doctor` are gone. `orchestrator_capabilities` is the
   provider catalog; delegated threads replace wrapper runs.

@@ -41,8 +41,8 @@ preparation need no planner, verifier, separate phase, or routine approval.
    Record the new generation, handoff pointer, transfer token/claim location,
    and source relinquishment before asking for the launch. After that, the
    source performs no more workspace, tracker, operational, or phase
-   mutations; it may only answer the successor's questions about its own
-   records. This prevents simultaneous primary owners.
+   mutations. It may signal the handoff, perform its assigned launch
+   and verification exchange, and clarify its own records. This prevents simultaneous primary owners.
 5. The launcher ([who launches](#who-launches-the-successor)) starts exactly one
    fresh role thread with the continuation prompt below, under
    [launch a role session](sessions.md#launch-a-role-session). Do not use a
@@ -64,15 +64,13 @@ preparation need no planner, verifier, separate phase, or routine approval.
 
 ### Who launches the successor
 
-A child's completion notices reach only the thread that delegated it, and that
-link cannot move. So a successor is started by the role's **overseer** (see
-[overseer and launcher](sessions.md#overseer-and-launcher)), which thereby
-becomes its launcher. The source prepares the transfer itself, including its
+Use the [current overseer](sessions.md#overseer-and-launcher) recorded
+in the verified binding. A top-level role has no parent notice. The source prepares the transfer itself, including its
 relinquishment, and only then asks for the launch:
 
 | Source thread | Overseer, who launches the successor | Source does |
 | --- | --- | --- |
-| Managed orchestrator | the current owner | Steps 0–4, then ends its turn (or messages the owner with `t3_thread_send` if the owner is not its launcher) with first line `HANDOFF_DUE <name>: packet <path>` |
+| Managed orchestrator | the current owner | Steps 0–4, then send `HANDOFF_DUE <name>: packet <path>` via `t3_thread_send` to the current owner on every top-level handoff. Only a legacy delegated role may use a matching notice under the event rules. |
 | Owner started by the planner | the current planner | Same, to the planner |
 | Standalone orchestrator started by the planner | the current planner | Same, to the planner |
 | Owner or orchestrator the human started directly | itself (the human oversees it) | Steps 0–6 itself |
@@ -82,42 +80,30 @@ Step 4's relinquishment is recorded by the source in its own brief before it
 asks; the overseer never writes it on the source's behalf. After asking, the
 source makes no further role writes.
 
-The source ends its turn with `HANDOFF_DUE` as the first line and sends it to
-the overseer with `t3_thread_send` when no notice will carry it
-([send what no notice will carry](sessions.md#events-instead-of-polling)). With `handoffs: automatic` the
-overseer launches the successor with `delegate_task` without asking the human;
-with `manual` it asks the human first. A role that launches its own successor
-(the last two rows) does so with `delegate_task` the same way; the successor is
-its child, and the human works with the successor in the successor's own
-thread.
+Signal `HANDOFF_DUE` under the [event rules](sessions.md#events-instead-of-polling).
+Automatic versus manual timing still applies. Planner succession always
+requires human yes. A self-launching predecessor verifies only startup,
+then points to the new thread. Its successor reports to the human.
 
-**Rebinding.** When an **overseer** is replaced, its existing children stay
-children of the retired thread: their notices still go there. The new overseer
-sends each active child its canonical name and thread id with `t3_thread_send`
-and waits for each child to acknowledge the rebinding in its brief. From then
-until that child itself hands off, the child sends every actionable event —
-outcome checkpoints, decisions, stops, `HANDOFF_DUE`, completion — with
-`t3_thread_send` to the overseer recorded in its brief, not only in its
-turn-end message. The retired overseer launches nothing; it points to the
-current one. The child's next successor is launched by the new overseer with
-`delegate_task`, which restores the notice link.
+**Rebinding.** The incoming overseer sends each continuing active role its
+name, generation, thread ID and claim pointer once. Each verifies the
+transfer and records the new route in its own brief. Verify both directions
+by claim and brief before dependent work. A parked role reconciles before
+resuming. Resolve in-flight events by key against current state. No routine
+acknowledgement loops. Legacy parentage stays unchanged. Native notices
+can still reach retired ancestors, who must never act on them as overseer.
+The current overseer receives actionable messages directly.
 
 ### In T3 Code
 
-- The successor is a `delegate_task` child (`mode: "async"`, `isolation:
-  "shared"`, title = the new canonical name, `clientRequestId` = that name in
-  lowercase, `interactionMode: "default"`) whose `task` is the continuation
-  prompt. When the source ran in its own worktree (a parallel lane), the
-  overseer still launches the successor with `isolation: "shared"` (never a new
-  worktree) and puts the exact absolute worktree path in the continuation
-  prompt; the successor works only in that path. Its own checkout is then not
-  the lane, so it passes that exact lane path to every worker and reviewer it
-  launches, and every writing worker checks the lane before its first edit
-  ([lane workspace](backends.md#delegated-child)). No human-opened thread is
-  needed, and the successor stays the overseer's child.
-- A created child that has not yet reported is not a confirmed claim. A launch
-  with an unknown outcome is retried only with the same `clientRequestId`.
-- When `delegate_task` is unavailable, rollover is manual: complete steps 0–4,
+- Launch one independent successor via `t3_thread_launch` under
+  [role launch](sessions.md#launch-a-role-session). Use the continuation
+  prompt as `message`. Name the startup verifier separately from the durable
+  overseer. Bind the original root or exact existing_worktree. Verify the
+  same branch, HEAD, dirty custody and lane path before claiming. Pass the
+  exact path to workers. No fresh worktree, delegated role or duplicate.
+- Reconcile uncertain launch and startup under [observe startup](sessions.md#observe-startup).
+- When `t3_thread_launch` is unavailable and no start is outstanding, rollover is manual: complete steps 0–4,
   give the human the packet path and the continuation prompt to paste into a
   new thread in the recorded workspace, and stop. That is a manual handoff, not
   a transfer; do not claim success. No launcher can send that successor
@@ -131,6 +117,8 @@ messaging unrelated threads.
 
 ## Successor contract
 
+Verify top-level lineage in `t3_thread_read` before claiming a new 1.17
+role. The similarly named capabilities field identifies the caller itself.
 Follow the [startup order](sessions.md#observe-startup): read-only checks,
 then the claim, then the brief, then the acknowledgement.
 Read the packet, current status, the plan sections the next step needs, and applicable instructions.
@@ -179,7 +167,7 @@ valid audits, waive blockers, or infer permission from a handoff summary alone.
 Reconcile authorization against the original human approval at its source
 ([approvals](execution-modes.md#human-approvals-across-threads)); if it cannot
 be established, ask for the missing decision before dependent work.
-Keep the same delegated role separation and assess context at later checkpoints.
+Keep the same role separation and assess context at later checkpoints.
 
 ## Failure and recovery
 
@@ -187,8 +175,8 @@ If creation or startup fails, preserve the workspace and packet and report the
 exact limitation. An unknown launch outcome must be reconciled using returned
 handles, recorded ownership, or `t3_thread_list` before any retry; never
 blindly create another successor (a retry reuses the same `clientRequestId`).
-The source may reclaim ownership only after confirming that no successor is
-active or can still start. Otherwise stop and keep ownership unresolved. Do not
+After relinquishment never resume the source on a failed launch. Preserve
+unresolved custody and escalate under the [transition plan](role-transition.md). Do not
 automatically archive threads, tear down the worktree, or remove another
 actor's claim. If all approved work is complete, update state and report
 completion rather than launching an idle successor. Pending approval for
@@ -206,7 +194,8 @@ plans; `t3-roadmap-planner` continues retained planning of the recorded roadmap.
 
 ```text
 You are the successor [roadmap planner | delivery owner | implementation orchestrator] for [plan or roadmap key]: continue [its approved phase plan | delivery ownership of the recorded plans | retained planning of the recorded roadmap].
-Your canonical name: [name]; overseer: [name, thread id].
+Your canonical name: [name]. Ongoing overseer: [name and ID or human].
+Startup verifier: [name and ID or manual]. Launch key: [clientRequestId].
 First read the role skill at [absolute <plugin root>/skills/<role>/SKILL.md], plugin version [version] (the adopted release pin).
 Read [absolute handoff path] and [absolute current-status/canonical-plan paths].
 Source thread/approval evidence: [thread ids and item ids; a grant without a verified receipt is not carried — the successor asks the human].
@@ -222,7 +211,7 @@ First reconcile identity, ownership, evidence conditions, original authority,
 your model and your interaction mode read-only; then exclusively claim the
 generation using your own thread id before other mutations; then write your
 brief. Stop if already claimed or exclusivity cannot be established. Start your
-own compaction count and CTX line. End your first turn with the
+own compaction count and CTX line. Send the startup ACK to the verifier once unless manual. End your first turn with the
 acknowledgement as its first line (role, thread id, brief's absolute path) and
 wait for `CONTINUE` from your launcher before the next action (in a manual
 handoff with no launcher: until the human types `continue` in this thread).

@@ -51,9 +51,7 @@ Record one policy:
   cohort. Before each dispatch record a short eligibility decision binding the
   new plan to that authority. Missing or ambiguous bounds need the human.
 
-T3 accepts a launch on any turn, including one a completion notice began; the
-recorded authority, not the turn that prompted the launch, decides whether a
-new orchestrator may start.
+Check the human request and live launch constraints before starting a new top-level orchestrator. A completion notice grants no authority.
 
 ## Completion
 

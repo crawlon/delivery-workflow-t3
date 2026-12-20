@@ -26,7 +26,7 @@ codex plugin add delivery-workflow-t3@delivery-workflow-t3
 ```
 
 Register the delivery workspace as a T3 project before starting delivery:
-roles launch each other with `delegate_task`, which needs the project id.
+roles launch each other with `t3_thread_launch`, which needs the project id.
 
 ## Run
 

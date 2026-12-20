@@ -50,8 +50,9 @@ checkpoint rather than repeating Phase 1 startup.
 6. Use one dedicated branch for the whole plan. If the launch brief or the
    human named it, create it with git; otherwise pick the repository
    convention, else `delivery/<plan-slug>`, and create it with `git switch -c`.
-   A launcher that started you with `isolation: worktree` already gave you a
-   checkout: use its branch or create the plan branch there.
+   For workspaceStrategy.type `worktree` or `existing_worktree`, use the
+   assigned checkout and branch. On rollover preserve the existing branch
+   and HEAD without creating or switching branches.
    Require a clean start or precisely attributed pre-existing changes; never
    reset, clean or stash to obtain one. In non-git folders disclose that commits
    are unavailable.

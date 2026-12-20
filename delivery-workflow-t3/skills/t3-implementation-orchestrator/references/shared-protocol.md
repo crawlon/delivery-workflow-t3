@@ -517,7 +517,7 @@ successors; a suggested default alone is not a human selection.
 Do not migrate a running assignment because these defaults change.
 
 **Launching a thread for a role:** pass the approved provider instance, model
-and options explicitly to `delegate_task`
+and options explicitly to `t3_thread_launch` in `modelSelection`
 ([launch a role session](sessions.md#launch-a-role-session)), using only values
 `orchestrator_capabilities` lists. A launcher may start a role on any listed
 model, including a stronger one than its own. If the approved model is not

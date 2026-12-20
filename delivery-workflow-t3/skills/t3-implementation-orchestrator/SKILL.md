@@ -19,6 +19,9 @@ phase report -> commit (gated: after approval) -> continue
 
 ## T3 only: check first
 
+As a persistent role follow [role events](references/sessions.md#events-instead-of-polling).
+Top-level roles report explicitly. Temporary jobs retain their worker routes.
+
 This skill runs only inside T3 Code. Before any other step — before reading
 references, writing files or asking the human anything — load and call
 `orchestrator_capabilities` once (Claude: ToolSearch
@@ -141,9 +144,9 @@ mechanism, where the names read `mcp__t3_code__<name>`.
 - **Long jobs:** workers and reviewers run as delegated threads or native
   subagents ([delegated jobs](references/delegated-jobs.md), [backends](references/backends.md)).
   For a `delegate_task` child, end the turn while it runs; T3's completion
-  notice wakes you. When such a notice started your turn, lines your launcher
-  acts on go to it with `t3_thread_send`, because notices do not chain; a
-  message-started turn's own notice carries them
+  notice wakes you. A top-level orchestrator always uses `t3_thread_send`
+  for actionable events including `HANDOFF_DUE`, whatever started its turn.
+  Only legacy delegated roles can rely on a parent notice
   ([events](references/sessions.md#events-instead-of-polling)). A native Codex worker (`spawn_agent` with `fork_turns:
   "none"`) is waited for in the same turn with Codex's own wait tool. Never
   poll.

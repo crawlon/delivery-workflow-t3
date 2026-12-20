@@ -39,22 +39,14 @@ in this thread; the human does not load skills in the new threads.
    few lines for a short plan, and run the [handover check](../../t3-implementation-orchestrator/references/shared-protocol.md#handover-readiness)
    on them.
 5. Launch under [launch a role session](../../t3-implementation-orchestrator/references/sessions.md#launch-a-role-session)
-   with the child startup prompt below: `delegate_task` with `mode: "async"`,
-   the canonical name as `title`, a stable `clientRequestId`, the project's
-   `projectId`, `isolation: "shared"` (the coordinator works in the project
-   checkout), `interactionMode: "default"` (a role writes), and the approved
-   provider, model and options. Record
-   `LAUNCH_PENDING <name> <childThreadId> <taskId>` in your planner notes before
-   relying on the child. If the call's outcome is unknown, look for the title in
-   `t3_thread_list` and retry only with the same `clientRequestId`. Without
-   `delegate_task`, use [the manual route](../../t3-implementation-orchestrator/references/sessions.md#without-session-tools).
-6. **Standalone:** you launch one orchestrator (`coordination: standalone`).
-   **Managed:** you launch one owner; it establishes its index and first
-   assignment and launches the first orchestrator itself (a parallel lane gets
-   `isolation: "worktree"`). Never launch the managed orchestrator yourself —
-   its completion notices must reach the owner.
+   with the startup prompt below as `message` to `t3_thread_launch`. Include
+   the verifier thread ID and ongoing overseer. Record the pending key
+   and returned thread and run IDs. If unavailable, follow the
+   [manual route](../../t3-implementation-orchestrator/references/sessions.md#without-session-tools).
+6. Launch one standalone orchestrator or one owner. Only the owner launches
+   managed orchestrators. Each is a separate top-level thread.
 7. Observe startup ([observe startup](../../t3-implementation-orchestrator/references/sessions.md#observe-startup)):
-   the child's first completion notice wakes you. Open the brief at the path
+   reconcile the explicit startup ACK and first run. Open the brief at the path
    its acknowledgement names and confirm that it recorded its role, writer
    binding, settings, role profile, workspace, the skill path and release it
    read, and the next observable result or exact pending gate; check its model
@@ -86,7 +78,7 @@ envelope, planner writes and their commits), so each counts only from a typed
 human message; question-tool answers never count
 ([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)). Record each grant's receipt (thread id, item id, and the
 question's item id for a bare "yes") for the child prompt. The question names: the plan or roadmap; the
-T3 project and isolation of each role; the roles to launch and the launcher of
+T3 project and workspaceStrategy.type of each role; the roles to launch and the launcher of
 each, on the routes of the recorded role profile (do not ask about models
 again; ask only for a route the profile lacks, offering only values
 `orchestrator_capabilities` lists), with permitted fallbacks and successor
@@ -122,7 +114,7 @@ chooses it. Missing authority pauses only dependent actions.
 
 ## Child startup prompt
 
-Fill this with verified values and pass it as `task`. Keep it self-contained:
+Fill this with verified values and pass it as `message`. Keep it self-contained:
 the child sees nothing of this conversation except this text.
 
 ```text
@@ -137,7 +129,7 @@ Execution adoption: [approved revision and authority].
 Last goal assessment and next observable outcome: [result or "not yet assessed"].
 Architecture reference and invariants: [tracked path, invariant ids, last conformance check | "none yet: the planner writes it early; execution does not wait"]; simplicity list (open and accepted): [path | none yet]; conformance records file: [absolute path | none yet].
 Planner review checkpoint, max interval and recovery route: [values].
-Workspace: [T3 project id and root folder, isolation shared | worktree, branch, HEAD, dirty paths and their owner].
+Workspace: [T3 project id and root folder, workspaceStrategy.type root | existing_worktree | worktree, exact worktreePath if applicable, branch, HEAD, dirty paths and their owner].
 Your route and permitted fallback: [provider, model, effort, Codex service tier; approved row and selection source].
 Parallelism: [approved mode and source from Standing delivery practice, limits, scarce resources, priorities and next reassessment]. Pass through assignments and successors. No extra grants.
 Role profile: snapshot [absolute path of <planning-dir>/role-profile.json, committed revision]; source: [H5 answer receipt: thread id + item id, date]. Read it; it holds every resolved row (roles, implementer tiers, planning_worker, ui_reviewer, consultants, verifier by_author / provider_domain / confirm / adjudicator / chunk_review, the optional verifier.second and consultants.second, rollover). Restate it for visibility; ask only for a missing row or a proposed change, never re-approve the mapping. An owner passes the same path into each assignment and prompt.
@@ -155,9 +147,10 @@ your model with t3_thread_configure (model and every option it returns) against
 your route; stop and report any mismatch. Then create your exclusive claim for
 this generation, then write your current brief, then end your first turn with a
 first line acknowledging role, settings, model/effort, workspace, brief path and
-next result — or the exact pending gate. Then wait: your launcher resumes you
-with a CONTINUE message (or the human answers your pending gate in this thread).
-Your overseer: [name + thread id].
+next result — or the exact pending gate. Wait for one CONTINUE message from the verified launcher before acting.
+If a human gate is pending, wait instead for the verified answer in this thread.
+Startup verifier: [name + thread id]. Send it the startup ACK once before waiting.
+Your ongoing overseer: [name + thread id, or human]. Apply sessions.md event routing.
 ```
 
 Every grant in the prompt travels as its receipt (thread id, item id). The

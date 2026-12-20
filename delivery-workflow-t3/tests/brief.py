@@ -186,3 +186,23 @@ with tempfile.TemporaryDirectory() as tmp:
     assess(search, "Ready: M2 | all | clear | no disjoint changes | completion", ok=True, status=full)
     assess(status="Parallelism: sequential | tests | UI | sequence | completion", ok=True)
     assess(status="Parallelism: pending | tests | UI | pending | answer", ok=True)
+
+# H35: a continuing lane can reach the new independent overseer only after
+# updating its route. No T3 parent field is needed for either direction.
+with tempfile.TemporaryDirectory() as tmp:
+    owner, lane = Path(tmp) / "owner.md", Path(tmp) / "lane.md"
+    current = body.replace("@1.13.0", "@1.17.0") + "Parallelism: pending | review | none | pending | answer\n"
+    old = current.replace("Role: @owner", "Route: @owner").replace(
+        "Route: @orchestrator", "Role: @orchestrator")
+    new = current.replace("g2 | owner-id", "g3 | root-id")
+    run("update", owner, "--expect", "new", data=current)
+    run("update", lane, "--expect", "new", data=old)
+    assert run("resolve", lane, "example", "@owner", owner) == b"owner-id\n"
+    prior = sha256(owner.read_bytes()).hexdigest()
+    run("update", owner, "--expect", prior, data=new)
+    run("resolve", lane, "example", "@owner", owner, ok=False)
+    run("update", lane, "--expect", sha256(lane.read_bytes()).hexdigest(),
+        data=old.replace("g2 | owner-id", "g3 | root-id"))
+    assert run("resolve", lane, "example", "@owner", owner) == b"root-id\n"
+    assert run("resolve", owner, "example", "@orchestrator/ops", lane) == b"ops-id\n"
+    assert sha256(run("recover", owner, prior)).hexdigest() == prior

@@ -148,9 +148,9 @@ recovery route ([backstop](../../t3-implementation-orchestrator/references/sessi
 
 Review when the checkpoint is reached or the interval is due, whichever comes
 first. When the checkpoint coincides with a human commit gate, the commit
-decision comes first; the review is advisory and never holds back the commit. The coordinator surfaces the checkpoint in the first line of its turn's
-final message (which reaches its launcher as a completion notice) or with a
-`t3_thread_send`. Coalesce coincident triggers and reuse an
+decision comes first. The review is advisory and never holds back the commit.
+The coordinator reports checkpoints under the [event rules](../../t3-implementation-orchestrator/references/sessions.md#events-instead-of-polling).
+Coalesce coincident triggers and reuse an
 equivalent current assessment. Review sooner when assumptions change,
 preparation expands, repairs add no learning, or the next capability keeps being
 postponed. Compare cumulative work with the **last meaningful capability
@@ -494,8 +494,7 @@ rollover packet. The new thread takes over this way:
    standalone orchestrator) one message naming you as its current planner
    (canonical name and thread id). It records you in its brief and from then
    on sends its planner-bound lines (`HUMAN NEEDED`, checkpoints,
-   `HANDOFF_DUE`, completion) to you; its completion notices still go to the
-   stopped thread ([rebinding](../../t3-implementation-orchestrator/references/sessions.md#overseer-and-launcher)).
+   `HANDOFF_DUE`, completion) to you under the [rebinding rules](../../t3-implementation-orchestrator/references/sessions.md#overseer-and-launcher).
 2. **Grants again.** A stop withdraws the stopped generation's grants
    (launch, messaging, provider consent, planner writes, an autopilot
    envelope) and every unused commit approval. Ask for them again in one

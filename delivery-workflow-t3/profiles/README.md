@@ -30,7 +30,9 @@ passes its path, and the launch agreement reuses it without asking again
 }
 ```
 
-- **provider / model / options** go straight into `delegate_task`
+- **provider / model / options** for persistent roles map to `t3_thread_launch`
+  under `modelSelection` as `instanceId`, `model` and `options`.
+  Delegated workers use `delegate_task`
   (`target.providerInstanceId`, `target.model`, `target.options`). Option ids
   differ by provider: Claude uses `effort`; Codex uses `reasoningEffort` and
   `serviceTier` (`default` is Codex's Standard tier, the default unless the

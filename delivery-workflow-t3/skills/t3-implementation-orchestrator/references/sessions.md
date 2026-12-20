@@ -4,18 +4,18 @@ How the three roles (planner, owner, orchestrator) run as separate T3 Code
 threads and stay coordinated, on any provider T3 offers. Read the section you
 need: launching, observing, messaging, claiming, or the backstop.
 
-The design rests on one T3 behaviour: **a thread started with `delegate_task`
-is a child of the thread that started it, and each time the child ends a turn
-T3 wakes the parent with a completion notice.** That replaces polling,
-heartbeats and "are you done?" messages. It also fixes the topology: notices
-reach only the delegating thread, so **every role thread has exactly one
-launcher**, and that launcher is the role that coordinates it.
+From 1.17, start each persistent role as an independent top-level thread.
+“Child” in the role instructions means a supervised assignment. Only a
+delegated worker or a legacy delegated role has a native parent. Preserve
+[worker routes](backends.md) for implementers, reviewers and consultants.
 
 ```text
-human ── planning thread (t3-roadmap-planner)
-           ├─ standalone: delegates one orchestrator thread
-           └─ managed:    delegates one owner thread ── delegates orchestrator threads
+Human → Planner → standalone Orchestrator
+Human → Planner → Owner → managed Orchestrators
 ```
+
+Arrows are explicit coordination routes. Each role records its current
+overseer and supervised role IDs. Only one launcher owns a given start.
 
 T3 tools may be deferred: load each before its first call. In a Claude thread
 use ToolSearch (`select:mcp__t3-code__<name>`); in a Codex thread use Codex's
@@ -27,14 +27,13 @@ tool once before calling it absent.
 Every role thread has an **overseer**: the planner oversees an owner and a
 standalone orchestrator; the owner oversees its managed orchestrators; the human
 oversees the planner and any role thread they started directly. The overseer
-launches the role's thread and each successor, so it is also the thread that
-receives its notices. Record the overseer's name and thread id in the child's
-brief.
+launches supervised roles and their successors. A human-supervised role
+can launch its own successor under the [handoff rules](context-rollover.md#who-launches-the-successor).
+Record the startup verifier separately from the lasting overseer, particularly
+for a Planner launched by its predecessor. Rebind continuing assignments
+[on replacement](context-rollover.md#who-launches-the-successor).
 
-The parent of a delegated thread cannot be changed. When the overseer itself is
-replaced, its children stay children of the retired thread until they hand off;
-for that period they send actionable events to the current overseer with
-`t3_thread_send` ([rebinding](context-rollover.md#who-launches-the-successor)).
+Follow the [transition plan](role-transition.md) for mixed ancestry, failure recovery and STOP propagation.
 
 ## Names
 
@@ -61,8 +60,8 @@ owner's). Use the same name for a native subagent (Claude's subagent
 description, Codex's agent name). T3 shows each worker under the role thread
 that launched it, and the job record names that role.
 
-The launcher sets the title with `delegate_task`'s `title` and records the
-returned `childThreadId` and `taskId`. **Every role learns its own thread id**
+Use the canonical title and record the returned `threadId` and `runId`.
+**Every role learns its own thread id**
 from `orchestrator_capabilities` (its `parentThreadId` field is the calling
 thread) and records it in its brief; the launcher also states the id in the
 `CONTINUE` message, and the two must match. A thread the human opened (the
@@ -72,43 +71,37 @@ one line.
 
 ## Launch a role session
 
-Only the designated launcher starts a role thread, and only with human
-authority for it (the human asked to start delivery, or approved a launch
-policy). Call `delegate_task` with:
+Only the designated launcher acts on a human request for a new role thread
+or its authorized successor. Check the request covers a top-level thread.
+A task assignment alone is insufficient. Verify the approved project,
+checkout, profile, messaging and current claims first. Record LAUNCH_PENDING
+with the canonical name, stable lowercase delivery/role/generation
+`clientRequestId` and intended settings before calling `t3_thread_launch`.
 
-- `mode: "async"`. Never `wait` for a role: the role runs for many turns.
-- `title` (canonical name) and a stable `clientRequestId` (the lowercase name,
-  for example `orch-auth-g1`). If the call's outcome is unknown, retry with the
-  **same** `clientRequestId`; T3 returns the existing child instead of starting
-  a second one. Never retry with a new id.
-- `task`: the child startup prompt for its role (self-contained: the child sees
-  nothing of your conversation). It names the role's SKILL.md by absolute path
-  ([release pin](shared-protocol.md#adopted-skill-release)).
-- `target.projectId`: the T3 project whose root is the delivery workspace. A
-  folder that is not a registered project has no reliable workspace binding: ask
-  the human to register it (one line: "add <folder> as a T3 project") before the
-  launch, and record the launch as pending.
-- `isolation: "shared"` for work in the project checkout. Use `"worktree"` only
-  for a parallel plan that needs its own checkout and has an exclusive resource
-  assignment; the child gets a new checkout from the parent's commit (uncommitted
-  edits stay behind). A successor for a lane that already has a worktree is
-  launched `"shared"` with the exact worktree path in its prompt
-  ([in T3 Code](context-rollover.md#in-t3-code)).
-- `interactionMode: "default"` for every role thread. A thread in plan mode
-  cannot write, so never launch a role in `"plan"`; that mode is only for
-  read-only workers ([routes](backends.md#delegated-child)).
-- `target.providerInstanceId`, `target.model` and `target.options` (effort, and
-  for Codex `serviceTier`) from the approved
-  [role profile](shared-protocol.md#role-profiles), using only values that
-  `orchestrator_capabilities` lists. Omitted values inherit yours.
-- `runtimeMode`: omit it (the child inherits yours). A narrower mode pauses the
-  child for human approvals; use it only when the human asked for a supervised
-  child.
-
-Before relying on the child, record `LAUNCH_PENDING <name> <childThreadId>
-<taskId>` in your own brief. If the human must register a project or approve
-something first, record `LAUNCH_PENDING <name> (blocked: <what>)` and say so in
-one line.
+- Set `title` to that name, `generateTitle: false`, `projectId` explicitly,
+  `interactionMode: "default"`, `notifyOnCompletion: false`. Use the approved
+  runtime mode within caller limits. No scratch, fork or delegated fallback.
+- Set `modelSelection` with `instanceId`, `model` and `options` from the
+  approved profile verified against `orchestrator_capabilities`. Preserve
+  effort and service tier. Never silently inherit a different route.
+- Use `workspaceStrategy` with `type: "root"` only for the registered project
+  checkout. For an existing lane use `type: "existing_worktree"` and its
+  absolute `worktreePath`. Only a newly approved isolated lane may use
+  `type: "worktree"` with approved baseRef, branch and startFromOrigin
+  (false for required local commits). Verify actual checkout and revision.
+  Never create a checkout during rollover or guess a substitute.
+- Supply the self-contained startup or continuation prompt as `message`.
+  Include absolute skill pin, workspace, generation, authority receipts,
+  startup verifier ID, ongoing overseer, explicit event route and ACK rule.
+  Record returned project, threadId, runId and link against the pending key.
+  A self-launcher writes the pending key before relinquishing, then uses
+  T3 launch and message receipts for the remaining record. Never rewrite
+  the transferred brief.
+  On uncertain outcome reconcile by `t3_thread_list` with clientRequestId,
+  claim and brief. A miss can be in flight. Retry only the identical request
+  with the same key. Never launch a competing generation.
+- If blocked before launch, record the reason. Use the [manual route](#without-session-tools)
+  only after excluding an outstanding start. A refusal is binding.
 
 ### Automatic handoffs
 
@@ -126,10 +119,9 @@ as a standing item. An assignment adopted without the line uses its profile's
 - **Retired overseers** never launch; they point the human to the current
   overseer.
 
-T3 imposes no turn-origin restriction on `delegate_task`: a launch on a turn
-that a notice, a message or a scheduled task began is allowed. If T3 ever
-refuses a launch, record the refusal and its text, ask the human in your own
-thread, and never retry the refused call unchanged.
+Automatic describes timing within an existing grant. If the harness needs
+an explicit new-thread request, ask for that request before launch.
+Record refusals verbatim and never repeat an unchanged refused call.
 
 ## Observe startup
 
@@ -141,10 +133,20 @@ A starting role (first launch or successor) works in this order:
    interaction mode.
 2. Create its [exclusive claim](#exclusive-claims).
 3. Write its current brief.
-4. End the turn with its acknowledgement, whose first line names the role, its
-   thread id and the brief's absolute path, and wait.
+4. Send one startup ACK via `t3_thread_send` to the recorded verifier with a
+   stable event key, name, generation, thread ID, brief path and next action
+   or exact gate. End the first turn with that same record and wait. This
+   startup exchange is allowed even after source relinquishment. No role
+   authority returns to the verifier.
 
-The child's first completion notice wakes you. Treat it as a claim, not proof:
+The launcher verifies the returned thread using `t3_thread_read` (no
+parentThreadId, expected project and first run). For this top-level startup
+only, use `t3_thread_wait` on that run as needed to observe its end. Follow
+the tool's timeout instructions. Reconcile a missing ACK from the final
+record and claim. A failed, mismatched or silent start stays pending for
+recovery. Never infer readiness from a wake. Deduplicate ACK and readback
+against the generation and record the CONTINUE key before sending it.
+Treat the ACK as a claim:
 confirm in the brief the acknowledgement names (a file you can read) that the
 child recorded its role, settings, workspace, skill path and release, claim,
 next result or exact pending gate, and check its model with
@@ -154,7 +156,7 @@ next result or exact pending gate, and check its model with
 passed at launch are the evidence only for fields it omits. Only then record
 the launch as running. Creation success alone is not running execution.
 
-The acknowledgement wakes you, not the child; a successor after a handoff
+The ACK is for verification only; a successor after a handoff
 waits the same way. **`CONTINUE` rule** (the one statement of it): send
 `CONTINUE` exactly once per startup, and only for a verified acknowledgement
 that is ready (it names its next action and no pending human gate): one
@@ -170,30 +172,17 @@ launcher ([without session tools](#without-session-tools)) the human's typed
 
 ## Events instead of polling
 
-- **Notices do not chain.** T3 sends a child's completion notice only for a
-  turn that a message started: the launch task, a `t3_thread_send`, or the
-  human. A turn started by a notice from the child's own worker ends without
-  one (round-2 smoke test, 2026-12-03: an orchestrator's turns after its
-  reviewer finished never reached the owner). Those are the turns that
-  matter most: a review lands and the commit question follows, or an
-  autopilot commit lands.
-- **Send what no notice will carry.** When your turn ends with a line your
-  launcher must act on — `HUMAN NEEDED`, `DECISION NEEDED`, `BLOCKED`,
-  `WAITING_OWNER`, `HANDOFF_DUE`, `CONFORMANCE DUE`,
-  `PLAN COMPLETE`, a planner checkpoint — look at what started the turn:
-  - **a child's completion notice** (or a native subagent's background
-    notification): send those lines to your current launcher (from your
-    brief) with one `t3_thread_send` (`mode: "auto"`) before the turn ends.
-    No notice will follow this turn.
-  - **a message** (your launch task, a `t3_thread_send`, the human typing):
-    do not send. T3's notice for this turn carries the lines; sending as well
-    makes the launcher handle everything twice (round-4 smoke test,
-    2026-12-09: about 7 of the planner's 16 turns were repeats). Exception:
-    when your brief records a current launcher other than the thread that
-    launched you (it was replaced), send to the current one, because the
-    notice goes to the retired thread.
-
-  Never send `NO ACTION` or routine progress.
+- **Independent roles:** send each actionable event once with `t3_thread_send`
+  to the current verified overseer, regardless of what started the turn.
+  Include questions, decisions, changed dependencies, stops, checkpoints,
+  failures, handoffs and completion within the authorized reporting scope.
+  Record the event key and receipt. Resolve uncertain delivery before retry
+  with the same clientRequestId. No routine progress or NO ACTION sends.
+  Human-supervised roles show the human the result directly.
+- **Legacy delegated roles only:** if the active overseer is still the actual
+  parent and a message-started turn's notice carries the event, rely on it.
+  Otherwise send explicitly, including on worker-notice turns and after
+  rebinding. Temporary workers retain their usual completion route.
 - **Address and deduplicate** under [addresses and events](working-brief.md#addresses-and-events).
   Reuse one event key across delivery channels. Resolve an active role at send
   time and check the claim at receipt. Never suppress a changed or failed job.
@@ -202,8 +191,7 @@ launcher ([without session tools](#without-session-tools)) the human's typed
   what you already handled: a line you handled is one line
   `NO ACTION: repeat of <item or line>`, and an older state than the one you
   hold changes nothing.
-- **Your own children:** their completion notices reach you for turns a
-  message started; for the others they send you the lines. Write
+- **Role summaries:** use the routing rules above. Write
   the first line of each turn's final message as the actionable summary —
   `DECISION NEEDED: …`, `BLOCKED: …`, `PHASE 3 GREEN, P4 running`,
   `HANDOFF_DUE`, `CONFORMANCE DUE` — the same lines you send. When several apply, `HANDOFF_DUE` leads and the others follow on the
@@ -242,10 +230,11 @@ round-3 smoke test (2026-12-03) no notice reached the parent: Owner-dw3r3-g1
 failed at 14:23Z, the planner heard nothing for 6 h, and the messages queued
 for the owner waited until the human typed `go on` (DESIGN.md H8).
 
-- **Look.** Before ending a turn in which you wait on a T3 child you launched,
-  run one `t3_thread_list` (`includeSubagents: true`, `statuses: ["failed"]`,
-  your project) and act on each thread whose `parentThreadId` is yours. Do the
-  same on any notice, message or human turn that reports a failure. Act only
+- **Look.** Before ending a turn waiting on a supervised role or delegated
+  worker, check for failures once using `t3_thread_list` (correct projects,
+  includeSubagents true, failed status). Match current role IDs even without
+  parentage and direct worker IDs. Read missing or ambiguous bindings directly.
+  Repeat on a reported failure. Act only
   on a child that still holds a live job or assignment in your brief; a
   retired, superseded or cancelled child, or one whose authority was
   withdrawn, is recorded and left alone.
@@ -308,15 +297,14 @@ asking thread.
   points the human to this thread to give it.
 - **Each launcher on the way up.** Put the line unchanged (keep the asking
   thread's name and link) at the top of your own turn and pass it to your own
-  current launcher the same way: your notice carries it when a message
-  started your turn; otherwise send it.
+  current overseer by the event rules. Independent roles send explicitly.
 - **The thread the human works in** (the planner, or a role the human started
   directly) starts its reply with each new line, unchanged, once: a line it
   already showed is not shown again when it arrives a second time. That is
   where the chain ends.
 - **Once per question.** Pass each question up once. A pending question that has
   not changed is not repeated, and nobody reports that it was answered: the
-  lane's next notice shows that it moved on.
+  lane's next event shows that it moved on.
 - **A pointer only.** The line carries no authority. Nobody on the way answers
   it, and nobody acts on it as approval. The human answers in the asking
   thread ([approvals](execution-modes.md#human-approvals-across-threads)).
@@ -338,9 +326,9 @@ asking thread.
 - Message only when the recipient must act or its work changes: a decision
   request, a ruling, a changed assignment or dependency, a stop, a handoff,
   completion, or a line the recipient acts on (DESIGN.md H20). Never routine
-  progress, and never an acknowledgement, thanks, agreement, "noted", an FYI,
-  or a copy of what your turn's notice already carries: each message wakes
-  the recipient, and its reply wakes you. One message per recipient per turn,
+  progress, thanks, agreement, FYI or routine acknowledgements. Send the
+  required startup ACK. Only legacy delegated roles suppress events already
+  carried to their current overseer by a matching parent notice. One message per recipient per turn,
   with every decision for it; every message costs the recipient a turn.
 - **Up to the planner** (the owner's launcher): only `HUMAN NEEDED` lines and
   the [planner-bound events](../../t3-delivery-owner/references/coordination.md#events)
@@ -417,11 +405,11 @@ hours") — never promise a timed wakeup that nothing will deliver.
 ## Without session tools
 
 This section is for a role that already passed its skill's "T3 only: check
-first" step and later loses `delegate_task` (loading it with your host's
+first" step and later loses `t3_thread_launch` (loading it with your host's
 mechanism above fails mid-delivery). A role that starts outside T3 never gets
 here: its skill's check stops it before any step. A Codex thread that finds no
 ToolSearch has not failed to load: it uses Codex's own deferred-tool mechanism
-first. Without `delegate_task`, roles cannot start or watch each other. Fall
+first. Without role launch support, record the limitation. Fall
 back to manual handoffs: write the child startup prompt to a file in the role's state folder,
 tell the human the exact folder and to open a new thread there with that file's
 contents, and record the launch as pending until the human confirms. Nobody can

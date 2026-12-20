@@ -39,6 +39,14 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.17.0
+
+Adopt the new pin in place. Record actual parentage and the logical overseer
+separately. Do not move an existing thread. Read the [transition plan](../../t3-implementation-orchestrator/references/role-transition.md)
+before the next authorized start. New roles use `t3_thread_launch`. This
+supersedes historical role launch and notice instructions below. Temporary
+workers retain their routes. Keep all existing settings, gates and jobs.
+
 ## 1.16.0
 
 At the next safe checkpoint preserve the chosen mode and limits. In proactive

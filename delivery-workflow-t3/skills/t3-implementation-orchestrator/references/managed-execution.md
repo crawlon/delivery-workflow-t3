@@ -38,8 +38,9 @@ did not implement the work, and the owner cannot fill their place.
 
 ## Startup and acknowledgement
 
-The owner launched you; it is your coordinator and receives your completion
-notices.
+The current verified owner is your overseer. A top-level orchestrator
+reports actionable events via `t3_thread_send`. Only legacy delegated roles
+can rely on matching notices under the [event rules](sessions.md#events-instead-of-polling).
 Work in the [startup order](sessions.md#observe-startup):
 
 1. **Read-only checks:** your own thread id (`orchestrator_capabilities` →
@@ -52,8 +53,9 @@ Work in the [startup order](sessions.md#observe-startup):
 2. **Claim** your generation ([exclusive claims](sessions.md#exclusive-claims))
    with that thread id.
 3. **Brief:** write your current brief.
-4. **Acknowledge:** end the turn with a first line like
-   `ACK Orchestrator-<key>-g<N>: rev <r>, <worktree>@<HEAD>, gated, Opus 5.5/high,
+4. **Acknowledge:** send the startup ACK once to the startup verifier via
+   `t3_thread_send` for a top-level launch. End the turn with the same record:
+   `ACK Orchestrator-<key>-g<N>: <thread id>, <absolute brief path>, rev <r>, <worktree>@<HEAD>, <mode>, <model/effort>,
    next: P1 <result>` — or the exact pending gate.
 
 Then wait for the owner's single `CONTINUE` before implementation, or, when the
@@ -99,14 +101,9 @@ dependent starts they name.
    [execution mode](execution-modes.md); refresh the CTX line; perform a due
    authorized handoff without waiting for the owner.
 
-**What reaches the owner.** While the current owner is your launcher, every turn
-end wakes it with a completion notice, so make the first line actionable. If
-your brief records a different current owner (the owner was replaced), send each
-actionable event to it with `t3_thread_send` as well
-([rebinding](context-rollover.md#who-launches-the-successor)).
-Keep routine progress out of both: a GREEN phase is a
-one-line status, not a request. Send a message (or end the turn with a
-`DECISION NEEDED` / `BLOCKED` / `WAITING_DEPENDENCY` first line) only for an
+**What reaches the owner.** Use the [event rules](sessions.md#events-instead-of-polling).
+A top-level orchestrator sends actionable events once to the current owner.
+Keep routine GREEN progress in the brief. Signal only for an
 agreed outcome checkpoint, an owner decision, a dependency delivery that unblocks
 others, a stop, a material human intervention, a handoff or completion. A
 question for the human, yours or a worker's, goes up as a `HUMAN NEEDED` line
@@ -136,5 +133,7 @@ relying on a changed assignment. Late decisions for an old revision or
 generation never authorize current work.
 
 When transfer is due, prepare the packet under [context rollover](context-rollover.md)
-(steps 1–4, including your relinquishment) and signal `HANDOFF_DUE` to the
-current owner; it starts the successor, so the successor's notes reach it.
+(steps 1–4, including relinquishment). A top-level orchestrator sends
+`HANDOFF_DUE` via `t3_thread_send` to the current owner on every handoff,
+including message-started turns. The current owner launches the successor.
+Legacy delegates follow the event rules above.

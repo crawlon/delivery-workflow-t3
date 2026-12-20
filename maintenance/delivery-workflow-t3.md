@@ -178,6 +178,15 @@ Separate hard holds and capacity constraints. Mark unknowns and distinguish
 no opportunity from a missed one. Check T40–42 on every trial review. Flag
 overreach immediately. At review three recommend keep, adjust or revert.
 
+## H35 independent roles (T51)
+
+For both deliveries track actual T3 parent IDs separately from pins until
+legacy edges retire. Inspect first launch and transfer per team, workspace,
+claim, ACK, CONTINUE or gate, routes both ways, STOP coverage, failed runs,
+lost or duplicate events, pending questions and any watcher destination.
+Flag retired wakes, premature cleanup or duplicate custody. Record untested
+paths as unknown. Do not trigger a handoff for review.
+
 ## H34 ready queue (T50)
 
 Every review compare actual dispatches to candidate decisions, including

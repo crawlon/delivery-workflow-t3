@@ -197,6 +197,8 @@ without new evidence also holds; advice resets neither bound.
   needed only for reserved choices or expanded authority. An unavailable owner
   pauses only decisions requiring that owner.
 
+Follow the [STOP relay](role-transition.md#first-transfer-and-acceptance)
+for every affected independent role and verify settlement separately.
 A human stop takes effect immediately: launch no more work, preserve state and
 handles, interrupt safely (`task_cancel` for a runaway delegated job,
 `t3_thread_interrupt` for a top-level thread). Never reset, clean,

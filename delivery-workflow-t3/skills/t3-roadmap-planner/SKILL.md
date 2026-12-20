@@ -63,7 +63,7 @@ successive planning and delivery decisions.
 
 Launch the standalone orchestrator yourself, or launch the owner and let it
 launch its orchestrators — never both, because each role thread has one
-launcher and only the launcher receives its completion notices. Confirm startup before
+launcher. Use independent top-level roles and verify startup before
 reporting execution as running. After that, the coordinator (owner, or the
 standalone orchestrator) owns execution dispatch and execution state; you return
 to planning and direction review.
