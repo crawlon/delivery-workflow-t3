@@ -90,10 +90,14 @@ def managed(data):
 MODES = ("pending", "sequential", "proactive", "maximum")
 
 
-def parallelism(lines, release):
+def version_of(release):
     version = re.search(r"SKILL\.md\s+@(\d+)\.(\d+)\.(\d+)\b", release)
     require(version, "release needs SKILL.md path followed by @version")
-    if tuple(map(int, version.groups())) < (1, 15, 0):
+    return tuple(map(int, version.groups()))
+
+
+def parallelism(lines, release):
+    if version_of(release) < (1, 15, 0):
         return None
     row = [s.strip() for s in field(lines, "Parallelism").split("|")]
     require(len(row) == 5 and all(row) and row[0] in MODES,
@@ -107,6 +111,35 @@ def parallelism(lines, release):
     else:
         require(re.fullmatch(r"(blocked|clear):\s*\S.*", reason), "explain idle capacity")
     return mode
+
+
+def wait_check(lines):
+    def parts(value, count, label):
+        values = [v.strip() for v in value.split("|")]
+        require(len(values) == count and all(
+            v.casefold() not in ("", "none", "unknown", "tbd", "-", "?") for v in values),
+            f"incomplete {label}")
+        return values
+
+    parts(field(lines, "Search"), 2, "Search: scope | independent alternatives")
+    available = field(lines, "Parallelism").split("|")[2].strip().casefold()
+    idle = [] if available == "none" else parts(available.replace(",", "|"),
+                                                available.count(",") + 1, "available resources")
+    require(len(set(idle)) == len(idle), "duplicate available resource")
+    candidates, covered = set(), set()
+    for line in lines:
+        if not line.startswith("Ready:"):
+            continue
+        key, resource, outcome, _, _ = parts(line[6:], 5, "Ready decision")
+        require(key.casefold() not in candidates, "duplicate candidate")
+        candidates.add(key.casefold())
+        require(outcome in ("started", "sent", "blocked", "clear"),
+                "resolve ready work before waiting")
+        if outcome != "started":
+            covered.add(resource.casefold())
+    require(candidates, "missing Ready decisions")
+    missing = set(idle) - covered
+    require(not missing, "unassessed capacity: " + ", ".join(sorted(missing)))
 
 
 def parse(body):
@@ -295,6 +328,8 @@ def main():
     fields, routes = checked(path, data)
     if args.action == "check" and args.parallelism:
         require(fields["Parallelism"] == args.parallelism, "parallelism differs from decision")
+        if args.parallelism in ("proactive", "maximum") and version_of(fields["Release"]) >= (1, 16, 0):
+            wait_check(data.decode().splitlines())
     if args.action == "recover":
         while args.revision != digest(data) and not (args.revision == "original" and parts(data)[1] == "start"):
             _, name = parts(data)

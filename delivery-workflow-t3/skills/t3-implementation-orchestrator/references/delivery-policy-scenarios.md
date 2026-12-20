@@ -341,3 +341,9 @@ Validate in dry-run; do not start real threads.
 | A deep question goes to Astra and to the `consultants.second` Neon route. | The Neon consult runs with the route's options unchanged (`thought_level: high`); T3 reports a lower executed level, so it counts as a failed start and gets one retry (DESIGN.md H25). |
 | An orchestrator resumes a brief of this edition that records no release pin. | It runs the any-adoption checklist before its first new action: typed reply for carried consents, full H5 profile, release pin (DESIGN.md H27, A14). |
 | The host denies sending the repository to an outside provider; the human then picks "Fable reviewer" in a form, and the delivery has no provider consent for Claude. | The form choice grants nothing else: the lane does not dispatch. It asks the human for Claude provider consent as a typed decision, and the host's denial still holds for any route it covers (DESIGN.md H23, Refusals). |
+| A single test worker is busy. | Planner checks independent work outside tests and sends approved candidates. Dispatcher starts eligible review immediately. |
+| Owner has a pending start. | Record sent with receipt, avoid duplicate launch and verify actual startup on return. Planner follows up once if unresolved. |
+| A dependency clears while another lane stays blocked. | Reassess the queue and dispatch the released item without waiting for the other lane. |
+| Idle UI absent from decisions or candidate still ready. | Reject voluntary wait on proactive 1.16, allow intermediate save and immediate mandatory stop. |
+| No useful independent task remains. | Record scope, alternatives, reason and next event. No polling or filler work. |
+| Sequential or legacy role during migration. | Preserve prior checks and routes without demanding queue rows. |

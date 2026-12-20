@@ -33,6 +33,9 @@ use verified existing bindings for peers still on the previous release.
 
 ## Write and verify
 
+Include Search and repeated Ready rows only for proactive or maximum on
+1.16+ per [candidate decisions](parallelism.md#candidate-decisions-from-116).
+
 Before migration the coordinator sends the current standing decisions,
 limits, exceptions and source references with the request. The writer
 checks those sources and reconciles stale local limits. The coordinator
@@ -53,13 +56,15 @@ Use explicit "none" for an empty set and "unknown" for missing observations.
 Delivery: <stable delivery key without spaces>
 Role: @orchestrator/ops | g7 | <actual T3 thread id> | active
 Route: @owner | g2 | <owner thread id> | active
-Release: <absolute SKILL.md> @1.15.1 <hash and adoption receipt>
+Release: <absolute SKILL.md> @1.16.0 <hash and adoption receipt>
 Model: <approved route / configured route / observed execution, effort and tier>
 Workspace: <project, checkout, branch, HEAD, dirty ownership>
 Now: <goal, revision, phase, blocker and responsible actor>
 Authority: <modes, approval scope and exceptions, receipts, exclusions, profile and consent>
 Gates: <pending, consumed and refused actions, decision sources and repair counts>
 Parallelism: <mode> | <active work> | <available capacity> | <reason> | <next event>
+Search: <scope> | <independent alternatives checked>
+Ready: <candidate> | <resource> | <outcome> | <evidence> | <next event>
 Jobs: <active task and thread handles, live operations and ownership>
 Evidence: <accepted results, open findings, validity, conformance and evidence pointers>
 Next: <next authorized action, actor and checkpoint>

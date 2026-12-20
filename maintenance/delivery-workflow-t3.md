@@ -178,6 +178,16 @@ Separate hard holds and capacity constraints. Mark unknowns and distinguish
 no opportunity from a missed one. Check T40–42 on every trial review. Flag
 overreach immediately. At review three recommend keep, adjust or revert.
 
+## H34 ready queue (T50)
+
+Every review compare actual dispatches to candidate decisions, including
+work outside busy slots, Planner follow-through and missed opportunities.
+Use T44 measures above. Count unnecessary human reminders separately
+(target zero), cite readiness and startup times or mark unknown. Record
+three dated reviews per delivery from verified 1.16 adoption separately
+from T44. At three recommend keep, adjust or revert based on flow, cost
+and any overreach. Continue reporting reminders and idle time thereafter.
+
 ## H31 Linear pilot (T38)
 
 For the next three reviews record dates and outcomes in T38. Inspect

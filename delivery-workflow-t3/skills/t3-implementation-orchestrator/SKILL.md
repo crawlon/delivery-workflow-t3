@@ -42,6 +42,7 @@ when commissioning or receiving second opinions.
 Apply [parallel work](references/parallelism.md) at startup, on changed
 capacity or dependencies, after recovery and before waiting. Carry the
 approved mode and its source forward. Reconcile parked profiles before use.
+In proactive and maximum modes run the ready queue wait check. Check work outside busy slots and dispatch within scope. When standalone, cover the whole approved stream.
 
 For the approved [Linear pilot](../t3-implementation-orchestrator/references/linear-watch.md),
 only the planner manages notifications. Give it exact tracker write receipts.

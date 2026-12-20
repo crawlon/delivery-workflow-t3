@@ -154,3 +154,35 @@ with tempfile.TemporaryDirectory() as tmp:
     run("check", adjacent, ok=False)
     assert json.loads(run("health", adjacent))["status"] == "legacy or invalid"
     run("update", adjacent, "--expect", sha256(adjacent.read_bytes()).hexdigest(), data=body + "more", ok=False)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    summary = "Parallelism: proactive | tests | UI, API | blocked: missing revision | publication"
+    search = "Search: M2 | design outside tests"
+    ui = "Ready: design | UI | sent | message12 | reply"
+    api = "Ready: API fit | API | blocked | needs v2 | publication"
+
+    def assess(*rows, ok=False, status=summary):
+        path = Path(tmp) / sha256(str((rows, status)).encode()).hexdigest()
+        draft = body.replace("@1.13.0", "@1.16.0") + "\n".join((status, *rows))
+        run("update", path, "--expect", "new", data=draft)
+        run("check", path)
+        run("check", path, "--parallelism", status.split()[1], ok=ok)
+
+    assess(search, ui, api, ok=True)
+    assess(search, ui, api, ok=True, status=summary.replace("proactive", "maximum"))
+    assess(ui, api)
+    assess(search, search, ui, api)
+    assess(search)
+    assess(search, ui)
+    assess(search, ui, ui, api)
+    for invalid in ("ready", "started", "scheduled", ""):
+        assess(search, ui.replace("sent", invalid), api)
+    assess(search, ui, api.replace("needs v2", ""))
+    assess(search, ui, api.replace("publication", "unknown"))
+    full = "Parallelism: proactive | tests | none | full | completion"
+    assess(status=full)
+    assess(search, ui.replace("sent", "started"), ok=True, status=full)
+    assess(search, "Ready: M2 | all | clear | no disjoint changes | completion", ok=True, status=full)
+    assess(status="Parallelism: sequential | tests | UI | sequence | completion", ok=True)
+    assess(status="Parallelism: pending | tests | UI | pending | answer", ok=True)

@@ -56,6 +56,24 @@ roles to fill a slot. Urgent stops and human questions take precedence.
    Link the assignment or receipt in Jobs or Evidence. A proposal or pending
    send is not a running job. Protect the critical path and yield on contention.
 
+## Ready queue
+
+In proactive and maximum modes refresh the queue on the events above.
+Planner examines upcoming approved milestones in priority order. Challenge
+each assumed sequence against the actual dependency. Identify the next useful
+independent deliverables and their required resources. When tests, builds or
+another shared slot are busy, explicitly consider work outside that slot
+(implementation, review, investigation and design). Skip busywork and
+duplicate effort. Never split around a hold or reorder mandated steps.
+
+Send new opportunities together through the existing route. Owner or standalone
+orchestrator reconciles them with local opportunities and pending starts in
+the same decision, dispatches all eligible work within caps and returns
+receipt references or specific blockers through normal events. Planner
+checks for actual startup or justified deferral at the next relevant event.
+If missing, route the unresolved decision once, retaining the original key.
+Reconsider blocked work when its blocker changes. No polling or extra timers.
+
 ## Wait check
 
 Use one line in the current brief. Keep the decision source in Authority.
@@ -78,3 +96,36 @@ approved mode from the decision record. Resolve discrepancies before a
 voluntary wait. Never delay a mandatory stop or bypass a gate to pass.
 The checker validates structure and mode. Scheduled reviews compare claims
 to real dispatches, waits and missed opportunities.
+
+### Candidate decisions from 1.16
+
+In proactive and maximum modes add these lines in the same update. Use short
+comma-separated resource IDs for available capacity, or `none`. For example,
+the Owner has a test running, a review started and an idle UI lane.
+
+```text
+Parallelism: proactive | tests, review R7 | UI | blocked: missing API | API published
+Search: milestone M2 | reviewed schema without test slot
+Ready: schema review | reviewer | started | R7 | review return
+Ready: reconnect | UI | blocked | needs API v2 | API published
+```
+
+Search names the scope examined and what was checked independently of
+occupied resources, even when full. Keep one Ready line per distinct
+candidate (unique key, resource, outcome, evidence, next event). Cover every
+available ID exactly by name. Drop completed rows and archive detail in
+existing evidence. Use these outcomes:
+
+- `started` requires a confirmed job receipt and committed capacity.
+- `blocked` gives the specific constraint including any occupied slot or cap.
+- `sent` gives a routing receipt for Planner referrals, required decisions
+  or pending launches. Follow up on the named event. Never count as started.
+- `clear` names a searched scope and explains why no useful work remains
+  there. Include at least one row even if there are no candidates.
+- `ready` is temporary while deciding. Resolve before a voluntary wait.
+
+Run the mode check above before each voluntary wait or actionable turn end.
+A plain check, update or health read permits intermediate state. A failed
+wait check requires action or correction within authority. Preserve mandatory
+stops, questions and platform wait instructions even if interrupted mid-check.
+The tool checks recorded fields. Verify receipts and actual eligibility separately.

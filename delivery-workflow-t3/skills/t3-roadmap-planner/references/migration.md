@@ -39,6 +39,15 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.16.0
+
+At the next safe checkpoint preserve the chosen mode and limits. In proactive
+or maximum populate [candidate decisions](../../t3-implementation-orchestrator/references/parallelism.md#candidate-decisions-from-116)
+from actual jobs and upcoming work with the pin update. Run the mode check
+before waiting. Exchange decisions via existing routes during mixed rollout.
+Parked roles adopt before resuming. Roll back by normal update to the prior
+pin and five-field summary. Leave schedules unchanged pending separate upgrade.
+
 ## 1.15.1
 
 At a safe checkpoint reconcile [standing decisions](../../t3-implementation-orchestrator/references/working-brief.md#changed-standing-decisions)

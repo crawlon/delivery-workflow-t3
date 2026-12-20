@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.0 — 2026-12-20
+
+Keep a ready queue and check independent work outside a busy slot.
+Before voluntary waits, check candidate decisions and idle resources with
+pl-brief check --parallelism. Follow dispatch through to actual startup.
+Existing modes, grants and timers stay unchanged.
+
+Claude sibling: `1ff2068` unchanged, Dec 14 review covered in Dec 20 review.
+Codex sibling: `3f982a8` unchanged, weekly notes not read (Operation not permitted).
+
 ## 1.15.1 — 2026-12-18
 
 Carry the named check and exact operation limits into every assignment.

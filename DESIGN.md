@@ -48,6 +48,7 @@ document disagree, this document wins until the rule file is fixed.
 | H31 | Pilot a single provider-independent Linear watcher on Alytiqa. Use a timed T3 gate, durable events, Planner-only notification and recovery across handovers. Observe alongside checkpoints before enabling notifications on verified accuracy. Keep A-team out. Opus 5.5 reviews before deployment. (2026-12-15) | human |
 | H32 | Offer sequential, proactive (recommended) or maximum throughput scheduling. Trial proactive in A-team and CT-259 for three reviews. Planner finds independent work, Owner or standalone orchestrator dispatches within scope. Reassess on changes and before waiting, record capacity, blockers and next trigger. Preserve human gates, resource limits, independent review and sole authorship. Carry exclusions through delegation and STOP, check parked profiles and keep advisory reviews non-gating on every provider. (2026-12-16) | human |
 | H33 | Carry exact operation and resource limits into each assignment. Enforce advisory-only output at dispatch and intake. Persist Linear scan gaps and failures and reconcile after stale intervals. Replace superseded decisions in the active source before forwarding. Keep parked roles asleep. (Dec 18, F2–F5) | human |
+| H34 | In proactive and maximum modes maintain a ready queue, challenge sequencing and seek work outside occupied resources. Dispatch eligible work before waiting. Planner checks coordinator action. Validate decisions and measure unnecessary reminders (target zero) over three reviews per delivery. Preserve H32 boundaries and mandatory stops. (2026-12-20) | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -73,6 +74,7 @@ reversible by one edit and listed so a review can challenge it):
 | A17 | Poll only explicitly registered collaborative issues every two minutes. Persist metadata outside the checkout. Fail closed on unknown binding or incomplete reads and keep checkpoints as fallback. | A skipped gate costs no model turn. A schedule targets a physical thread and must follow verified succession. |
 | A18 | Validate a single Parallelism line on 1.15+ briefs against the chosen mode before waiting. Use existing events and audit judgment at review. Older briefs remain readable. | A structural check catches omissions without polling or treating a self-report as proof. |
 | A19 | Keep one outstanding coverage interval from the first stale boundary through the latest gap, with a generation counter and checkpoint receipt. Distinguish observed gate failures from intervals without telemetry. | A resumed scan hides an outage unless the obligation survives success. Idle timers must stay quiet. |
+| A20 | Check candidate outcomes and idle resource coverage at voluntary waits on 1.16+ briefs via check --parallelism. Allow snapshots of work in progress. | Capture stops and unfinished decisions safely. Receipts still need independent review. |
 
 ## T3 mechanics (the only harness this edition supports)
 
