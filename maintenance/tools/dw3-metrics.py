@@ -164,6 +164,12 @@ SUCCESSOR = re.compile(
     r"|Startup only for \S+ @orchestrator/\S+ g\d+, )Orchestrator-[A-Za-z0-9-]+-g\d+\b")
 
 
+PAIRED_SUCCESSOR = re.compile(
+    r"You are the successor (?:(?P<planner>roadmap planner)|implementation orchestrator)"
+    r" for [^\r\n]{1,300}\r?\nYour canonical name: "
+    r"(?(planner)Planner|Orchestrator)-[A-Za-z0-9-]+-g\d+\b")
+
+
 def classify(r, role_ids=()):
     """Named role first; then any stated job (a worker brief may carry the
     release pin too); then the pin alone."""
@@ -176,7 +182,7 @@ def classify(r, role_ids=()):
         if h.group(1).startswith("thread:delegated-task:"):
             return "worker", None
         return "other", None
-    if SUCCESSOR.match(t) or ROLE_NAMED.search(t):
+    if SUCCESSOR.match(t) or PAIRED_SUCCESSOR.match(t) or ROLE_NAMED.search(t):
         return "role", None
     job = job_of(t)
     if job and (JOB_NAME.match(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
@@ -566,6 +572,14 @@ def self_test():
             opening = start + f"Orchestrator-d-{lane}-g{gen}."
             expect(opening, classify({"opening": opening})[0] == "role")
             expect("quoted " + lane, classify({"opening": "Explain this: " + opening})[0] == "other")
+        for role, name, wrong in (("roadmap planner", "Planner", "Orchestrator"),
+                                  ("implementation orchestrator", "Orchestrator", "Planner")):
+            opening = (f"You are the successor {role} for CT-259: continue the plan.\n"
+                       f"Your canonical name: {name}-ct259-g15. Overseer: the human.")
+            expect(role, classify({"opening": opening})[0] == "role")
+            expect("wrong " + role, classify({"opening": opening.replace(name, wrong)})[0] == "other")
+            expect("quoted " + role, classify({"opening": "You are Verifier-x-1.\n" + opening})
+                   == ("worker", "review"))
         switch = "Context handoff (full_thread_summary):\nProvider context handoff. Thread: actual-id. Covered app runs: 1-436."
         expect("verified Planner", classify({"opening": switch}, {"actual-id"})[0] == "role")
         expect("unknown Planner", classify({"opening": switch + " actual-id"}, {"other-id"})[0] == "other")

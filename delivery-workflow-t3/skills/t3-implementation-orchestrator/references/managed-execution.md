@@ -59,7 +59,8 @@ Work in the [startup order](sessions.md#observe-startup):
    next: P1 <result>` — or the exact pending gate.
 
 Then wait for the owner's single `CONTINUE` before implementation, or, when the
-acknowledgement named a pending human gate, for the human's answer
+acknowledgement named a pending human gate, for the human's permission and, for successors,
+matching case clearance in either order
 ([observe startup](sessions.md#observe-startup)). Reuse the assigned capability
 assessment if valid; resolve incompatible restrictions or model choices with the
 owner before implementation. Do not downgrade risky phases to save cost.

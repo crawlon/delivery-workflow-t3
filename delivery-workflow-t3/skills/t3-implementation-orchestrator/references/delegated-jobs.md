@@ -236,6 +236,13 @@ require preservation and the appropriate stop/decision.
 
 ## Verification chain
 
+Before landing a follow-up, including a timeout-only change, link the
+independent passing review covering the actual diff or the source and scope
+of a standing exception that covers it. An earlier pass cannot cover later
+edits by itself. If coverage is missing, hold that landing and obtain a
+narrow independent recheck of the delta and its effects. Planner inspection
+alone creates no exception.
+
 One candidate has one gating reviewer at a time; there is no dual review. Separate
 candidates (different phases or lanes, each with its own diff) may be reviewed
 in parallel. With `verifier.second` in the profile, a

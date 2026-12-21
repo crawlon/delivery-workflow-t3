@@ -258,9 +258,12 @@ don't run a check just for one ruling.
   accepted or merged);
 - a plan revision that changes structure, or adds a new path for an existing
   capability;
-- 10 phase commits since the last checked commit (the brief records the count;
-  the coordinator puts `CONFORMANCE DUE` in its first line when it is reached,
-  as it does for the review checkpoint).
+- 10 phase commits since the last checked commit. At each landing receipt
+  update the brief with the checked base, latest head and count. Count each
+  phase commit once, including batches. At ten or more the coordinator leads
+  its next report with `CONFORMANCE DUE` and records the commission or why
+  it must wait and when to retry. Advance the base only to the commit actually
+  checked, retaining later landings. Keep unrelated work moving under existing gates.
 
 Coalesce triggers that fall together only when one check lists every lane
 they need at the commit they need it (a lane and its commit, not the lane

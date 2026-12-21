@@ -132,7 +132,8 @@ A starting role (first launch or successor) works in this order:
    own model ([runtime check](shared-protocol.md#role-profiles)) and its own
    interaction mode.
 2. Create its [exclusive claim](#exclusive-claims).
-3. Write its current brief.
+3. Write its current brief. Successors include the
+   [case receipt](decisions.md#successor-check) in the brief and ACK.
 4. Send one startup ACK via `t3_thread_send` to the recorded verifier with a
    stable event key, name, generation, thread ID, brief path and next action
    or exact gate. End the first turn with that same record and wait. This
@@ -153,7 +154,9 @@ next result or exact pending gate, and check its model with
 `t3_thread_configure` (read, with the child's `threadId`): compare
 `modelSelection.model` and every option it returns (Codex shows
 `reasoningEffort` and `serviceTier`) with the approved row; the options you
-passed at launch are the evidence only for fields it omits. Only then record
+passed at launch are the evidence only for fields it omits. For a successor, verify the [case answers](decisions.md#successor-check)
+before accepting readiness, including when a human gate is pending.
+Correct discrepancies before release. Only then record
 the launch as running. Creation success alone is not running execution.
 
 The ACK is for verification only; a successor after a handoff
@@ -164,7 +167,17 @@ that is ready (it names its next action and no pending human gate): one
 verified, proceed with <next action>` and which states the child's own thread
 id. That message resumes it with its context. Withhold it while the
 acknowledgement names a pending human gate: the human answers in the child's
-thread, and that answer is the child's go-ahead. Never send `CONTINUE`, or any
+thread. For first launches that answer governs. A gated successor must
+wait for BOTH a verified human decision permitting the action and explicit
+case clearance. After startup verification the recorded verifier sends
+`CASES VERIFIED <thread id> <generation> <receipt hash> <register revision>`
+once per accepted revision using a stable key. This handoff signal clears
+only the case hold. Record each condition independently, in either order.
+Verify sender, current claim, hashes and decision scope before proceeding
+once. Missing, stale or failed clearance blocks release. Recheck changed
+cases and obtain fresh clearance. A refusal or STOP applies immediately.
+In manual transfers the human explicitly accepts the cases as well as
+deciding the gate. No automated clearance is needed there. Never send `CONTINUE`, or any
 reply, in answer to routine status, a `NO ACTION:` line or any later
 acknowledgement (for example of a rebinding). In a manual handoff with no
 launcher ([without session tools](#without-session-tools)) the human's typed

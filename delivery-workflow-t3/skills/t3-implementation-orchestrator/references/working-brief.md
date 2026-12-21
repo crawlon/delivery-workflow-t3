@@ -56,11 +56,12 @@ Use explicit "none" for an empty set and "unknown" for missing observations.
 Delivery: <stable delivery key without spaces>
 Role: @orchestrator/ops | g7 | <actual T3 thread id> | active
 Route: @owner | g2 | <owner thread id> | active
-Release: <absolute SKILL.md> @1.17.0 <hash and adoption receipt>
+Release: <absolute SKILL.md> @1.18.0 <hash and adoption receipt>
 Model: <approved route / configured route / observed execution, effort and tier>
 Workspace: <project, checkout, branch, HEAD, dirty ownership>
 Now: <goal, revision, phase, blocker and responsible actor>
 Authority: <modes, approval scope and exceptions, receipts, exclusions, profile and consent>
+Decisions: <absolute register path, revision, relevant IDs and successor receipt if any>
 Gates: <pending, consumed and refused actions, decision sources and repair counts>
 Parallelism: <mode> | <active work> | <available capacity> | <reason> | <next event>
 Search: <scope> | <independent alternatives checked>

@@ -39,6 +39,18 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.18.0
+
+Adopt in place at a safe checkpoint. Seed the [register](../../t3-implementation-orchestrator/references/decisions.md)
+from current decisions and earlier rulings affecting active work. Planner and
+owner independently apply two cases to current work and compare with each
+other against sources (standalone coordinator with planner). A lone coordinator without a planner
+checks both cases directly against the original sources. Correct drift
+before affected work. Record revision and receipts. No new claim or startup
+exchange for existing roles. Reconstruct the conformance count from the last
+checked commit. Verify coverage before follow-up landings. An already verified
+1.17.1 Linear timer stays pinned separately with its existing prompt and gate.
+
 ## 1.17.1
 
 CT-259 Planner only. Upgrade the existing [Linear watch](../../t3-implementation-orchestrator/references/linear-watch.md#setup)

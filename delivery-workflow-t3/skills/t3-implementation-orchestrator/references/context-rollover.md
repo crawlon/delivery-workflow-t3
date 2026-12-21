@@ -23,7 +23,8 @@ preparation need no planner, verifier, separate phase, or routine approval.
    existing receipts instead of copying logs, diffs, or full chat history.
    Run the [handover check](shared-protocol.md#handover-readiness) and put its
    `Handover:` result in the brief; a gap is carried, not fixed in a rush.
-3. Write a concise handoff packet (under about 60 lines; it points to the
+3. Prepare the [decision cases](decisions.md#successor-check) before release.
+   Write a concise handoff packet (under about 60 lines; it points to the
    brief instead of repeating it, and names the few files the next step needs)
    to a unique file in the role's durable state folder, readable by the
    launcher. Include absolute pointers to the canonical plan and current
@@ -56,8 +57,9 @@ preparation need no planner, verifier, separate phase, or routine approval.
    successor has reconciled workspace identity, checked its model and claimed
    the recorded generation, then send it `CONTINUE <name>: startup verified,
    proceed with <next action>`, exactly as at first startup. When the
-   acknowledgement names a pending human gate, send no `CONTINUE`: the human's
-   verified answer in the successor's thread releases it. Only then report
+   acknowledgement names a pending human gate, send no `CONTINUE`. Send `CASES VERIFIED` after
+   verification. The successor requires both that clearance and the human's
+   verified permission in its thread. Only then report
    successful transfer. Do not wait for the whole remaining plan or poll
    unchanged progress. Report the successor's name and thread id and the
    preserved next step.
@@ -203,6 +205,7 @@ Host and exact workspace (the absolute worktree path for a lane): [host/path]; b
 Transfer generation/token and exclusive-claim location: [generation/token/path].
 Role and settings: [the recorded role: delivery-workflow-t3:t3-implementation-orchestrator | t3-roadmap-planner | t3-delivery-owner]; coordination/execution/handoffs/quota; Role profile: snapshot [absolute path of <planning-dir>/role-profile.json]; source: [H5 answer receipt: thread id + item id].
 Architecture reference, invariant ids and last conformance check: [path, ids, its record line | none recorded]; simplicity list (open and accepted): [path | none yet]; conformance records file: [absolute path | none yet].
+Decision register and cases: [absolute path, revision, IDs and cases in packet].
 Preserved gate and next authorized action: [gate/action].
 
 Follow the role skill and the successor contract in
@@ -211,12 +214,15 @@ First reconcile identity, ownership, evidence conditions, original authority,
 your model and your interaction mode read-only; then exclusively claim the
 generation using your own thread id before other mutations; then write your
 brief. Stop if already claimed or exclusivity cannot be established. Start your
-own compaction count and CTX line. Send the startup ACK to the verifier once unless manual. End your first turn with the
+own compaction count and CTX line. Complete the successor check in decisions.md
+beside context-rollover.md and link your answers in the brief and ACK. Send the startup ACK to the verifier once unless manual. End your first turn with the
 acknowledgement as its first line (role, thread id, brief's absolute path) and
 wait for `CONTINUE` from your launcher before the next action (in a manual
 handoff with no launcher: until the human types `continue` in this thread).
-If your acknowledgement named a pending human gate, no `CONTINUE` comes: the
-human's verified answer in this thread releases you.
+If your acknowledgement named a pending human gate, no `CONTINUE` comes.
+Wait for BOTH the human's verified permission here and the startup verifier's
+matching CASES VERIFIED per sessions.md (manual: explicit human case acceptance).
+Neither alone releases you, regardless of order. Honor stops immediately.
 Use the exact workspace path above for every command; do not substitute a
 default checkout or the launcher's checkout. Pass that path to every worker
 and reviewer you launch; each writing worker confirms

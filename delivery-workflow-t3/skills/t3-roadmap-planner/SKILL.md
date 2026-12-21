@@ -47,6 +47,10 @@ For the approved [Linear pilot](../t3-implementation-orchestrator/references/lin
 only the planner manages notifications. Give it exact tracker write receipts.
 Keep checkpoint reads during observation and any gap.
 
+Use the [decision register](../t3-implementation-orchestrator/references/decisions.md) before
+interpreting rules or asking again, after compaction and at every transfer.
+Verify the successor's case answers before releasing startup.
+
 Apply [compact briefs and role routing](../t3-implementation-orchestrator/references/working-brief.md)
 on adoption, startup, recovery, material updates, phase starts, transfers
 and actionable sends. Use `bin/pl-brief` for current state. Reconcile
@@ -260,8 +264,8 @@ your `CONTINUE`, and then rebinds each coordinator you oversee
 acknowledges and messages it directly). When you launch a coordinator's
 successor, it likewise acknowledges with its brief path and waits until you
 verify it and send `CONTINUE`. When an acknowledgement names a pending human
-gate, send no `CONTINUE`: the human's verified answer in that thread releases
-it. Carry the last goal assessment, its rationale, next
+gate, send no `CONTINUE`. A successor needs both the human's verified
+permission there and [case clearance](../t3-implementation-orchestrator/references/sessions.md#observe-startup). Carry the last goal assessment, its rationale, next
 observable result, review cadence, open questions, execution gates, the
 architecture reference, the last conformance check, the simplicity list's
 path and the last `Handover:` result.

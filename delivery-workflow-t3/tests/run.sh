@@ -305,7 +305,7 @@ check "frontmatter check accepts a folded value (self-test)" 'fm_check "$fmt/ok.
 rm -rf "$fmt"
 check "every role skill has a Codex openai.yaml without implicit invocation" '(for s in t3-roadmap-planner t3-delivery-owner t3-implementation-orchestrator; do grep -q "allow_implicit_invocation: false" "$plugin/skills/$s/agents/openai.yaml" || exit 1; done)'
 
-check "review metrics count only real T3 role transcripts (self-test)" 'python3 -I "$plugin/../maintenance/tools/dw3-metrics.py" --self-test >/dev/null'
+check "review metrics recognize paired successors and reject worker quotations (self-test)" 'python3 -I "$plugin/../maintenance/tools/dw3-metrics.py" --self-test >/dev/null'
 
 check "independent role entry points and startup prompt" 'python3 -I "$here/role-launch.py"'
 check "independent role rebinding, ready queue coverage and parallelism wait checks, compact briefs, concurrent updates, recovery and role routing" 'python3 -I "$here/brief.py"'

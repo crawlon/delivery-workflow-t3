@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.18.0 — 2026-12-21
+
+Index decisions by source and scope. Check successor interpretations on real
+cases. Track the ten-commit trigger on receipt and verify follow-up review
+coverage. Recognize paired planner and orchestrator openings in review metrics.
+
+Claude sibling: `1ff2068` unchanged, Dec 14 review covered Dec 21.
+Codex sibling: `3f982a8` unchanged. Weekly notes not read (Operation not permitted).
+
 ## 1.17.1 — 2026-12-20
 
 CT-259 uses a stable timer command with read-only local schedule checks.

@@ -51,6 +51,10 @@ For the approved [Linear pilot](../t3-implementation-orchestrator/references/lin
 only the planner manages notifications. Give it exact tracker write receipts.
 Keep checkpoint reads during observation and any gap.
 
+Use the [decision register](references/decisions.md) before
+interpreting rules or asking again, after compaction and at every transfer.
+Verify the successor's case answers before releasing startup.
+
 Apply [compact briefs and role routing](references/working-brief.md)
 on adoption, startup, recovery, material updates, phase starts, transfers
 and actionable sends. Use `bin/pl-brief` for current state. Reconcile
