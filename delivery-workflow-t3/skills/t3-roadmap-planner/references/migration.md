@@ -39,6 +39,14 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.19.0
+
+Preserve existing H5 snapshots, team overrides and in-flight assignments.
+Pin Sonnet 5.6 High explicitly in new profiles to preserve effort.
+For new selections resolve model IDs, efforts and adjudicator keys together.
+Reassess repair complexity before reusing a worker. Escalate beyond its
+capability only on an authorized route.
+
 ## 1.18.0
 
 Adopt in place at a safe checkpoint. Seed the [register](../../t3-implementation-orchestrator/references/decisions.md)

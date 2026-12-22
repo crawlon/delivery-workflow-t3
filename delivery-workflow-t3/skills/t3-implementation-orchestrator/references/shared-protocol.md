@@ -489,16 +489,16 @@ override these defaults when capability permits.
 
 | Role | Provider | Model | Effort | Codex service tier | Where it runs |
 | --- | --- | --- | --- | --- | --- |
-| Retained roadmap planner | the one the human started it on (DESIGN.md H12) | Opus 5.5 (`default`) or `gpt-6.3-astra` (`codex-planner`) | high | `default` when Codex | The human's planning thread |
-| Delivery owner | the planner's provider | Opus 5.5 or `gpt-6.3-astra` | Claude high, Codex medium | `default` when Codex | Own thread, delegated by the planner |
-| Orchestrator (standalone or managed) | the provider other than the planner's: Codex (`default`); Claude (`codex-planner`, and every role in `claude-led`) | `gpt-6.3-astra` (`default`) or Opus 5.5, or the existing approved thread model | Codex medium, Claude high unless otherwise approved | `default` when Codex | Own thread, or the invoking thread |
-| Bounded researcher | Claude | Sonnet 5.5 (`Explore`) | default | — | Subagent of the commissioning role |
-| Planning editor | Claude | Sonnet 5.5 for settled edits; Opus 5.5 for consequential wording | default / high | — | `pl-implementer` route of the planner, exclusive custody of named sections |
-| Implementation worker | the orchestrator's provider (DESIGN.md H10) | by assessed tier: Codex `gpt-6.2-sol` / `gpt-6-luna` / `gpt-6-luna` (`default`), or Opus 5.5 / Sonnet 5.5 / Haiku 5.5 (`codex-planner`, `claude-led`) | Codex high / max / max; Claude high / default / default | `default` when Codex | `pl-implementer` route |
-| Bounded technical consultant | the `planning_worker` route for bounded questions (the planner's side); for deep questions and outside views, the provider other than the planner and owner's (DESIGN.md H11) | Opus 5.5, or Sol under a Codex planner; `gpt-6.2-astra` when the planner and owner run on Claude, Fable 5.2 when they run on Codex | high | `default` when Codex | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
-| UI/UX reviewer | the planner's side | Sonnet 5.5, or `gpt-6.1-terra` / max under a Codex planner | default / max | `default` when Codex | `pl-ui-reviewer` route with T3 `preview_*` tools |
-| Independent verifier | a provider other than the author (mixed: by the larger share) | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high | `default` | `pl-verifier` route, usually a delegated child |
-| Chunk reviewer | a provider other than the range's author (a mixed range by the larger share; an empty range by the listed lanes' code; see **Chunk review** below) | Codex `gpt-6.2-astra` for a range written by Claude, another provider or a human; Fable 5.2 for a Codex-written range (`verifier.chunk_review.<author>`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | high | `default` when Codex | `pl-verifier` route |
+| Retained roadmap planner | the one the human started it on (DESIGN.md H12) | Opus 5.6 (`default`) or `gpt-6.3-astra` (`codex-planner`) | high | `default` when Codex | The human's planning thread |
+| Delivery owner | the planner's provider | Opus 5.6 or `gpt-6.3-astra` | Claude high, Codex medium | `default` when Codex | Own thread, delegated by the planner |
+| Orchestrator (standalone or managed) | the provider other than the planner's: Codex (`default`); Claude (`codex-planner`, and every role in `claude-led`) | `gpt-6.3-astra` (`default`) or Opus 5.6, or the existing approved thread model | Codex medium, Claude high unless otherwise approved | `default` when Codex | Own thread, or the invoking thread |
+| Bounded researcher | Claude | Sonnet 5.6 (`Explore`) | high | — | Subagent of the commissioning role |
+| Planning editor | Claude | Sonnet 5.6 for settled edits; Opus 5.6 for consequential wording | high / high | — | `pl-implementer` route of the planner, exclusive custody of named sections |
+| Implementation worker | the orchestrator's provider (DESIGN.md H10) | by assessed tier: Codex `gpt-6.3-astra` / `gpt-6.2-sol` / `gpt-6-luna` (`default`), or Opus 5.6 / Sonnet 5.6 / Haiku 5.5 (`codex-planner`, `claude-led`) | Codex high / high / max; Claude high / high / default | `default` when Codex | `pl-implementer` route |
+| Bounded technical consultant | the `planning_worker` route for bounded questions (the planner's side); for deep questions and outside views, the provider other than the planner and owner's (DESIGN.md H11) | Opus 5.6, or Astra 6.3 High under a Codex planner; `gpt-6.3-astra` when the planner and owner run on Claude, Fable 5.2 when they run on Codex | high, xhigh for Astra deep or outside views | `default` when Codex | `pl-planner` route (see [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) |
+| UI/UX reviewer | the planner's side | Sonnet 5.6, or `gpt-6.1-terra` / max under a Codex planner | high / max | `default` when Codex | `pl-ui-reviewer` route with T3 `preview_*` tools |
+| Independent verifier | a provider other than the author (mixed: by the larger share) | by [reviewer choice](#choosing-a-reviewer-or-consultant): ordinary or high-impact strength | high, xhigh for high-impact Codex | `default` | `pl-verifier` route, usually a delegated child |
+| Chunk reviewer | a provider other than the range's author (a mixed range by the larger share; an empty range by the listed lanes' code; see **Chunk review** below) | Codex `gpt-6.3-astra` for a range written by Claude, another provider or a human; Fable 5.2 for a Codex-written range (`verifier.chunk_review.<author>`): the conformance check plus a cross-phase review, at milestones or every 10 phase commits | Codex xhigh, Claude high | `default` when Codex | `pl-verifier` route |
 
 "Default" effort means the route passes none. Codex rows pass
 `serviceTier: "default"` (Standard) unless the human picked another tier.
@@ -693,10 +693,10 @@ implement on the orchestrator's own provider:
 
 | Assessed tier | `default` (Codex orchestrator) | `codex-planner`, `claude-led` (Claude orchestrator) |
 |---|---|---|
-| strong (COMPLEX, or any auth/migration/concurrency/production-data risk) | `pl-implementer` on Codex `gpt-6.2-sol`, `reasoningEffort` `high` | `pl-implementer` on Claude Opus 5.5, effort `high` |
-| routine | Codex `gpt-6-luna`, `max` | Claude Sonnet 5.5 |
-| basic (TINY, or a DETAILED low-risk plan) | Codex `gpt-6-luna`, `max` | Claude Haiku 5.5 |
-| fallback | Codex `gpt-6.2-astra`, `high` | Claude Opus 5.5, `high` |
+| strong (COMPLEX, or any auth/migration/concurrency/production-data risk) | `pl-implementer` on Codex `gpt-6.3-astra`, `reasoningEffort` `high` | `pl-implementer` on Claude Opus 5.6, effort `high` |
+| routine | Codex `gpt-6.2-sol`, `high` | Claude Sonnet 5.6 High |
+| basic (TINY, low-risk mechanical work) | Codex `gpt-6-luna`, `max` | Claude Haiku 5.5 |
+| fallback | Codex `gpt-6.2-sol`, `high` for basic, strong Astra High for routine | Claude Opus 5.6, `high` |
 
 Every Codex route passes `serviceTier: "default"`. A route on another
 provider than the orchestrator's (only when the human named it) is a
@@ -704,9 +704,9 @@ delegated child ([routes](backends.md)). Either way the implementer's
 provider becomes the phase's material author for the
 [reviewer choice](#choosing-a-reviewer-or-consultant): Codex-written work
 goes to Claude (Opus ordinary, Fable high-impact), Claude-written work to
-Codex (Sol, Astra), whichever provider orchestrates. A human-named Claude
+Codex (Astra 6.3 High or XHigh, Sol High ordinary in cost-tiered), whichever provider orchestrates. A human-named Claude
 implementer under the Astra 6.3 orchestrator is therefore reviewed by Codex.
-If a route is unavailable, use the profile's `fallback`, which must meet the
+If a route is unavailable, never retry the same unavailable model as a fallback. The approved 1.19 default uses the strong Astra High row for a routine Sol outage and the Sol fallback row for a basic Luna outage. For other selections use the profile's `fallback`, which must meet the
 phase's required capability — move up a tier, never down — and record the
 reason. Do not call a model to
 choose the route. Retain the same phase brief and acceptance criteria on
@@ -727,7 +727,7 @@ question may still use a bounded `pl-planner` consultation below.
 unresolved implementation decisions or risks require substantive exploration,
 or when the capability assessment requires added plan detail — not for a new
 phase, bookkeeping or the drift checkpoint. Default route: `pl-planner` on
-the profile's `planning_worker` row (Opus 5.5 / high in `default`, Sol / high
+the profile's `planning_worker` row (Opus 5.6 / high in `default`, Astra 6.3 / high
 in `codex-planner`; the `consultants.deep` route for the deep cases in
 [Choosing a reviewer or consultant](#choosing-a-reviewer-or-consultant)) with the Planning prompt in `agent-prompts.md`, under
 ponytail-plan. The planner must not edit, mutate the tracker or decide product
@@ -743,10 +743,10 @@ strength:
 
 | Route | What it brings | Cost to watch |
 | --- | --- | --- |
-| Codex `gpt-6.2-sol` / high | The ordinary-strength reviewer for work Claude or a non-OpenAI author wrote. In replays of 10 past reviews it found the same real blockers as Astra, but it also raised false or unreachable ones, so its blockers get the reach check in `delegated-jobs.md`. | Codex quota; about a sixth of Astra per review. |
-| Codex `gpt-6.2-astra` / high | The strongest OpenAI reviewer: high-impact work by a non-OpenAI author and its repairs, consequential design reviews, adjudicating Sol's disputed blockers, outside views. Can run the code. | Codex quota. |
-| Claude Fable 5.2 / high | The deepest Claude reasoning: long chains, many interacting files, subtle design or correctness arguments. The high-impact reviewer for OpenAI-authored work. | About 2.5× Opus per token and long turns; it spends the Claude quota fastest. |
-| Claude Opus 5.5 / high | Strong, quick, cheaper. The ordinary-strength reviewer for OpenAI-authored work. | The default Claude route. |
+| Codex Sol 6.2 High | Ordinary review in cost-tiered, independent adjudication of Astra disputes and explicitly approved named confirmations. | Codex quota. |
+| Codex Astra 6.3 | High for ordinary reviews. XHigh for high-impact work and its repairs, design, chunk and conformance reviews, deep questions and outside views. | Measure usage by effort and workload. |
+| Claude Fable 5.2 High | High-impact review and repairs, design, chunk and conformance reviews of OpenAI work. | Monitor Claude quota and latency. |
+| Claude Opus 5.6 High | Ordinary review of OpenAI work. | Claude quota. |
 
 **Gemini is not a review route.** Gemini 4 Neon High was replayed on the same
 10 reviews (2026-11-30). It raised no false blocker, but it raised only 6 of
@@ -773,9 +773,9 @@ beside the first, neither of which clears or holds anything
    and is `cross-provider`; `unconfirmed` work is confirmed first
    ([verification chain](delegated-jobs.md#verification-chain) step 2).
 2. **Strength from impact.** Ordinary phases get the ordinary-strength reviewer
-   of that provider (Sol, or Opus). High-impact work (the classes listed under
+   of that provider (Astra 6.3 High or Opus 5.6 High, Sol High in cost-tiered for Codex review). High-impact work (the classes listed under
    the independence rule in `delegated-jobs.md`), every repair of it, and
-   consequential design reviews get the strongest (Astra, or Fable). The route
+   consequential design reviews get the strongest (Astra 6.3 XHigh or Fable High). The route
    is `verifier.by_author.<author>.ordinary` or `.high_impact`; when it cannot
    be resolved, the missing-route stop below applies.
 
@@ -787,7 +787,7 @@ work alone.
 tooling — its models and their API behaviour, its agent tools, threads,
 subagents and settings, or skills, plugins, hooks and prompts written for it —
 that provider's reviewers know the domain best. Such work goes first to that
-provider's strongest reviewer (Claude: Fable 5.2 / high; OpenAI: Astra / high),
+provider's strongest reviewer (Claude: Fable 5.2 / high; OpenAI: Astra 6.3 / xhigh),
 at every phase tier (`verifier.provider_domain.<provider>`): this is the one
 place the strongest reviewer sees routine work, so do not generalise it. When
 that provider is not an author, its review is the phase review. When that
@@ -843,7 +843,7 @@ conformance also reviews the range's combined diff for defects that only show
 across phases. It runs at milestones (before acceptance or merge) and every 10
 phase commits, on a reviewer from a provider other than the author of the
 range, or of the listed lanes' code when the range is empty
-(`verifier.chunk_review.<author>`): Astra / high for a range written by
+(`verifier.chunk_review.<author>`): Astra 6.3 / xhigh for a range written by
 Claude, another provider or a human; Fable / high for a Codex-written range.
 There is no ordinary-strength exception for a small change; a human-approved
 override is recorded by name. A mixed range uses
@@ -874,7 +874,7 @@ or requirement; the adjudicator upholds that kind only with a named breach):
    model and the material authors:** the route is
    `verifier.adjudicator.<raising model id>` (defaults: Sol → Astra,
    Astra → Sol, Opus → Fable, Fable → Opus, so a Fable finding on Codex-written
-   work goes to Claude Opus 5.5 / high). It is never the raising model and,
+   work goes to Claude Opus 5.6 / high). It is never the raising model and,
    for single-author work, never on the author's provider. On mixed work the
    row applies as it is.
    When no provider outside the authors exists (for example `claude-only`),
@@ -894,7 +894,7 @@ or requirement; the adjudicator upholds that kind only with a named breach):
 **Consultation.** One consultant per question (plus the H18 second consultant
 in parallel when the profile has one, below):
 
-- The `planning_worker` route (`pl-planner`: Opus 5.5 / high, or Sol / high
+- The `planning_worker` route (`pl-planner`: Opus 5.6 / high, or Astra 6.3 / high
   under a Codex planner) — the default for bounded technical questions.
 - `consultants.deep` — architecture or shared-contract choices with
   long-lived consequences, root causes still unclear after a repair failed
@@ -905,7 +905,7 @@ in parallel when the profile has one, below):
   already lean toward, or a question best answered by running code.
 
 Both consultant rows sit on the provider other than the planner and owner's
-(DESIGN.md H11): Codex Astra / high when they run on Claude, Claude Fable
+(DESIGN.md H11): Codex Astra 6.3 / xhigh when they run on Claude, Claude Fable
 5.2 / high when they run on Codex (`codex-planner`).
 In `default` and its mirror `codex-planner` (DESIGN.md H12) the code is
 written on the orchestrator's side, so its reviewers come from the planner's
@@ -915,7 +915,7 @@ In `claude-led` Codex both reviews the Claude-written code and consults.
 
 Escalate once to a second consultant when the first left the question
 unresolved (`planning_worker` → `consultants.deep`: Opus → Astra in
-`default`, Sol → Fable in `codex-planner`), or when its answer is decisive for a consequential
+`default`, Astra → Fable in `codex-planner`), or when its answer is decisive for a consequential
 choice and contested by evidence; record both. A follow-up question goes to
 the same consultant thread with `t3_thread_send` rather than a new consultant.
 Never ask Fable and Astra the same question by default. With
@@ -937,7 +937,7 @@ Classify a phase as UI-affecting when it changes a user-visible screen,
 interaction, responsive layout, navigation or user-facing copy/flow. For each
 UI-affecting phase, after functional checks and before the verifier, delegate a
 fresh non-editing review to the profile's `ui_reviewer` (default
-`pl-ui-reviewer` on Claude Sonnet 5.5) following `ui-ux-review.md`. The
+`pl-ui-reviewer` on Claude Sonnet 5.6) following `ui-ux-review.md`. The
 reviewer drives the app through T3's `preview_*` tools (open, navigate,
 snapshot, act, resize, appearance, recording). Those tools may not reach every
 child thread: at startup, check once that the reviewer's route has them (a

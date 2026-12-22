@@ -57,7 +57,7 @@ abandon a job.
 After an ambiguous implementation failure, **inspect the workspace before retry or
 fallback** — files may already have changed.
 
-**Repairs go to the same implementer** when its context helps: send the repair
+**Repairs** first follow [tier reassessment](phase-capability.md#choose-plan-detail-or-implementer-strength). Reuse the same implementer only when still qualified and its context helps: send the repair
 brief to its thread with `t3_thread_send` (`mode: "auto"`), or to the same
 native subagent through its own continuation tool. The send resumes it with its
 context and may return a new `taskId`; the thread id stays the identity. Start
@@ -125,8 +125,7 @@ below are for gating reviews:
   re-check to named items, never change its strength (the chain's fallback on a
   transport failure is not a strength change). One exception, set only by the
   human: a Standing delivery practice line `Confirms: sol (human, <date>)` lets a
-  re-check that only confirms named fixes run on the ordinary-strength reviewer
-  of the author's row (Codex-written work: Opus, never the Sol `confirm` row)
+  re-check that only confirms named fixes use the approved confirmation route (Claude-written work: Sol `confirm`; Codex-written work: Opus, never Sol)
   instead of the high-impact one, when the repair changes no approach or
   contract. It never alone clears a high-impact phase: its `BLOCKED` is counted
   like any red under the root-cause consult below, which decides whether a
@@ -201,7 +200,7 @@ path in the phase brief.
 
 At the second red in a row, stop: no repair, revision or dependent work on the
 phase until the consult's answer is recorded. Commission one read-only deep
-consult (`consultants.deep` on a `pl-planner` route: Codex Astra / high when
+consult (`consultants.deep` on a `pl-planner` route: Codex Astra 6.3 / xhigh when
 the planner and owner run on Claude, Sol if Astra is unavailable; Claude
 Fable 5.2 / high when they run on Codex, Opus if Fable is unavailable;
 DESIGN.md H11). Give it the candidate, both reviews' findings and what each
@@ -257,7 +256,7 @@ the gating reviewer passes and that confirmation turns `BLOCKED` is one red.
    provider was not recorded, or a human edited the diff and did not say how
    much). The author is the provider of the **model that actually ran** (T3's
    `executedModel`), not the T3 provider instance: Cursor serving
-   `claude-opus-5-5` is an Anthropic author. When a fallback worker takes over,
+   `claude-opus-5-6` is an Anthropic author. When a fallback worker takes over,
    every provider whose edits remain in the candidate stays an author.
 2. **Pick the first reviewer** from a provider other than the material
    author, at the phase's strength. High-impact strength covers high-impact work (the
@@ -265,9 +264,9 @@ the gating reviewer passes and that confirmation turns `BLOCKED` is one red.
 
    | Author | Ordinary phase | High-impact phase, its repairs, design reviews |
    | --- | --- | --- |
-   | Anthropic (Claude) | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-   | OpenAI (Codex) | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
-   | Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
+   | Anthropic (Claude) | Codex `gpt-6.3-astra` / high | Codex `gpt-6.3-astra` / xhigh |
+   | OpenAI (Codex) | Claude Opus 5.6 / high | Claude Fable 5.2 / high |
+   | Other or human | Codex `gpt-6.3-astra` / high | Codex `gpt-6.3-astra` / xhigh |
    | Mixed | the row of the author with the larger share (below); `cross-provider` | same |
    | Unconfirmed | confirm the author; otherwise the `other` row, labelled `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
@@ -293,8 +292,11 @@ the gating reviewer passes and that confirmation turns `BLOCKED` is one red.
    [refusals and failures](execution-modes.md#refusals-and-failures) as an
    availability or execution failure; a denial or a human cancellation stops
    that action. The fallback is the next reviewer on the same provider at the
-   same strength (for Anthropic-authored work, Astra for Sol; for
-   OpenAI-authored work, Fable for Opus). For mixed work, a reviewer from
+   same strength. For ordinary Codex review the approved 1.19 profiles
+   offer Sol 6.2 High Standard when Astra 6.3 High fails, reversed in
+   cost-tiered. Require that fallback in the approved ordinary row.
+   Sol never substitutes for XHigh. For OpenAI-authored work use Fable
+   for Opus where approved. For mixed work, a reviewer from
    either author's provider stays `cross-provider`. When no reviewer on
    another provider remains for single-author work, a fresh reviewer from the
    author's provider (a model and context that did not write the candidate)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.19.0 — 2026-12-22
+
+Recommend Opus and Sonnet 5.6. Pin Sonnet High to preserve effort.
+Offer explicit ordinary review and implementation fallbacks. Codex implements with Astra 6.3 High,
+Sol 6.2 High and Luna Max by tier. Escalate repairs that exceed the tier.
+Use Astra 6.3 High for bounded planning and standard ordinary review,
+XHigh for consequential reviews and deep consultation. Preserve existing
+selections and cost-tiered ordinary Sol reviews.
+
+Claude sibling: `1ff2068` unchanged. Dec 14 review assessed Dec 21.
+Codex sibling: `3f982a8` unchanged. Weekly notes not read (Operation not permitted).
+
 ## 1.18.0 — 2026-12-21
 
 Index decisions by source and scope. Check successor interpretations on real

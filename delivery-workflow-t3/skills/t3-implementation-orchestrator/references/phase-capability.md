@@ -62,9 +62,8 @@ Use this matrix as the default recommendation:
 | --- | --- | --- |
 | TINY | THIN | Fill the missing details to ADEQUATE, then use the simplest capable implementer. |
 | TINY | ADEQUATE or DETAILED | Recommend the simplest capable implementer. |
-| ROUTINE | THIN | Offer an explicit choice: raise the plan to DETAILED for a basic implementer, or fill blocking gaps to ADEQUATE and use a routine/strong implementer. Do not start from THIN. |
-| ROUTINE | ADEQUATE | Use a routine implementer. |
-| ROUTINE | DETAILED | Recommend a basic implementer when no unresolved or high-risk trigger remains; otherwise use a routine implementer. |
+| ROUTINE | THIN | Fill blocking gaps to ADEQUATE before starting. |
+| ROUTINE | ADEQUATE or DETAILED | Use a routine implementer for well-specified features, ordinary logic, integrations, tests and refactors. Reserve basic for mechanical changes, fixtures, docs and narrow edits with no unresolved decisions. |
 | COMPLEX | THIN | Stop. Either raise the plan to DETAILED and reassess, or fill blocking gaps to ADEQUATE and route to a strong implementer. Never silently run a basic implementer. |
 | COMPLEX | ADEQUATE | Use a strong implementer. |
 | COMPLEX | DETAILED | Use a strong implementer when complexity comes from inherent risk or novel reasoning. A cheaper route is allowed only when complexity came solely from breadth/repetition, all decisions are resolved, and the user explicitly approves it. |
@@ -80,22 +79,24 @@ upgrade the model, silently downgrade the goal, or begin an incompatible phase.
 Conversely, recommend a simpler implementer for a TINY phase with an ADEQUATE or
 DETAILED plan.
 
-**Repairs keep the tier.** Repairs and re-runs keep the tier of the original
-phase. Moving a phase up a tier (a failed attempt on the lower tier, a risk the
-class missed, an unavailable route, the human's selection) is the
-orchestrator's judgement; the capability record names the selected route
-(DESIGN.md H9).
+**Reassess before repair.** Keep the original capability floor. A failed
+review alone does not force escalation. If the repair reveals greater
+complexity, record the new risk and move to the required higher tier
+before another attempt (H9, H38). Use a fresh authorized worker after
+settling the previous writer. Carry the diff, evidence, holds, acceptance
+criteria and review counts forward. If no approved capable route exists,
+stop for a decision. A tier change grants no extra attempts or permissions.
 
 **Implementers on any provider.** A tier names a capability, not a vendor. The
 profile maps each tier to a route on any provider `orchestrator_capabilities`
 lists. Workers follow the orchestrator's provider (DESIGN.md H10): `default`
-uses Codex `gpt-6.2-sol` / high for strong work and `gpt-6-luna` / max for
-routine and basic work under its Codex orchestrator, `claude-led` uses Claude Opus / Sonnet / Haiku 5.5. Another
+uses Codex `gpt-6.3-astra` / high for strong work, `gpt-6.2-sol` / high for
+routine and `gpt-6-luna` / max for basic work under its Codex orchestrator, `claude-led` uses Claude Opus 5.6 High / Sonnet 5.6 High / Haiku 5.5. Another
 provider (Cursor, OpenCode, a different vendor from the orchestrator's) is
 used only when the human named it. Judge every route by the same tier
 requirements. Record the phase's material author: the
 provider of the model that actually ran (T3's `executedModel`), not the T3
-provider instance. Cursor serving `claude-opus-5-5` is an `anthropic` author; when the executed model cannot be
+provider instance. Cursor serving `claude-opus-5-6` is an `anthropic` author; when the executed model cannot be
 confirmed, the author is `unconfirmed`. The author decides the verifier
 ([verifier selection](shared-protocol.md#choosing-a-reviewer-or-consultant)).
 
@@ -104,7 +105,9 @@ route did not run, was cancelled or failed, under
 [refusals and failures](execution-modes.md#refusals-and-failures): a denial or
 a human cancellation stops that action. Only an availability or execution
 failure (for example a route `orchestrator_capabilities` does not list) may use
-a fallback the profile permits; the phase
+a fallback the profile permits. The 1.19 default moves unavailable routine Sol
+to its strong Astra High row and unavailable Luna to Sol. Never downgrade
+strong work. The phase
 brief's capability record and the job record then add `Fallback: <used route>
 for <selected route>: <reason>` with the evidence (the error text, the missing
 catalog entry). A fallback must still meet the phase's tier; a weaker one needs

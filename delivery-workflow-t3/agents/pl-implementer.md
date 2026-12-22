@@ -1,6 +1,6 @@
 ---
 name: pl-implementer
-description: Edit-capable implementation worker for the delivery-workflow-t3 skills. Started by the orchestrator to implement ONE bounded phase with a minimal diff, as a Claude subagent or a T3 thread on any provider. Runs in a fresh context; the orchestrator inspects the real diff afterward. Runs on the orchestrator's provider; the profile picks the model by assessed tier (default profile Codex gpt-6.2-sol/high=strong, gpt-6-luna/max=routine and basic; claude-led Opus=strong, Sonnet=routine, Haiku=basic).
+description: Edit-capable implementation worker for the delivery-workflow-t3 skills. Started by the orchestrator to implement ONE bounded phase with a minimal diff, as a Claude subagent or a T3 thread on any provider. Runs in a fresh context; the orchestrator inspects the real diff afterward. Runs on the orchestrator's provider; the profile picks the model by assessed tier (default profile Codex gpt-6.3-astra/high=strong, gpt-6.2-sol/high=routine, gpt-6-luna/max=basic; claude-led Opus=strong, Sonnet=routine, Haiku=basic).
 tools: ["Read", "Edit", "Write", "Grep", "Glob", "Bash", "Skill"]
 model: inherit
 ---

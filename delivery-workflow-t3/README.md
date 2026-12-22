@@ -46,7 +46,7 @@ Requirements:
   start each other with `t3_thread_launch`, which needs a project id; a folder
   that is not a project gets a one-line request to add it.
 - **Git** in the workspace.
-- Codex and Claude both. Start the planner on Opus 5.5 and Codex
+- Codex and Claude both. Start the planner on Opus 5.6 and Codex
   orchestrates and implements while Claude reviews; start it on Astra 6.3 / high and it is
   the other way round. Without Codex, use the
   `claude-only` profile: its verdicts are labelled
@@ -123,9 +123,9 @@ high-impact work:
 
 | Author | Ordinary phase | High-impact phase, its repairs, design reviews |
 | --- | --- | --- |
-| Claude | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
-| Codex | Claude Opus 5.5 / high | Claude Fable 5.2 / high |
-| Other or human | Codex `gpt-6.2-sol` / high | Codex `gpt-6.2-astra` / high |
+| Claude | Codex `gpt-6.3-astra` / high | Codex `gpt-6.3-astra` / xhigh |
+| Codex | Claude Opus 5.6 / high | Claude Fable 5.2 / high |
+| Other or human | Codex `gpt-6.3-astra` / high | Codex `gpt-6.3-astra` / xhigh |
 | Mixed | the row of the author with the larger share, so the other provider reviews | same |
 | Unconfirmed | confirm the author; otherwise the `other` row, labelled `degraded-independent-verification` | same; a degraded PASS never clears high-impact work |
 
@@ -144,19 +144,22 @@ consultant; it never passes or blocks work by itself.
 
 ## Recommended models: they follow the planner
 
-Start the planner on Opus 5.5 or on Astra 6.3 / high; the planner recommends the matching
+Start the planner on Opus 5.6 or on Astra 6.3 / high; the planner recommends the matching
 profile, and the setup mirrors (DESIGN.md H12). The planner's side plans,
 owns and reviews; the other side orchestrates, implements and consults.
 
-| Role | Planner on Opus 5.5 (`default`) | Planner on Astra 6.3 / high (`codex-planner`) |
+| Role | Planner on Opus 5.6 (`default`) | Planner on Astra 6.3 / high (`codex-planner`) |
 | --- | --- | --- |
-| Owner | Opus 5.5 / high | `gpt-6.3-astra` / medium |
-| Orchestrator | `gpt-6.3-astra` / medium | Opus 5.5 / high |
-| Implementation (`pl-implementer`), by assessed tier | Sol / high strong; `gpt-6-luna` / max routine and basic; Astra / high fallback | Opus 5.5 / high strong; Sonnet 5.5 routine; Haiku 5.5 basic; Opus fallback |
-| Verification (`pl-verifier`) | Opus 5.5 / high ordinary; Fable 5.2 / high high-impact and chunk reviews | Sol / high ordinary; Astra / high high-impact and chunk reviews |
-| Consultant (deep questions, outside views) | Astra / high | Fable 5.2 / high |
-| Bounded planning (`pl-planner`) | Opus 5.5 / high | Sol / high |
-| UI/UX review (`pl-ui-reviewer`) | Sonnet 5.5, with T3 preview tools | `gpt-6.1-terra` / max, with T3 preview tools |
+| Owner | Opus 5.6 / high | `gpt-6.3-astra` / medium |
+| Orchestrator | `gpt-6.3-astra` / medium | Opus 5.6 / high |
+| Implementation (`pl-implementer`), by assessed tier | Astra 6.3 High strong, Sol 6.2 High routine, Luna Max basic. Sol covers basic outages, Astra covers routine outages | Opus 5.6 / high strong; Sonnet 5.6 High routine; Haiku 5.5 basic; Opus fallback |
+| Verification (`pl-verifier`) | Opus 5.6 / high ordinary; Fable 5.2 / high high-impact and chunk reviews | Astra 6.3 High ordinary, XHigh high-impact and chunk reviews |
+| Consultant (deep questions, outside views) | Astra 6.3 / xhigh | Fable 5.2 / high |
+| Bounded planning (`pl-planner`) | Opus 5.6 / high | Astra 6.3 / high |
+| UI/UX review (`pl-ui-reviewer`) | Sonnet 5.6 High, with T3 preview tools | `gpt-6.1-terra` / max, with T3 preview tools |
+
+For ordinary Codex reviews only, the proposed fallback is Sol High for
+Astra High, reversed in cost-tiered. Confirm it at setup.
 
 Codex runs at the Standard service tier (`default`) unless you pick
 `priority` or `ultrafast`. Workers always follow the orchestrator's provider

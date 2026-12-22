@@ -244,6 +244,15 @@ missed or duplicate events, quiet model turns, stale bindings, own writes,
 question interference and checkpoint fallback. Distinguish observation
 from notifications and mark missing evidence unknown. Never trigger a run.
 
+## Model selection (T56)
+
+Check requested and observed models and effort by job against approved
+snapshots and later decisions. Compare Astra 6.3, Sol and Luna on like
+tasks for tokens, elapsed time, confirmed findings, repairs and escalation.
+Separate routine from basic, High from XHigh and changed recommendations
+from actual adoption. Report missing evidence. Token counts alone cannot
+establish subscription usage parity.
+
 ## Review criteria
 
 Score each 1–5 with one line of evidence, or "n/a" when unused, with the trend.

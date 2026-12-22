@@ -43,7 +43,7 @@ context until handoff, so don't restate the same text in each prompt:
 
   ```text
   Brief:   briefs/P7-brief-r2.md (implementation, review and repair cite r2)
-  Job:     review P7, Codex gpt-6.2-sol/high (author: anthropic), thread
+  Job:     review P7, Codex gpt-6.3-astra/high (author: anthropic), thread
            Review-P7-1 <threadId>, task <taskId>, 14:05Z, r2,
            candidate 3fa91c0+d41b7e2, verdict to evidence/P7-review-1.md
   Verdict: PASS for r2 at 3fa91c0+d41b7e2 (evidence/P7-review-1.md)
@@ -389,7 +389,7 @@ EVIDENCE:
 Use only for the conditional consequential-design gate; reuse valid prior review
 instead of calling again. Send it to a fresh reviewer thread on the approved
 high-impact route, chosen outside the design's author (default Codex
-`gpt-6.2-astra` / high for a Claude-written design, Claude Fable / high for a
+`gpt-6.3-astra` / xhigh for a Claude-written design, Claude Fable / high for a
 Codex-written one; provider-domain designs go to that provider's strongest
 reviewer first), with the same terminal, finding-classification, repair and
 fallback rules as verification.
@@ -432,7 +432,7 @@ Commissioned by the planner (or, without one, the coordinator) under
 [architecture reference and conformance](../../t3-roadmap-planner/references/retained-planning.md#architecture-reference-and-conformance).
 Use a fresh reviewer thread on the profile's
 `verifier.chunk_review.<author>` route, on a provider other than the author
-of the range (or, when it is empty, of the listed lanes' code): Codex `gpt-6.2-astra` / high for a Claude-written range, Claude Fable /
+of the range (or, when it is empty, of the listed lanes' code): Codex `gpt-6.3-astra` / xhigh for a Claude-written range, Claude Fable /
 high for a Codex-written one. There is no cheaper route for a small change; a
 human-approved override is recorded by name. A mixed range takes the row of
 the author with the larger share of its changed lines (of the listed lanes'

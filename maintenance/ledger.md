@@ -75,6 +75,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | T53 | 2026-12-21 | F1. Update landing count on receipt and record commission or delay at ten in retained-planning.md. Default shipped in 1.18.0. | F1 withdrawn for A-team. D-CONFORMANCE-CADENCE (H-DIR-14 §2) requires milestone and pilot acceptance checks only during the pilot. Check ten only where applicable. |
 | T54 | 2026-12-21 | F2. Link review coverage or standing exception before follow-up landing in delegated-jobs.md. R433 two timeout commits. | Local change pending rollout. Prior R433 coverage still unresolved. Check next follow-up. |
 | T55 | 2026-12-21 | H37 decision continuity. A-team reopened pool decisions and missed admission evidence. | Check adoption and next handovers for revision agreement, scenario answers against sources, repeated questions, incorrect restrictions, human corrections and added startup tokens. |
+| T56 | 2026-12-22 | H38 model recommendations | Compare actual Astra 6.3 High and XHigh, Sol High and Luna Max usage by comparable job, review outcomes, repair rates and escalations. Separate pre-existing overrides. |
 
 ## Trend
 
@@ -121,6 +122,7 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-20 | `1ff2068` | 1.17.1 Linear gate | No changes. Dec 14 covered above. |
 | 2026-12-21 | `1ff2068` | Dec 21 review | No commits. Dec 14 latest review and ledger. H13/T48 covers F1, watch F2 consult, H29 covers F3, F4–5 Claude only. |
 | 2026-12-21 | `1ff2068` | 1.18.0 decisions and review coverage | No changes. Dec 14 assessed above. |
+| 2026-12-22 | `1ff2068` | 1.19.0 model recommendations | No changes. Dec 14 assessed Dec 21. |
 
 ## Sync log: Codex sibling
 
@@ -154,3 +156,4 @@ Plugin version at seed: 1.0.0 (repo HEAD at seeding; see `git log`).
 | 2026-12-20 | `3f982a8` | 1.17.1 Linear gate | No changes. Weekly notes not read: Operation not permitted. |
 | 2026-12-21 | `3f982a8` | Dec 21 review | No commits. CURRENT_REVIEW.md, HANDOFF.md and newest note not read: Operation not permitted. Before 09:00 weekly run. |
 | 2026-12-21 | `3f982a8` | 1.18.0 decisions and review coverage | No changes. Weekly notes not read (Operation not permitted). |
+| 2026-12-22 | `3f982a8` | 1.19.0 model recommendations | No changes. Weekly notes not read (Operation not permitted). |

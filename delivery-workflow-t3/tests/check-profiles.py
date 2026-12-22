@@ -14,7 +14,7 @@ REQUIRED = ['roles.planner', 'roles.owner', 'roles.orchestrator', 'planning_work
             'implementer.strong', 'implementer.routine', 'implementer.basic', 'implementer.fallback',
             'verifier.by_author']
 EFFORT_KEY = {'codex': 'reasoningEffort', 'claudeAgent': 'effort'}
-CONSULTANT = {('codex', 'gpt-6.2-astra', 'high'), ('claudeAgent', 'claude-fable-5-2', 'high')}
+CONSULTANT = {('codex', 'gpt-6.3-astra', 'xhigh'), ('claudeAgent', 'claude-fable-5-2', 'high')}
 
 def routes(node, path):
     if isinstance(node, dict) and 'provider' in node:
@@ -62,6 +62,51 @@ for f in sorted(folder.glob('*.json')):
         planner = roles_.get('planner', {}).get('provider')
         owner = roles_.get('owner', {}).get('provider')
         orch = roles_.get('orchestrator', {}).get('provider')
+        # H38 recommendations apply only to shipped profiles.
+        astra, sol = 'gpt-6.3-astra', 'gpt-6.2-sol'
+        opus, sonnet, haiku = 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5'
+        tiers = [(opus, 'high'), (sonnet, 'high'), (haiku, None), (opus, 'high')]
+        if f.stem == 'default':
+            tiers = [(astra, 'high'), (sol, 'high'), ('gpt-6-luna', 'max'), (sol, 'high')]
+        elif f.stem == 'cost-tiered':
+            tiers = [(sonnet, 'high'), (haiku, None), (haiku, None), (opus, None)]
+        expected = dict(zip(('implementer.' + t for t in ('strong', 'routine', 'basic', 'fallback')), tiers))
+        fable = 'claude-fable-5-2'
+        expected['planning_worker'] = (opus, 'high')
+        expected['ui_reviewer'] = (sonnet, 'high')
+        if f.stem == 'codex-planner':
+            expected['planning_worker'] = (astra, 'high')
+            expected['ui_reviewer'] = ('gpt-6.1-terra', 'max')
+        elif f.stem == 'cost-tiered':
+            expected['planning_worker'] = (sonnet, 'high')
+            expected['ui_reviewer'] = (haiku, None)
+        for author in (('openai',) if uses_codex else ('anthropic', 'other')):
+            expected[f'verifier.by_author.{author}.ordinary'] = (opus, 'high')
+            expected[f'verifier.by_author.{author}.high_impact'] = (fable, 'high')
+            expected[f'verifier.chunk_review.{author}'] = (fable, 'high')
+        pairs = {opus: fable, fable: opus}
+        if uses_codex:
+            pairs.update({astra: sol, sol: astra})
+        for raiser, target in pairs.items():
+            expected['verifier.adjudicator.' + raiser] = (target, 'high')
+        if uses_codex:
+            for author in ('anthropic', 'other'):
+                prefix = 'verifier.by_author.' + author
+                expected[prefix + '.ordinary'] = (sol if f.stem == 'cost-tiered' else astra, 'high')
+                expected[prefix + '.high_impact'] = (astra, 'xhigh')
+                expected['verifier.chunk_review.' + author] = (astra, 'xhigh')
+            expected['verifier.provider_domain.openai'] = (astra, 'xhigh')
+        shipped = dict(routes(prof, f.stem))
+        for key, (model, effort) in expected.items():
+            row = shipped.get(f'{f.stem}.{key}', {})
+            provider = 'codex' if model.startswith('gpt-') else 'claudeAgent'
+            opts = row.get('options', {})
+            if (row.get('provider') != provider or row.get('model') != model
+                    or not isinstance(opts, dict) or opts.get(EFFORT_KEY[provider]) != effort):
+                print(f'{f.stem}.{key}: expected {model} {effort}'); bad += 1
+        for model in {r.get('model') for rows in by_author.values() for r in rows.values() if isinstance(r, dict)}:
+            if model and model not in prof['verifier'].get('adjudicator', {}):
+                print(f'{f.stem}: missing adjudicator for {model}'); bad += 1
         # A11: shipped planner and owner share a provider.
         if planner != owner:
             print(f'{f.stem}.roles.owner: provider {owner} is not the planner\'s ({planner})'); bad += 1

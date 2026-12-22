@@ -107,18 +107,20 @@ to planning and direction review.
    reviewer, consultants, and reviewers by the author → reviewer table of
    [verifier selection](../t3-implementation-orchestrator/references/shared-protocol.md#choosing-a-reviewer-or-consultant)
    (ordinary and high-impact per author, provider-domain, confirmation,
-   adjudicators, chunk review), plus automatic or manual rollover.
+   adjudicators, chunk review). Include the ordinary Codex review fallback
+   (Astra High to Sol High, reversed in cost-tiered) and record approved
+   fallback choices with the corresponding rows. Also offer automatic or manual rollover.
    You may ask this together with the
    [bounded agreement](references/workflow-startup.md#bounded-coordination-agreement)
    as one plain question; the human's typed reply then answers both and is
    the receipt for each. Nothing is written before that reply is verified.
    Offer only models the catalog lists, each with its effort and, for Codex,
    service tier. Mark as "(Recommended)" the profile for your own provider
-   (DESIGN.md H12): `default` when you run on Claude (owner Opus 5.5 / high,
-   orchestrator Codex `gpt-6.3-astra` / medium, Astra 6.2 / high consults),
+   (DESIGN.md H12): `default` when you run on Claude (owner Opus 5.6 / high,
+   orchestrator Codex `gpt-6.3-astra` / medium, Astra 6.3 / xhigh consults),
    `codex-planner` when you run on Codex (planner `gpt-6.3-astra` / high,
    owner `gpt-6.3-astra` / medium,
-   orchestrator Opus 5.5 / high, Fable 5.2 / high consults). The owner shares
+   orchestrator Opus 5.6 / high, Fable 5.2 / high consults). The owner shares
    your provider and the orchestrator takes the other; reviewers follow the
    verifier-selection table, and Codex tier is `default` (Standard). On any
    other provider, recommend no profile and ask for each row. When the human
@@ -130,8 +132,9 @@ to planning and direction review.
    consultant (A11), recommend no `consultants.second` either: ask for it with
    the other consultant rows. Implementers follow the orchestrator's
    provider (DESIGN.md H10): offer the tiers on the provider the human picks
-   for the orchestrator (Codex: Sol / high strong, Luna / max routine and basic, Astra fallback;
-   Claude: Opus / Sonnet / Haiku, Opus fallback, as in `claude-led`), and
+   for the orchestrator (Codex: Astra 6.3 / high strong, Sol 6.2 / high routine, Luna / max basic,
+   Sol for basic outages and the strong Astra row for routine outages;
+   Claude: Opus 5.6 High / Sonnet 5.6 High / Haiku 5.5, Opus fallback, as in `claude-led`), and
    other implementers only when the human names them. When the human later
    moves the orchestrator to another provider, the implementer rows move with
    it in the same answer. Other roles rely on this answer, so it counts only under

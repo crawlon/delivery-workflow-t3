@@ -22,7 +22,7 @@ passes its path, and the launch agreement reuses it without asking again
 ```jsonc
 {
   "provider": "claudeAgent",        // T3 providerInstanceId: claudeAgent | codex | cursor | opencode | antigravity
-  "model": "claude-opus-5-5",       // T3 model id, as orchestrator_capabilities lists it
+  "model": "claude-opus-5-6",       // T3 model id, as orchestrator_capabilities lists it
   "options": { "effort": "high" },  // T3 option ids and values for that model (see below)
   "template": "pl-verifier",        // what the thread works from (see below)
   "readOnly": true,                 // the worker must not edit the workspace
@@ -87,8 +87,11 @@ selection):
 1. Record the candidate's material author.
 2. Take `verifier.by_author.<author>`: `high_impact` for high-impact phases,
    their repairs and design reviews, `ordinary` otherwise. In `default` that
-   gives Claude-written work to Codex (`gpt-6.2-sol` / `gpt-6.2-astra`) and
-   Codex-written work to Claude (Opus 5.5 / Fable 5.2), all at high effort.
+   gives Claude-written work to Codex (Astra 6.3 High / XHigh) and
+   Codex-written work to Claude (Opus 5.6 / Fable 5.2), both Claude routes at high effort.
+   Ordinary Codex review can fall back to Sol High from Astra High
+   (reverse in cost-tiered) only when approved for that row and after a
+   classified failure. Preserve the fallback note in the snapshot.
    The author is the provider of the model that actually ran (Cursor serving a
    Claude model is `anthropic`). A missing row for the needed strength is a
    stop, never a fall back to the `ordinary` row.
@@ -140,7 +143,7 @@ them in the H5 question, and a profile without them runs as before.
 ## Recommended role models
 
 **The setup follows the planner** (DESIGN.md H12): the planner recommends
-`default` when it runs on Claude Opus 5.5 and `codex-planner` when it runs on
+`default` when it runs on Claude Opus 5.6 and `codex-planner` when it runs on
 Codex Astra 6.3 / high. In both the owner shares the planner's provider and the
 orchestrator takes the other one; `tests/check-profiles.py` checks that for
 these two. Every Codex route uses the Standard service tier (`default`).
@@ -149,11 +152,14 @@ their orchestrator's provider** (DESIGN.md H10): every implementer row,
 fallback included, is on the orchestrator's provider, and
 `tests/check-profiles.py` enforces that for the shipped profiles. In
 `default` the orchestrator is Codex `gpt-6.3-astra` / medium; `strong` maps to
-`gpt-6.2-sol` / high, `routine` and `basic` to `gpt-6-luna` / max, with
-`gpt-6.2-astra` / high as fallback. In `codex-planner`, `claude-led` and
-`claude-only` the tiers map to Opus, Sonnet and Haiku 5.5; `cost-tiered` uses
+`gpt-6.3-astra` / high, `routine` to `gpt-6.2-sol` / high and `basic` to
+`gpt-6-luna` / max. Sol can cover basic work when Luna is unavailable.
+Routine Sol outages use the approved strong Astra High row.
+Never downgrade strong work or retry an unavailable model as its own fallback.
+In `codex-planner`, `claude-led` and
+`claude-only` the tiers map to Opus 5.6 High, Sonnet 5.6 High and Haiku 5.5; `cost-tiered` uses
 Sonnet, Haiku and Haiku. Consultants sit opposite the planner and owner
-(DESIGN.md H11): Astra / high where they run on Claude, Fable 5.2 / high in
+(DESIGN.md H11): Astra 6.3 / xhigh where they run on Claude, Fable 5.2 / high in
 `codex-planner`. The human picks every row in
 the H5 question, and may name implementers on another provider. The phase
 capability assessment (`phase-capability.md`) maps each phase's complexity
@@ -161,31 +167,30 @@ and plan detail to a tier.
 
 ## Shipped profiles
 
-- **default** — Opus 5.5 plans and owns, Codex Astra 6.3 / medium orchestrates,
-  Codex workers implement, Claude reviews: Opus 5.5 / high for ordinary phases, Fable 5.2 /
+- **default** — Opus 5.6 plans and owns, Codex Astra 6.3 / medium orchestrates,
+  Codex workers implement, Claude reviews: Opus 5.6 / high for ordinary phases, Fable 5.2 /
   high for high-impact phases, their repairs, design reviews and chunk
-  reviews. Sonnet 5.5 reviews UI with the T3 preview tools. Codex Astra is the
+  reviews. Sonnet 5.6 High reviews UI with the T3 preview tools. Codex Astra is the
   consultant for deep questions and outside views: it comes from the
   provider other than the planner and owner (DESIGN.md H11).
 - **codex-planner** — the mirror of `default`, for a planner started on
-  Codex: Astra 6.3 / high plans, Astra 6.3 / medium owns, Opus 5.5 / high
+  Codex: Astra 6.3 / high plans, Astra 6.3 / medium owns, Opus 5.6 / high
   orchestrates, Claude
-  implements (Opus / Sonnet / Haiku 5.5), Codex reviews (Sol ordinary, Astra
+  implements (Opus 5.6 High / Sonnet 5.6 High / Haiku 5.5), Codex reviews (Astra 6.3 High ordinary, XHigh
   high-impact, repairs, design and chunk reviews), Terra (`gpt-6.1-terra`) / max reviews UI and handles
   the browser, and
-  Fable 5.2 / high consults. Bounded planning runs on Sol / high.
-- **claude-led** — the 1.5 default: Opus 5.5 runs every role thread, Claude
-  implements (Opus / Sonnet / Haiku 5.5), Codex reviews (Sol ordinary, Astra
+  Fable 5.2 / high consults. Bounded planning runs on Astra 6.3 / high.
+- **claude-led** — the 1.5 default: Opus 5.6 runs every role thread, Claude
+  implements (Opus 5.6 High / Sonnet 5.6 High / Haiku 5.5), Codex reviews (Astra 6.3 High ordinary, XHigh
   high-impact and chunk reviews). Astra consults, as in `default`.
 - **claude-only** — no Codex. The same Claude roles and implementers; a fresh
   Claude verifier (Opus ordinary, Fable high-impact) reviews Claude-written
   work, labelled `degraded-independent-verification`, so high-impact phases
   stop for the human at the verifier gate.
-- **cost-tiered** — Sonnet 5.5 plans and implements strong-tier work, Haiku 5.5
-  does the rest and reviews UI; role threads stay on Opus 5.5. Reviewer rows
-  are those of `default`: savings come from workers, never from review
-  independence or strength (Fable still reviews Codex-written high-impact work
-  and chunks; Astra reviews Claude-written ones).
+- **cost-tiered** — Sonnet 5.6 High plans and implements strong-tier work, Haiku 5.5
+  does the rest and reviews UI; role threads stay on Opus 5.6. Sol 6.2 High reviews ordinary
+  Claude work. High-impact and chunk reviews retain Astra 6.3 XHigh for
+  Claude work and Fable 5.2 High for Codex work.
 
 All shipped profiles set `"rollover": "automatic"`: approving the profile also
 approves automatic successor launches when a role is due a handoff (see
