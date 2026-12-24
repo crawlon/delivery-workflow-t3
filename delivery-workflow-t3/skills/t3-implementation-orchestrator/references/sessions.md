@@ -243,6 +243,18 @@ round-3 smoke test (2026-12-03) no notice reached the parent: Owner-dw3r3-g1
 failed at 14:23Z, the planner heard nothing for 6 h, and the messages queued
 for the owner waited until the human typed `go on` (DESIGN.md H8).
 
+- **Last live dependency (H39).** Dispatch eligible work first. If you are
+  the last active coordinator about to yield for exactly one live supervised
+  run, verify the assignment and current thread and run IDs. With time and
+  tool access, call `t3_thread_wait` once with those IDs and `timeoutMs: 45000`
+  (shorten to fit the turn). Respect any tool `next` instruction. Never loop,
+  delay a stop or pending human question, or poll a running delegate.
+  For delegated tasks follow their notice contract instead. On return
+  recheck custody, run identity and authority. Classify any stop under
+  [refusals and failures](execution-modes.md#refusals-and-failures) before
+  acting. A wait grants no retry. On timeout, unavailable wait or uncertain
+  result keep the dependency open. Preserve the final check below, doing it
+  before the wait if the tool may require immediate yield.
 - **Look.** Before ending a turn waiting on a supervised role or delegated
   worker, check for failures once using `t3_thread_list` (correct projects,
   includeSubagents true, failed status). Match current role IDs even without

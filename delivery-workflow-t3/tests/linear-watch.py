@@ -50,15 +50,15 @@ print(open('second' if cursor else 'first').read())
     cli.chmod(0o700)
     brief(root / "old", body)
     brief(root / "new", body.replace("g1 | p1", "g2 | p2"))
-    run("init", "p1", root / "old", "pilot", root, cli, "CT-1")
+    run("init", "p1", root / "old", "pilot", root, cli, "DEMO-1")
     stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    key = "CT-1/comments/a@" + stamp
+    key = "DEMO-1/comments/a@" + stamp
     run("own", "p1", "write-1", key)
     row = dict(id="a", createdAt=stamp, editedAt=None, parent=None)
     change = dict(id="h", createdAt=stamp, fromState={"name": "Done"}, toState={"name": "Open"})
 
     def page(kind, rows, more=False):
-        return {"identifier": "CT-1", kind: {"nodes": rows,
+        return {"identifier": "DEMO-1", kind: {"nodes": rows,
                 "pageInfo": {"hasNextPage": more, "endCursor": "next" if more else None}}}
 
     def first(history, more=False):
@@ -76,7 +76,7 @@ print(open('second' if cursor else 'first').read())
     (root / "second").write_text(json.dumps({"data": {"i0": page("history", [change])}}))
     run("gate", "p1", rc=1)
     observed = run("inbox", "p1")
-    assert list(observed) == ["CT-1/history/h@" + stamp]
+    assert list(observed) == ["DEMO-1/history/h@" + stamp]
     run("mode", "p1", "notify", "--verified", rc=2)
     run("ack", "p1", "checkpoint", *observed)
     run("mode", "p1", "notify", rc=2)
@@ -151,7 +151,7 @@ print(open('second' if cursor else 'first').read())
     row["id"] = "late"
     first([change])
     run("gate", "p2")
-    run("own", "p2", "late-write", "CT-1/comments/late@" + row["editedAt"])
+    run("own", "p2", "late-write", "DEMO-1/comments/late@" + row["editedAt"])
     assert run("health")["late_own_events"] == 1 and run("health")["lease"] == 0
     row["editedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     first([change])

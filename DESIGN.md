@@ -53,6 +53,7 @@ document disagree, this document wins until the rule file is fixed.
 | H36 | CT-259 uses one stable timer command. Verify the actual schedule destination, active brief and exclusive claim before scanning and waking. Expose binding errors and separate manual and scheduled evidence. Restore notifications only after verified observation. | human |
 | H37 | Keep a compact source-linked decision register. Consult it before interpreting rules or reopening questions. Verify successors apply decisions to real cases before release, particularly Planner and Owner. A gated successor needs both verified case acceptance and the human decision, in either order. The verifier sends one actionable case clearance instead of CONTINUE for this path. After compaction check changes and relevant entries. Track conformance on landing receipts and require review coverage or a covering standing exception for follow-ups. | human |
 | H38 | Recommend Codex Astra 6.3 High for strong implementation, Sol 6.2 High for routine and Luna Max for basic. Claude uses Opus 5.6 High, Sonnet 5.6 High and Haiku 5.5 respectively. Escalate when repairs exceed assessed capability. Codex ordinary review uses Astra 6.3 High, high-impact, chunk, design and deep consultation use Astra 6.3 XHigh. Keep cost-tiered's cheaper workers and ordinary Sol reviewer, independent adjudication, H5 approvals and existing snapshots. (2026-12-22) | human |
+| H39 | Before yielding as last active coordinator with one live dependency, wait once up to 45 seconds for that supervised run when available. Retain H8, H23, ready work and custody checks. A timeout grants nothing. Exclude scheduler IDs before any approval check. Keep delivery identifiers and sibling history outside the distributed plugin. (2026-12-24) | human |
 
 Defaults chosen by the author where the human did not decide (each is
 reversible by one edit and listed so a review can challenge it):
@@ -175,7 +176,9 @@ visible; the H7 line is still needed because nothing marks its question.
 A human approval given in another thread counts when the acting role verifies
 it at its source with `t3_thread_read`:
 
-- **Positive human provenance.** The item is a `user_message` with
+- **Positive human provenance.** Reject a scheduled-task-message marker in
+  messageId or itemId (including encoded forms) before considering origin.
+  Ambiguous origin requires a verified typed human reply. The item is a `user_message` with
   `createdBy: "user"` and a human-input `creationSource` (for example `web`),
   `visibility: local`, in a workflow thread. `createdBy: "agent"`, `system`,
   missing values, `creationSource: "mcp"`/`provider`/scheduled, and context

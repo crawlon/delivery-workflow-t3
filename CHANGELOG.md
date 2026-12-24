@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.1 — 2026-12-24
+
+Wait once for the last supervised role run before yielding. Reject scheduled
+IDs as approval evidence. Recognize successor owners and matching lane
+packets in usage reports. Keep examples generic and release history here.
+
+Claude sibling: `5843a22` review only, no overlapping changes.
+Codex sibling: `3f982a8` unchanged. Weekly notes inaccessible (Operation not permitted).
+
 ## 1.19.0 — 2026-12-22
 
 Recommend Opus and Sonnet 5.6. Pin Sonnet High to preserve effort.

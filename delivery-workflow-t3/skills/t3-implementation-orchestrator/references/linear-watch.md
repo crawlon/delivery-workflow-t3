@@ -1,7 +1,8 @@
 # Linear watch pilot (H31)
 
 One timed task per approved collaborative delivery, bound to the active
-Planner in Continue mode. No watcher for solo work or A-team. Preserve the
+Planner in Continue mode. Require explicit pilot approval for this delivery.
+Keep solo work and excluded deliveries off. Preserve the
 [tracker policy](shared-protocol.md#tracker-mirror), holds, approvals and
 sole writer. Stop duplicate Claude watches on these issues before notification
 mode. Keep manual checkpoints during observation, gaps and recovery.
@@ -16,12 +17,12 @@ Linear workspace and authorized CLI as the project. No stored credentials
 or comment text. Keep state local.
 
 ```sh
-"$B" "$D" init "$T" "$P" "$delivery" "$repo" "$linear" CT-259 CT-309 CT-310 CT-311 CT-312
+"$B" "$D" init "$T" "$P" "$delivery" "$repo" "$linear" "$parent_key" "$work_key"
 "$B" "$D" health
 ```
 
-Use the delivery's actual issue keys. The example covers the Alytiqa parent,
-three current issues and the active coordination issue. Initial coverage starts
+Supply the exact approved list of issue keys in place of the two example
+arguments. Initial coverage starts
 at registration. Reconcile older activity manually. For scope changes pause,
 drain and archive the old journal and reconcile the gap before configuring
 a new directory. Never reset a cursor to repair a failed check.

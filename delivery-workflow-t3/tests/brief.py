@@ -9,7 +9,7 @@ tool = Path(__file__).resolve().parents[1] / "bin/pl-brief"
 body = """# Current brief
 Delivery: example
 Role: @owner | g2 | owner-id | active
-Route: @orchestrator/ops | g7 | ops-id | active
+Route: @orchestrator/sample | g7 | sample-id | active
 Release: /plugin/skills/t3-delivery-owner/SKILL.md @1.13.0
 Model: Astra high
 Workspace: main at abc
@@ -21,7 +21,7 @@ Evidence: tests passed
 Next: wait for R1
 CTX: compact=3
 Progress: 2026-12-14 review started
-Event: example/ops/g7/done/R1/v1
+Event: example/sample/g7/done/R1/v1
 """
 
 
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as tmp:
         backup.unlink()  # simulate 1.13.0 first import
         for revision in range(3):
             saved = target.read_bytes()
-            for damaged in (None, b"", b"# OPS brief (hand written)"):
+            for damaged in (None, b"", b"# Sample brief (hand written)"):
                 if damaged is None:
                     target.unlink()
                 else:
@@ -106,21 +106,21 @@ with tempfile.TemporaryDirectory() as tmp:
     run("update", path, "--expect", start, data=body + "changed", ok=False)
     assert path.read_bytes() == first
     child = path.parent / "other.md"
-    lane = body.replace("@owner | g2 | owner-id", "@orchestrator/ops | g7 | ops-id")
-    lane = lane.replace("Route: @orchestrator/ops | g7 | ops-id | active\n", "")
+    lane = body.replace("@owner | g2 | owner-id", "@orchestrator/sample | g7 | sample-id")
+    lane = lane.replace("Route: @orchestrator/sample | g7 | sample-id | active\n", "")
     run("update", child, "--expect", "new", data=lane)
-    assert run("resolve", path, "example", "@orchestrator/ops", child) == b"ops-id\n"
-    run("resolve", path, "another", "@orchestrator/ops", child, ok=False)
+    assert run("resolve", path, "example", "@orchestrator/sample", child) == b"sample-id\n"
+    run("resolve", path, "another", "@orchestrator/sample", child, ok=False)
     run("resolve", path, "example", "@planner", child, ok=False)
-    key = "example/ops/g7/done/R1/v1"
+    key = "example/sample/g7/done/R1/v1"
     for kind, subject, expected in (("action", key, b"repeat"), ("action", key+"b", b"process"),
                                     ("urgent", key, b"inspect"), ("routine", key, b"quiet"),
                                     ("uncertain", key, b"reconcile")):
         assert run("event", path, kind, subject).strip() == expected
-    for change in ("g8 | ops-id | active", "g7 | ops-id | retired"):
+    for change in ("g8 | sample-id | active", "g7 | sample-id | retired"):
         run("update", path, "--expect", sha256(path.read_bytes()).hexdigest(),
-            data=body.replace("g7 | ops-id | active", change))
-        run("resolve", path, "example", "@orchestrator/ops", child, ok=False)
+            data=body.replace("g7 | sample-id | active", change))
+        run("resolve", path, "example", "@orchestrator/sample", child, ok=False)
     assert run("recover", path, "original") == legacy
     assert run("recover", path, sha256(first).hexdigest()) == first
     assert run("read", path) == path.read_bytes()
@@ -142,7 +142,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sorted(job.wait() for job in jobs) == [0, 1]
     run("update", adjacent, "--expect", sha256(first).hexdigest(),
         data=body.replace("owner-id | active", "owner-id | retired"))
-    run("resolve", adjacent, "example", "@orchestrator/ops", child, ok=False)
+    run("resolve", adjacent, "example", "@orchestrator/sample", child, ok=False)
     assert (path.parent / "side.md.history/previous").read_bytes() == first
     run("update", adjacent, "--expect", sha256(adjacent.read_bytes()).hexdigest(),
         data=body.replace("example", "other"), ok=False)
@@ -204,5 +204,5 @@ with tempfile.TemporaryDirectory() as tmp:
     run("update", lane, "--expect", sha256(lane.read_bytes()).hexdigest(),
         data=old.replace("g2 | owner-id", "g3 | root-id"))
     assert run("resolve", lane, "example", "@owner", owner) == b"root-id\n"
-    assert run("resolve", owner, "example", "@orchestrator/ops", lane) == b"ops-id\n"
+    assert run("resolve", owner, "example", "@orchestrator/sample", lane) == b"sample-id\n"
     assert sha256(run("recover", owner, prior)).hexdigest() == prior

@@ -26,9 +26,8 @@ mechanism, `mcp__t3_code__orchestrator_capabilities`).
 - **It answers:** you are in T3; continue below.
 - **It is missing or fails:** stop. Write nothing, launch nothing, and tell the
   human in one short message: "`t3-delivery-owner` runs only in T3 Code, and the T3 tools
-  are not available in this thread. Outside T3, use the native delivery
-  workflow instead: in Claude Code `/delivery-workflow:delivery-owner`, in Codex
-  `$delivery-owner`. Inside T3, reopen the thread or retry once the T3 tools load."
+  are not available in this thread. Outside T3, use your host’s native
+  delivery workflow. Inside T3, reopen the thread or retry once the T3 tools load."
 
 ## Working state and events
 

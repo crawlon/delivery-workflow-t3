@@ -165,9 +165,17 @@ SUCCESSOR = re.compile(
 
 
 PAIRED_SUCCESSOR = re.compile(
-    r"You are the successor (?:(?P<planner>roadmap planner)|implementation orchestrator)"
+    r"You are the successor (?:(?P<planner>roadmap planner)|(?P<owner>delivery owner)|implementation orchestrator)"
     r" for [^\r\n]{1,300}\r?\nYour canonical name: "
-    r"(?(planner)Planner|Orchestrator)-[A-Za-z0-9-]+-g\d+\b")
+    r"(?(planner)Planner|(?(owner)Owner|Orchestrator))-[A-Za-z0-9-]+-g\d+\b")
+
+
+# Match the startup instruction only when its handoff packet independently
+# names the same lane and target generation. Classification grants no authority.
+LANE_STARTUP = re.compile(
+    r"Human-approved (?P<lane>[a-z0-9-]+) g(?P<gen>\d+) successor startup ONLY\. "
+    r"Owner-[a-z0-9-]+-g\d+\b[^\r\n]{1,700}?/t3-implementation-orchestrator/SKILL\.md\b"
+    r"[^\r\n]{1,500}?/HANDOFF-PACKET-(?P=lane)-g\d+-g(?P=gen)\.md\b", re.I)
 
 
 def classify(r, role_ids=()):
@@ -182,7 +190,8 @@ def classify(r, role_ids=()):
         if h.group(1).startswith("thread:delegated-task:"):
             return "worker", None
         return "other", None
-    if SUCCESSOR.match(t) or PAIRED_SUCCESSOR.match(t) or ROLE_NAMED.search(t):
+    if (SUCCESSOR.match(t) or PAIRED_SUCCESSOR.match(t) or LANE_STARTUP.match(t)
+            or ROLE_NAMED.search(t)):
         return "role", None
     job = job_of(t)
     if job and (JOB_NAME.match(t) or WORKER_AGENT.search(t) or REVIEW_WORDS.search(t)):
@@ -572,7 +581,8 @@ def self_test():
             opening = start + f"Orchestrator-d-{lane}-g{gen}."
             expect(opening, classify({"opening": opening})[0] == "role")
             expect("quoted " + lane, classify({"opening": "Explain this: " + opening})[0] == "other")
-        for role, name, wrong in (("roadmap planner", "Planner", "Orchestrator"),
+        for role, name, wrong in (("delivery owner", "Owner", "Planner"),
+                                  ("roadmap planner", "Planner", "Orchestrator"),
                                   ("implementation orchestrator", "Orchestrator", "Planner")):
             opening = (f"You are the successor {role} for CT-259: continue the plan.\n"
                        f"Your canonical name: {name}-ct259-g15. Overseer: the human.")
@@ -580,6 +590,15 @@ def self_test():
             expect("wrong " + role, classify({"opening": opening.replace(name, wrong)})[0] == "other")
             expect("quoted " + role, classify({"opening": "You are Verifier-x-1.\n" + opening})
                    == ("worker", "review"))
+        startup = ("Human-approved API g4 successor startup ONLY. Owner-demo-g2 oversees. "
+                   "Use /skills/t3-implementation-orchestrator/SKILL.md per packet. "
+                   "Read /plans/HANDOFF-PACKET-api-g3-g4.md SHA256 ...")
+        expect("lane startup", classify({"opening": startup})[0] == "role")
+        for bad in ("Quote: " + startup, startup.replace("-api-", "-ui-"),
+                    startup.replace("-g4.md", "-g40.md"), startup.split("Read")[0]):
+            expect("unverified startup", classify({"opening": bad})[0] == "other")
+        expect("worker quoting startup", classify({"opening": "You are Verifier-x-1. " + startup})
+               == ("worker", "review"))
         switch = "Context handoff (full_thread_summary):\nProvider context handoff. Thread: actual-id. Covered app runs: 1-436."
         expect("verified Planner", classify({"opening": switch}, {"actual-id"})[0] == "role")
         expect("unknown Planner", classify({"opening": switch + " actual-id"}, {"other-id"})[0] == "other")

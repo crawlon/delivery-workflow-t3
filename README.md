@@ -8,7 +8,7 @@ one that wrote it.
 - Plugin: [delivery-workflow-t3/](delivery-workflow-t3/README.md) (skills,
   worker contracts, profiles, tests)
 - Binding design decisions: [DESIGN.md](DESIGN.md)
-- Changes: [CHANGELOG](delivery-workflow-t3/CHANGELOG.md)
+- Changes: [CHANGELOG](CHANGELOG.md)
 
 ## Install
 

@@ -149,9 +149,7 @@ most verification.
 
 ## Not routes
 
-There are no CLI wrappers in this edition. `pl-codex`, `pl-agy`, `pl-cursor`,
-`pl-opencode`, `pl-status` and `pl-doctor` belong to the Claude desktop edition
-and are not used. Gemini, reached as a delegated child when T3 lists it, is
+Use T3 tools for coordination and delegation. Gemini, reached as a delegated child when T3 lists it, is
 [not a review route](shared-protocol.md#choosing-a-reviewer-or-consultant):
 only an extra outside view the human asks for, or the H18 second
 opinion and second consultant when the human puts them in the role profile.

@@ -167,15 +167,11 @@ and reviewers the code's author. Profiles in `profiles/`: `default`,
 `codex-planner`, `claude-led` (every role on Opus, Claude workers, Codex
 reviews), `claude-only`, `cost-tiered`.
 
-## Differences from the Claude and Codex editions
-
-From Claude delivery-workflow 1.8.5 (the base text):
+## Coordination in T3
 
 - Independent T3 roles coordinate with `t3_thread_send`. Any approved
   provider can run a role.
-- No CLI bridges: `pl-codex`, `pl-agy`, `pl-cursor`, `pl-opencode`,
-  `pl-status` and `pl-doctor` are gone. `orchestrator_capabilities` is the
-  provider catalog; delegated threads replace wrapper runs.
+- `orchestrator_capabilities` is the provider catalog; delegated threads replace wrapper runs.
 - The reviewer is chosen by who wrote the code, so Codex-written work is
   reviewed by Claude, and there is no Claude fallback for Claude-written work;
   Claude reviewing Claude (the `claude-only` profile) is labelled degraded.
@@ -185,13 +181,10 @@ From Claude delivery-workflow 1.8.5 (the base text):
   [Handoff triggers](skills/t3-implementation-orchestrator/references/shared-protocol.md#orchestrator-handoff)
   apply equally across providers. Counts are for review.
 
-From Codex delivery-workflow 1.8.4 (ideas restated, not copied): limited
-confirmations never clear high-impact work alone; ask the same reviewer to
-clarify before adjudication; the `unconfirmed` authorship label; reconcile
-before repeating an uncertain tracker write; parallel reviews of separate
-candidates; every launcher passes the adopted release pin. Unlike the Codex
-edition, roles run on any provider and implementers run on the
-orchestrator's provider (Codex in `default`, Claude in `claude-led`).
+Limited confirmations never clear high-impact work alone. Ask the same
+reviewer to clarify before adjudication. Reconcile uncertain tracker writes
+before repeating them. Review separate candidates in parallel when eligible.
+Every launcher passes the adopted release pin.
 
 ## Ponytail
 

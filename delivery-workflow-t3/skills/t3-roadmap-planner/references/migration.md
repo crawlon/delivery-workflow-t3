@@ -19,7 +19,7 @@ per release, not one per lane.
 ## Any adoption: from another harness or edition
 
 Before the first new action after adopting work into this edition from
-another harness or edition (the Claude or Codex edition, at any version), or
+another harness or edition, or
 from a brief with no release pin of this edition, whatever the notes below
 cover (DESIGN.md H27, A14). An upgrade within this edition reads only the
 version notes:
@@ -38,6 +38,13 @@ version notes:
 Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
+
+## 1.19.1
+
+Apply the [last dependency check](../../t3-implementation-orchestrator/references/sessions.md#a-failed-child)
+at the next eligible wait. Check scheduler markers on all new or reused
+[approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads).
+Keep live routes, assignments, tracker exclusions and pilot scope unchanged.
 
 ## 1.19.0
 
@@ -61,7 +68,7 @@ checked commit. Verify coverage before follow-up landings. An already verified
 
 ## 1.17.1
 
-CT-259 Planner only. Upgrade the existing [Linear watch](../../t3-implementation-orchestrator/references/linear-watch.md#setup)
+Only the Planner of the existing approved Linear pilot should perform this step. Upgrade the existing [Linear watch](../../t3-implementation-orchestrator/references/linear-watch.md#setup)
 in observation. Keep the same journal. Check saved destination, gate,
 claim, independent Linear coverage and two real timer scans before notify.
 Future handovers rebind with the successor claim and change the task
@@ -91,7 +98,7 @@ against human receipts before forwarding. Keep proactive mode and existing
 grants. Apply the [authorization block](../../t3-implementation-orchestrator/references/shared-protocol.md#bounded-authorization)
 and [advisory checks](../../t3-implementation-orchestrator/references/agent-prompts.md#second-opinion)
 on the next dispatch and intake, including active returns. No restart.
-For the existing CT-259 task follow [watch recovery](../../t3-implementation-orchestrator/references/linear-watch.md#recovery-and-health).
+For the existing approved pilot task follow [watch recovery](../../t3-implementation-orchestrator/references/linear-watch.md#recovery-and-health).
 No new subscription, issue, permission or timer.
 
 ## 1.15.0
@@ -107,7 +114,7 @@ preserving current jobs and decisions. No restart or watcher reconfiguration.
 
 ## 1.14.0
 
-Only the approved Alytiqa pilot starts [Linear observation](../../t3-implementation-orchestrator/references/linear-watch.md).
+Only the delivery explicitly approved for the pilot starts [Linear observation](../../t3-implementation-orchestrator/references/linear-watch.md).
 Carry all decisions and active jobs. Keep other tracker modes unchanged.
 
 ## 1.13.1
@@ -289,16 +296,15 @@ An unanswered human question stays pending. No new profile selection or restart.
 
 ## 1.0.0 (T3 edition)
 
-The first release for T3 Code. It continues the Claude delivery-workflow 1.8.5
-rules and takes some ideas from the Codex edition 1.8.4. Every role, worker
+Every role, worker
 and reviewer runs as a T3 thread on whichever provider its route names.
 
-- **How to adopt.** A delivery running under Claude 1.8.5 or Codex 1.8.4 moves
+- **How to adopt.** A delivery from another harness moves
   at a handoff, not mid-run: the outgoing role writes its packet as before,
   and its successor starts as a T3 thread whose launch prompt names this
   plugin's SKILL.md by absolute path. The planner moves first, because it
   launches the others. The workspace must be a registered T3 project.
-- **Changed for Claude 1.8.5 adopters.** Roles start with `delegate_task`,
+- **T3 coordination.** Roles start with `delegate_task`,
   hear from children through completion notices, and message with
   `t3_thread_send` ([sessions](../../t3-implementation-orchestrator/references/sessions.md)).
   Cards, typed `Launch <name>`, the standing line, held notes, the send limit
@@ -306,10 +312,10 @@ and reviewer runs as a T3 thread on whichever provider its route names.
   T3 gives no context or quota reading, so a context handoff rests on
   the current context assessment, and the quota guard acts only for a
   provider that has a reading (`quota=?` otherwise). Codex reviews run as
-  delegated Codex threads instead of through `pl-codex`. A scheduled backstop
+  delegated Codex threads. A scheduled backstop
   is offered only when a role runs unattended for more than a day with no
   other thread watching.
-- **Changed for Codex 1.8.4 adopters.** Events replace heartbeats and the
+- **Delivery practices.** Events replace heartbeats and the
   per-direction route states; a planner commits its own planning documents;
   the architecture reference, conformance checks, the chunk-review milestone
   gate, the Standing delivery practice and the tracker mirror (on by default
@@ -325,8 +331,7 @@ and reviewer runs as a T3 thread on whichever provider its route names.
      the human gave it, once the acting role has read it at its source and
      recorded the thread id and item id
      ([approvals](../../t3-implementation-orchestrator/references/execution-modes.md#human-approvals-across-threads)).
-     Claude 1.8.5 accepted only an answer in the acting session; Codex 1.8.4
-     reused trusted evidence from any chat. Ask whether to keep a narrower
+     Ask whether to keep a narrower
      standing rule if the delivery has one.
   3. **Verifier selection.** The reviewer comes from a provider outside every
      material author of the candidate, at ordinary or high-impact strength

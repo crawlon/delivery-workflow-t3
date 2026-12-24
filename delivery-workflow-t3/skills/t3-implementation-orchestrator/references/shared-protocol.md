@@ -607,7 +607,7 @@ unless the human says yes.
   ([standalone startup](standalone-startup.md) for an orchestrator). One line names the project or
   parent issue and what will be written; "no mirror" opts out. Record the
   answer in the Standing delivery practice, for example
-  `Tracker: Linear "A-team pilot"; collaborators: none; watch: off` or
+  `Tracker: Linear "<project name>"; collaborators: none; watch: off` or
   `Tracker: none (human, 2026-11-22)`. Later generations reuse it and do not
   ask again.
 - **Git stays the source of truth.** The mirror follows the plan, never the

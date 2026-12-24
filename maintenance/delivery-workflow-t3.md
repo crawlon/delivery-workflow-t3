@@ -21,7 +21,7 @@ it is a proposal to change DESIGN.md first, never a silent rule edit.
 | Checkpoint | What runs |
 | --- | --- |
 | **Scheduled review** (Sunday, Monday, Wednesday and Friday at 06:30 Stockholm time, the T3 scheduled task `delivery-workflow-t3-review` in the T3 project "T3 Roadmap Workflow Skill") | The full review below. Each run starts a fresh session in one shared review thread; the human assesses the report in that thread. If T3 is closed at 06:30, the run happens when T3 next runs. |
-| **Every release** (any version bump) | The sibling check for the areas the release touches, before the bump. The CHANGELOG entry ends with `Claude sibling:` and `Codex sibling:` lines. |
+| **Every release** (any version bump) | The sibling check for the areas the release touches, before the bump. Keep project names, local paths and sibling repository references outside the plugin. The [repository changelog](../CHANGELOG.md) entry ends with `Claude sibling:` and `Codex sibling:` lines. |
 
 The two sibling editions keep their own reviews; this review reads them and
 never writes to them:

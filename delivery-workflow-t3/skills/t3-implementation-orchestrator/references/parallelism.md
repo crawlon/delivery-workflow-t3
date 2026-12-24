@@ -81,8 +81,8 @@ The five pipe-separated values are mode, active work, available capacity,
 reason for any idle capacity and the next observable reassessment event.
 
 ```text
-Parallelism: proactive | OPS timing, UI design | COORD | blocked: waiting for verified API revision | API revision accepted
-Parallelism: maximum | CT310 coding, CT311 review | none | full | first completion
+Parallelism: proactive | timing tests, UI design | integration | blocked: waiting for verified API revision | API revision accepted
+Parallelism: maximum | parser coding, renderer review | none | full | first completion
 Parallelism: sequential | phase A | reviewer | sequence | phase A ends
 Parallelism: pending | none | UI | pending | startup answer
 ```

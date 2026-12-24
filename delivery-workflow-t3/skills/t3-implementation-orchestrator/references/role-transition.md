@@ -38,12 +38,12 @@ their next authorized action. A retired ancestor is a reference only.
    a legacy ancestor for cleanup while descendants or bindings remain.
    A mandatory human stop takes precedence over migration.
 
-## Alytiqa (CT-259)
+## Standalone delivery
 
-At rollout Planner g15 and standalone orchestrator g43 share retired g14
-as native parent. Keep their direct route. No Owner. At the next due
-execution handoff g15 launches an independent orchestrator. On the next
-human-approved Planner handoff g15 launches a top-level Planner with the
+If the Planner and standalone orchestrator share a retired parent, keep
+their direct route. At the next due execution handoff the Planner launches
+an independent orchestrator. At the next human-approved Planner handoff
+the outgoing Planner launches a top-level successor with the
 human as overseer. Either may be due first. Rebind the continuing role
 and retain the exact test jobs and acceptance gates. Do not touch the
 Linear schedule for adoption. For a Planner transfer follow the existing
@@ -51,12 +51,12 @@ Linear schedule for adoption. For a Planner transfer follow the existing
 tracker grant. Verify schedule destination, prompt, gate and actual scans
 separately. Keep checkpoint reads until notification coverage is proven.
 
-## A-team
+## Owner-managed delivery
 
-Planner g23 is already top-level. Owner g22 and its lanes are delegated.
-Keep g23. Move eligible lanes individually at natural handoffs under
+Keep an existing top-level Planner in place when the Owner and lanes
+are delegated. Move eligible lanes individually at natural handoffs under
 the current Owner. Preserve Mac reservations, remote capacity, exclusive
-windows and private worktrees. Identity and T3 stay parked while idle.
+windows and private worktrees. Leave idle lanes parked.
 At the next Owner handoff the current Planner launches an independent
 Owner. Rebind active lanes even if some still have the retired Owner as
 parent. Reconcile parked routes before resumption. If the Planner changes
