@@ -44,7 +44,7 @@ write nothing and end with a one-line pointer to that report. Otherwise review
 only the time since then and append `## Update <HH:MM>`.
 
 1. **Skill changes since the last review, by anyone.** `git log --since=<last
-   review time> -- delivery-workflow-t3 maintenance DESIGN.md AGENTS.md` with
+   review time> -- delivery-workflow-t3 maintenance DESIGN.md AGENTS.md CHANGELOG.md` with
    authors (and `git fetch --all --prune` first when a remote exists). For each
    change check the release checklist: tests pass, changelog entry, version
    bump, both sibling lines, a regression scenario per behaviour change, no
@@ -201,7 +201,12 @@ next event that would allow a decision in the ledger.
 For each delivery run three scheduled reviews from verified adoption. Record
 dates, coverage and findings in T44. Reuse T43 evidence. For T36 pass
 `--role-thread-id ID` for each verified role (especially top-level provider
-switches). Compare equal windows with `--since` and exclusive `--until` in UTC,
+switches). When a human appoints a role mid-session, verify the original
+appointment, adoption and exact transcript mapping. Pass `--role-start FILE ISO`
+with that file and the timezone-aware appointment timestamp, also in later
+windows for that session. Never infer it from quoted text. Check the appointed
+segment in output, count unique files and sum window usage across segments.
+This does not reclassify child sessions. Compare equal windows with `--since` and exclusive `--until` in UTC,
 using `window_compactions` and window tokens. Sample decisions against actual
 receipts and independent opportunities. Measure avoidable idle time, time
 from verified readiness to dispatch, human reminders (target zero), accepted

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.2 — 2026-12-25
+
+Require independent disposition after scope changes. Bind repeat-review stops
+to both verdicts and the consultation answer. Split usage at verified role appointments.
+
+Claude sibling: `5843a22` unchanged, no new review or approval rules.
+Codex sibling: `3f982a8` unchanged. Weekly notes inaccessible (Operation not permitted).
+
 ## 1.19.1 — 2026-12-24
 
 Wait once for the last supervised role run before yielding. Reject scheduled

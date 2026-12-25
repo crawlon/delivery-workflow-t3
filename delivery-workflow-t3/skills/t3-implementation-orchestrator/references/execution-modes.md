@@ -48,6 +48,16 @@ provider's permission prompts and repository policy still apply in both modes.
    dependencies, the correct revision and all owned jobs terminal. If not GREEN,
    preserve dirty work and report the failed gate, attempts, last green commit,
    owned paths and next decision; never commit partial work.
+   In both modes, a scope ruling can defer work but cannot clear a review.
+   After a scope change and before committing or opening even a draft PR,
+   return the revised scope and exact candidate to the independent reviewer.
+   For example, ask the same reviewer whether the remaining work passes
+   with the disputed cases explicitly deferred. Record the final disposition,
+   evidence and deferred destination. If clearance is missing, hold both
+   actions unless a [verified human waiver](#human-approvals-across-threads)
+   expressly covers this gate, candidate and action. Record it as an exception,
+   never as a pass. Preserve all other gates, including publication authority.
+   If a draft already exists, keep it unready pending the same disposition.
 2. **Gated:** present one concrete request to commit Phase N and, when
    appropriate, continue to Phase N+1, with assignment/revision, the candidate
    (base commit plus diff id), check/verifier pointers and material risks. Interpret the answer literally:

@@ -196,7 +196,14 @@ an `INCONCLUSIVE` caused by an availability or execution limit, is not a
 review result and leaves the count as it was. Only a `PASS` that clears the
 phase resets it; a re-check that passes some named fixes while a blocker stays
 open does not. After each review, write `Reds in a row: <n>` with the verdict
-path in the phase brief.
+path in the phase brief. At the second red link both settled verdicts
+to the phase and their respective candidate revisions. A severity dispute,
+scope ruling or proposed fix cannot remove a red. Ask the reviewer for
+clarification first. Keep the stop during the dispute. If the reviewer
+explicitly withdraws a finding, retain the original and the corrected
+disposition together. Recompute that round once from the corrected
+verdict. Any remaining substantive blocker still counts. Only a phase-clearing
+pass resets the streak. Follow the existing adjudication process if unresolved.
 
 At the second red in a row, stop: no repair, revision or dependent work on the
 phase until the consult's answer is recorded. Commission one read-only deep
@@ -210,7 +217,10 @@ With `consultants.second` in the profile, send the same consult to it in
 parallel ([second consultant](agent-prompts.md#consultation)); the consult is
 answered under that rule.
 Record `Root-cause consult: due; reds <n>: <verdict paths>` in the phase brief,
-then the answer with its route, model and effort. A route within the
+then the answer with its route, model and effort. Before dispatching any
+repair on a stopped phase, verify the recorded answer against both verdicts.
+A request or a later successful review cannot substitute for that receipt.
+Continue independent authorized work while the affected phase is stopped. A route within the
 assignment or approved plan is the orchestrator's to adopt. A change to the
 plan, scope or approach goes with the consult's answer to the planner (through
 the owner, as `WAITING_OWNER`, when managed) or to the human. One consult per

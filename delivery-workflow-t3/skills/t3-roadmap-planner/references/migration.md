@@ -39,6 +39,14 @@ Then read the version notes below for the versions you skip. An edition's
 "carried over" or "if the delivery has none" in those notes never stands in
 for the typed reply of step 1.
 
+## 1.19.2
+
+Before the next commit or draft publication, reconcile scope changes with
+the [review disposition](../../t3-implementation-orchestrator/references/execution-modes.md).
+Before resuming a stopped phase, verify both verdicts and any required
+[consult answer](../../t3-implementation-orchestrator/references/delegated-jobs.md).
+Keep existing deferrals, counts and permission limits.
+
 ## 1.19.1
 
 Apply the [last dependency check](../../t3-implementation-orchestrator/references/sessions.md#a-failed-child)

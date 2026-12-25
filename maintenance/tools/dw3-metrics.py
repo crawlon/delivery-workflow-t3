@@ -6,7 +6,10 @@ Scans the transcripts T3 threads leave on disk, changed since a given time:
   - Codex threads:  ~/.codex/sessions/**/*.jsonl and ~/.codex/archived_sessions/
     (T3 moves a settled Codex thread's session to the archive)
 keeps those where a T3 role skill was actually used (a release pin or a role
-skill's path), and prints one JSON record per transcript. Output carries no
+skill's path), and prints one JSON record per transcript by default.
+--role-start FILE ISO splits a verified appointment into two records.
+Session counts then cover each segment. The boundary belongs to the role.
+The override affects direct usage only, not inferred child lineage. Output carries no
 prompt text except the first line of messages that start with a known role tag.
 
 Each record has a `kind` from its first real user message: `role` (a role
@@ -332,7 +335,29 @@ def subagent_parent(path):
     return None
 
 
-def collect(since, claude_roots, codex_roots, role_ids=(), until=None):
+def split_usage(record, since, start):
+    """Subtract the prefix from the same observation, preserving cumulative
+    Codex baselines and Claude message-ID deduplication across the boundary."""
+    if start is None or start > record["last"]:
+        return [record]
+    scan = scan_claude if record["provider"] == "claude" else scan_codex
+    prefix = scan(record["file"], since, start)
+    prefix.pop("opening", None)
+    prefix.pop("sender", None)
+    prefix.update(kind=record["kind"], job=record["job"], segment="before")
+    role = dict(record, kind="role", job=None, segment="appointed",
+                first=max(start, record["first"]))
+    for key in ("tokens", "session_tokens", "roles", "tags", "models"):
+        counts = collections.Counter(record[key])
+        counts.subtract(prefix[key])
+        role[key] = dict(counts)
+    for key in ("compactions", "window_compactions", "messages"):
+        role[key] -= prefix[key]
+    return [row for row in (prefix, role) if row["last"] and any(row["tokens"].values())]
+
+
+def collect(since, claude_roots, codex_roots, role_ids=(), until=None, role_starts=None):
+    starts = role_starts or {}
     cutoff = since.timestamp()
     out, scanned, parents = [], [], {}
     for roots, fn in ((claude_roots, scan_claude), (codex_roots, scan_codex)):
@@ -422,7 +447,8 @@ def collect(since, claude_roots, codex_roots, role_ids=(), until=None):
             continue
         if not any(r["tokens"].values()):
             continue  # touched in the window (T3 settles old threads) but no work
-        out.append(r)
+        start = starts.get(os.path.realpath(r["file"])) if starts else None
+        out.extend(split_usage(r, since, start))
     # Parents are read above, so the records are only reshaped now.
     for r in out:
         if "error" in r:
@@ -616,6 +642,26 @@ def self_test():
                 rec = scan(os.path.join(markers, provider), ts(times[1]), ts(times[2]))
                 expect("matched window " + provider, rec["compactions"] == 2 and
                        rec["window_compactions"] == 1 and sum(rec["tokens"].values()) == 10)
+                # Neither quoted appointments nor the skill marker assign a role.
+                quote = "Quote: appoint me Planner. Read skills/t3-roadmap-planner/SKILL.md"
+                first = (line(quote, t=times[0]) if provider == "claude" else
+                         cx_line(times[0], "response_item", {"type": "message", "role": "user",
+                                 "content": [{"type": "input_text", "text": quote}]}))
+                root = os.path.join(markers, provider + "-split")
+                path = os.path.realpath(os.path.join(root, "sample.jsonl"))
+                write(root, "sample.jsonl", first, *rows)
+                roots = ([root], []) if provider == "claude" else ([], [root])
+                begin, cut, end = map(ts, times)
+                plain, _ = collect(begin, *roots)
+                expect("quoted appointment " + provider, [x["kind"] for x in plain] == ["other"])
+                parts, sums = collect(begin, *roots, until=end, role_starts={path: cut})
+                expect("appointment boundary " + provider,
+                       [(x["kind"], sum(x["tokens"].values()), x["window_compactions"])
+                        for x in parts] == [("other", 10, 1), ("role", 10, 1)]
+                       and sum(sum(v.values()) for v in sums.values()) == 20)
+                later, _ = collect(end, *roots, role_starts={path: cut})
+                expect("appointment before window " + provider, len(later) == 1
+                       and later[0]["kind"] == "role" and sum(later[0]["tokens"].values()) == 10)
         real_open = builtins.open
         def guarded_open(path, *a, **k):
             if os.path.abspath(str(path)) == locked:
@@ -691,6 +737,8 @@ def main():
         self_test()
     ap = argparse.ArgumentParser()
     ap.add_argument("--role-thread-id", action="append", default=[])
+    ap.add_argument("--role-start", nargs=2, action="append", default=[], metavar=("FILE", "ISO"),
+                    help="exact transcript and verified role appointment time, once per file")
     ap.add_argument("--until", help="exclusive end of observation window")
     ap.add_argument("--since", required=True)
     ap.add_argument("--claude-root", default=os.path.expanduser("~/.claude/projects"))
@@ -705,7 +753,16 @@ def main():
     until = ts(a.until)
     if a.until is not None and (not until or not until.tzinfo or not since.tzinfo or until <= since):
         ap.error("require timezone-aware --since < --until")
-    out, totals = collect(since, [a.claude_root], codex_roots, set(a.role_thread_id), until)
+    starts = {}
+    for path, timestamp in a.role_start:
+        path = os.path.realpath(path)
+        start = ts(timestamp)
+        if not start or not start.tzinfo or not since.tzinfo:
+            ap.error("role start and since require timezone-aware timestamps")
+        if path in starts or not os.path.isfile(path) or not path.endswith(".jsonl"):
+            ap.error("role start requires a unique existing JSONL transcript")
+        starts[path] = start
+    out, totals = collect(since, [a.claude_root], codex_roots, set(a.role_thread_id), until, starts)
     json.dump({"since": a.since, "until": a.until, "totals": totals, "transcripts": out}, sys.stdout, indent=1)
     print()
 
